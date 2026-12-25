@@ -14,7 +14,7 @@ Draft of voluntary rules, mainly for new repeaters and room servers. The [name g
 
 Names use ASCII letters and digits. Hyphens separate the parts only, words of one place are joined, `NamSvobody`.
 
-A name has at most 23 bytes, the firmware cuts longer ones in adverts with a position. A long town is shortened, `Zdar` for Žďár nad Sázavou, or left out, `CZ-MSK-BoltTower`. In Prague the area code replaces the town.
+A name has at most 23 bytes, the firmware cuts longer ones in adverts with a position. A long town is shortened, `Zdar` for Žďár nad Sázavou. If the name still does not fit, a common word in it is shortened, `CZ-JMK-Brno-DetskaNem`. The town is left out only when neither helps, `CZ-MSK-BoltTower`. In Prague the area code replaces the town.
 
 ## Which place
 

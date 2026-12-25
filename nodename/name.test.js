@@ -96,6 +96,8 @@ test('spots in a city', () => {
   assert.deepEqual(names(brno, { code: 'JMK' }, around, { short }), ['Brno-NamSvobody', 'Brno-Omega', 'Brno-Lisen', 'Brno']);
   assert.deepEqual(names({ city: 'Ostrava' }, { code: 'MSK' }, [spot('place', 'Sběrný dvůr', 30), spot('square', 'Ostrava, náměstí', 60)], { short }),
     ['Ostrava-Namesti', 'Ostrava']);
+  const nearby = [spot('place', 'Dětská nemocnice', 400), spot('place', 'Vozovna Husovice', 560), spot('place', 'Vila Tugendhat', 440, { own: true }), spot('place', 'Phoenix Zeppelin', 10)];
+  assert.deepEqual(names(brno, { code: 'JMK' }, nearby), ['Brno-DetskaNem', 'Brno-VozHusovice', 'VilaTugendhat', 'Brno-Lisen', 'PhoenixZeppelin', 'Brno']);
 });
 
 test('on a lake', () => {

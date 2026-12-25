@@ -59,18 +59,20 @@ function suggestNames(address, area, landmarks = [], { short = {}, namesakes = {
   const alone = detail => fits(detail) ? { place: detail, suffix: '' } : null;
 
   // "Brno-NamSvobody" says more than "NamSvobody", every town has one. When it
-  // does not fit, "Plzen-Republiky" does.
+  // does not fit, "Plzen-Republiky" or "Brno-DetskaNem" does.
   const nameSpot = spot => {
-    const cost = (spot.distance + 50) * spot.weight * (spot.street ? 1.5 : 1);
-    return [spot.name, ...spot.aliases ?? []].flatMap(osm => {
+    return [spot.name, ...spot.aliases ?? []].flatMap((osm, i) => {
+      const cost = (spot.distance + 50) * spot.weight * (spot.street ? 1.5 : 1) * (i ? 1.5 : 1);
       let [name] = clean([shorten(osm, short)]);
       if (!name) return [];
       if (!fits(name) && (spot.own || name.split(' ').length < 4)) name = abbreviate(name, [home, quarter, suburb]);
       const [bare] = clean([shorten(osm, short, true)]);
-      const full = isArea || small && spot.own ? null : withTown(name) ?? (spot.own || !bare ? null : withTown(bare));
+      const full = isArea || small && spot.own ? null
+        : withTown(name) ?? (spot.own || !bare ? null : withTown(bare)) ?? (small || name !== osm ? null : withTown(clip(name)));
       if (full) return { ...full, from: spot, cost };
       if (!fits(name) || !(isArea || city || spot.own || spot.type === 'locality')) return [];
-      return { place: name, suffix: '', from: spot, osm, cost: isArea || spot.own ? cost : cost * 2 };
+      const noTown = !isArea && !small;
+      return { place: name, suffix: '', from: spot, osm, noTown, cost: noTown ? cost * 1.5 : cost, loose: noTown && !spot.own && spot.type !== 'square' };
     });
   };
   const spots = landmarks.filter(l => l.weight).flatMap(nameSpot).sort((a, b) => a.cost - b.cost);
@@ -84,7 +86,8 @@ function suggestNames(address, area, landmarks = [], { short = {}, namesakes = {
   // Out in the fields the village says little.
   const isOutside = small && landmarks.length > 0 && !landmarks.some(l => l.name === home && l.type !== 'peak');
   const best = [...onHill, ...spots.filter(isInside)];
-  const good = [...spots.filter(n => !isStop(n)), ...spots.filter(n => isStop(n) && !n.from.street)];
+  const good = [...spots.filter(n => !isStop(n) && !n.loose), ...spots.filter(n => isStop(n) && !n.loose && !n.from.street)];
+  const loose = spots.filter(n => n.loose && !n.from.street); // little known and without the town
   const quarters = parts.map(part => withTown(part) ?? (city ? alone(part) : null));
   const streets = [...spots.filter(n => isStop(n) && n.from.street), ...clean([road]).map(withTown)];
 
@@ -93,10 +96,10 @@ function suggestNames(address, area, landmarks = [], { short = {}, namesakes = {
   // locals know them.
   let names;
   if (isArea) names = [...best, ...good, plain, ...quarters, ...streets];
-  else if (city) names = [...best, ...good, ...quarters, ...streets, plain];
+  else if (city) names = [...best, ...good, ...quarters, ...loose, ...streets, plain];
   else if (isOutside) names = [...best, ...good, inWider, ...quarters, plain, ...streets];
   else if (small) names = [...best, inWider, plain, ...good, ...quarters, ...streets];
-  else names = [...best, ...good, ...quarters, plain, ...streets];
+  else names = [...best, ...good, ...quarters, plain, ...loose, ...streets];
 
   // A name that repeats in the area gets the town or district in front. If that
   // does not fit, it goes behind those that lead to one place.
@@ -126,6 +129,17 @@ function shorten(name, short, drop = false) {
 function abbreviate(name, towns) {
   const town = towns.find(t => t && name.endsWith(` ${t}`));
   return town ? `${initials(name.slice(0, -town.length).trim())} ${town}` : name;
+}
+
+// "Dětská nemocnice" to "Dětská nem", "Vozovna Husovice" to "Voz Husovice".
+// One common word gets shorter, up to the consonants after the first vowel.
+function clip(name) {
+  const words = name.split(/\s+/);
+  const isProper = word => /^\p{Lu}/u.test(word);
+  const common = words.slice(1).some(isProper) ? 0 : words.length - 1;
+  if (words.length < 2 || words[common].length < 6) return name;
+  words[common] = words[common].match(/^.{2,}?[^aeiouyáéěíóúůýäöü](?=[aeiouyáéěíóúůýäöü]|$)/iu)?.[0] ?? words[common];
+  return words.join(' ');
 }
 
 // Hradec Králové is HK to everybody there.
