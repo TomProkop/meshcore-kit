@@ -15,6 +15,10 @@
 <p lang="en">Show where the repeater stands. You get a name others will recognise and the commands to copy into it.</p>
 
 <h2><span lang="cs">1. Kde stojí?</span><span lang="en">1. Where is it?</span></h2>
+<label id="choose">
+  <span lang="cs">Země</span><span lang="en">Country</span>
+  <select id="country"></select>
+</label>
 <div id="map"></div>
 <form id="search">
   <button type="button" id="locate"><span lang="cs">Jsem u něj</span><span lang="en">I am next to it</span></button>
@@ -31,21 +35,27 @@
 <div id="result" hidden>
   <h2><span lang="cs">2. Jak se bude jmenovat?</span><span lang="en">2. What will it be called?</span></h2>
   <label id="ask-area">
-    <span lang="cs">Kód oblasti, který mají v názvu repeatery v okolí. V Rakousku a na Slovensku je to okres podle SPZ.
-      <a href="https://github.com/TomProkop/meshcore-kit/tree/master/territories">Doplň svou zemi</a></span>
-    <span lang="en">Area code that repeaters around you have in their names. In Austria and Slovakia it is the district from number plates.
-      <a href="https://github.com/TomProkop/meshcore-kit/tree/master/territories">Add your country</a></span>
+    <span lang="cs">Kód oblasti, který mají v názvu repeatery v okolí. <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries">Doplň svou zemi</a></span>
+    <span lang="en">Area code that repeaters around you have in their names. <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries">Add your country</a></span>
     <input id="area" autocomplete="off">
   </label>
   <label>
-    <span lang="cs">Místo: obec, kopec nebo budova. Ve městě radši čtvrť.</span>
-    <span lang="en">Place: town, hill or building. In a city rather the district.</span>
+    <span lang="cs">Místo: vesnice, kopec, čtvrť nebo budova. Ve městě nestačí jméno města, repeaterů tam bude víc.</span>
+    <span lang="en">Place: village, hill, quarter or building. In a town its name is not enough, there will be more repeaters.</span>
     <input id="place" autocomplete="off">
   </label>
 
+  <p id="unnamed">
+    <span lang="cs">Vyplň to a dostaneš jméno i příkazy do repeateru.</span>
+    <span lang="en">Fill this in to get the name and the commands.</span>
+  </p>
   <div id="named">
     <output id="name"></output>
     <p id="meaning"></p>
+    <p id="cut">
+      <span lang="cs">Místo se nevešlo celé. Zkus ho zkrátit sám, ať je srozumitelné.</span>
+      <span lang="en">The place did not fit. Shorten it yourself so that it makes sense.</span>
+    </p>
     <p>
       <span lang="cs"><a class="check" target="_blank">Podívej se, jestli už takové jméno někdo nemá.</a> Kdyby ano, upřesni místo, nebo přidej začátek veřejného klíče repeateru:</span>
       <span lang="en"><a class="check" target="_blank">Check that nobody uses the name yet.</a> If somebody does, be more specific about the place or add the start of the repeater's public key:</span>
@@ -56,9 +66,9 @@
     <p lang="cs">Příkazy zadávej po jednom. Přes USB na <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> v&nbsp;části Console, na dálku v&nbsp;aplikaci přes Manage a Command Line. <a href="https://meshcore.cz/navody:repeater">Celý návod na repeater</a></p>
     <p lang="en">Enter the commands one by one. Over USB at <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> in the Console, remotely in the app under Manage, Command Line.</p>
     <label class="check-line">
-      <input type="checkbox" id="share">
-      <span lang="cs">Zveřejnit i polohu. Repeater se ukáže na mapě, přesné místo uvidí každý.</span>
-      <span lang="en">Publish the position too. The repeater appears on the map and anyone can see where it is.</span>
+      <input type="checkbox" id="share" checked>
+      <span lang="cs">Zveřejnit i polohu, aby byl repeater na mapě. Přesné místo uvidí každý, takže jestli ho máš doma a vadí ti to, odškrtni.</span>
+      <span lang="en">Publish the position too, so that the repeater is on the map. Anyone can see where it is, so untick this if it is at your home and you mind.</span>
     </label>
     <ul id="commands"></ul>
     <template id="help">
@@ -68,25 +78,26 @@
       <p data-for="region"><span lang="cs">bude předávat zprávy určené pro</span><span lang="en">relays messages meant for</span> <b></b></p>
       <p data-for="save"><span lang="cs">uloží regiony, jinak po restartu zmizí</span><span lang="en">keeps the regions after a restart</span></p>
     </template>
+    <div id="steps"></div>
   </div>
 </div>
 
 <h2><span lang="cs">Proč takhle</span><span lang="en">Why like this</span></h2>
 <ul lang="cs">
-  <li><b>Poznáš, kudy zpráva šla.</b> Aplikace ukazuje repeatery, <a href="https://meshcore.cz/reference:routovani">přes které zpráva prošla</a>. U <code>CZ-JMK-Blucina</code> víš hned kde to je, u <code>Repeater 2</code> ne.</li>
-  <li><b>Najdeš celý kraj.</b> Stačí v seznamu hledat <code>CZ-JMK</code>.</li>
-  <li><b>Sedí to s regiony.</b> Stejnými kódy se v síti označuje, <a href="https://meshcore.cz/reference:regiony">kam až se má zpráva šířit</a>.</li>
-  <li><b>Funguje to i za hranicemi.</b> Podobně se jmenují repeatery na Slovensku, v&nbsp;Rakousku nebo v&nbsp;Maďarsku.</li>
+  <li><b>Poznáš, kudy zpráva šla.</b> Aplikace ukazuje repeatery, <a href="https://meshcore.cz/reference:routovani">přes které zpráva prošla</a>. U <code>CZ-JMK-BO-Blucina</code> víš hned, kde to je, u <code>Repeater 2</code> ne.</li>
+  <li><b>Najdeš celý kraj nebo okres.</b> Stačí v seznamu hledat <code>CZ-JMK</code> nebo <code>CZ-JMK-BO</code>. Zkratky okresů jsou <a href="https://www.czso.cz/documents/10180/201306131/32020323zkratky.pdf">z ČSÚ</a>.</li>
+  <li><b>Sedí to s regiony.</b> Stejnými kódy krajů se v síti označuje, <a href="https://meshcore.cz/reference:regiony">kam až se má zpráva šířit</a>.</li>
+  <li><b>Funguje to i za hranicemi.</b> Na Slovensku a v&nbsp;Rakousku mají repeatery ve jméně taky okres.</li>
   <li><b>Bez háčků a do 23 znaků.</b> Delší jméno repeater potichu ořízne.</li>
 </ul>
 <ul lang="en">
-  <li><b>You can tell which way a message went.</b> The app lists the repeaters it passed. <code>CZ-JMK-Blucina</code> says where that is, <code>Repeater 2</code> does not.</li>
-  <li><b>You can find a whole region.</b> Just search the list for <code>CZ-JMK</code>.</li>
+  <li><b>You can tell which way a message went.</b> The app lists the repeaters it passed. <code>CZ-JMK-BO-Blucina</code> says where that is, <code>Repeater 2</code> does not.</li>
+  <li><b>You can find a whole region or district.</b> Just search the list for <code>CZ-JMK</code> or <code>CZ-JMK-BO</code>.</li>
   <li><b>It matches region codes.</b> The network uses the same codes to say how far a message should spread.</li>
-  <li><b>It works across borders.</b> Repeaters in Slovakia, Austria and Hungary have similar names.</li>
+  <li><b>It works across borders.</b> Repeaters in Slovakia and Austria have the district in their names too.</li>
   <li><b>No accents, 23 characters at most.</b> Repeaters silently cut longer names.</li>
 </ul>
-<p lang="cs">Je to doporučení, ne pravidlo. Už máš repeater se stránkou na wiki? Adresa <code>jmeno.meshcore.cz</code> funguje dál, i když ho přejmenuješ.</p>
+<p lang="cs">Je to doporučení, ne pravidlo. Už máš repeater se stránkou na wiki? Její adresa funguje dál, i když ho přejmenuješ.</p>
 <p lang="en">This is a recommendation, not a rule.</p>
 
 <footer>

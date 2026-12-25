@@ -4,10 +4,22 @@ const MAX_BYTES = 23;
 // Letters that Unicode does not decompose into a base letter and an accent.
 const LETTERS = { ß: 'ss', ø: 'o', Ø: 'O', ł: 'l', Ł: 'L', đ: 'd', Đ: 'D', æ: 'ae', Æ: 'Ae' };
 
-// The first key that OpenStreetMap mentions in the address wins.
-function findArea(address, areas) {
+// Finds the first key that OpenStreetMap mentions in the address.
+// An ISO code comes right after the name it belongs to.
+function findArea(address, codes = {}) {
   const values = Object.values(address);
-  return areas[Object.keys(areas).find(key => values.includes(key))] ?? '';
+  const key = Object.keys(codes).find(k => values.includes(k));
+  if (!key) return null;
+  const name = /^[A-Z]{2}-/.test(key) ? values[values.indexOf(key) - 1] : key;
+  return { code: codes[key], name };
+}
+
+// If the area code already stands for the town, offer a part of the town instead.
+function suggestPlace(address, areas) {
+  const town = address.village ?? address.town ?? address.city ?? address.municipality ?? '';
+  if (!areas.some(a => a.name.includes(town))) return town;
+  const parts = [address.quarter, address.borough, address.suburb, address.neighbourhood];
+  return parts.find(p => p && !p.includes(town)) ?? '';
 }
 
 function slug(text) {
@@ -35,4 +47,4 @@ function parsePosition(text) {
   return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
 }
 
-if (typeof module !== 'undefined') module.exports = { findArea, slug, nodeName, parsePosition };
+if (typeof module !== 'undefined') module.exports = { findArea, suggestPlace, slug, nodeName, parsePosition };

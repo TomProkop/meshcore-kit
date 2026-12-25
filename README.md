@@ -4,7 +4,7 @@ Tools and notes for [MeshCore](https://github.com/meshcore-dev/MeshCore) network
 
 - [naming.md](naming.md) – repeater names that sort, filter and match region codes
 - [nodename/](nodename/index.html) – page that turns a spot on the map into such a name
-- [territories/](territories) – naming rules per country, pull requests welcome
+- [countries/](countries) – naming rules per country, pull requests welcome
 - [transit.md](transit.md) – limits and prior work on long-distance routing
 - [community.md](community.md) – who builds what in the Czech community and what is agreed
 
