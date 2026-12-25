@@ -10,7 +10,10 @@ const BELOW_SUMMIT = 20;
 // Far and little known spots come later in the list, see "weight" in landmarks.js.
 // Their cost is multiplied by these if the name is not the whole and best one.
 const ALIAS = 1.5; // another name from the map
-const COMMON = 3; // a city has more churches and Kauflands
+const COMMON = 3; // a town has more Kauflands, a city more churches
+const REPEATED = 2; // "Juliánovské náměstí" after "Juliánov"
+const ACRONYM = 2; // "SSO Líšeňská"
+const QUARTER = 1.5;
 const LAST_WORD = 1.5; // "Schönbrunn" of "Schlosspark Schönbrunn"
 const SURNAME = 2; // "Palacha" of "náměstí Jana Palacha"
 const LAST_NAME = 2.5; // "Jiljí" of "Kostel svatého Jiljí"
@@ -79,10 +82,11 @@ function joinAddress(border, detail) {
 function suggestNames(address, area, landmarks = [], rules = {}) {
   const here = findTown(address, area, landmarks, rules);
   const { plain, near } = here;
-  const all = landmarks.filter(l => l.weight).flatMap(spot => spotNames(here, spot)).sort((a, b) => a.cost - b.cost);
-  const spots = all.filter(n => !n.from.far);
-  const isStop = ({ from }) => from.type === 'stop';
   const summits = summitNames(here);
+  const all = landmarks
+    .filter(l => l.weight && (l.type !== 'peak' || !l.far && !summits.some(({ from }) => from === l)))
+    .flatMap(spot => spotNames(here, spot))
+    .sort((x, y) => x.cost - y.cost);
   const isMinor = name => name.isCut && !name.from.knownAs;
 
   // The village of Pernštejn belongs to Nedvědice.
@@ -91,18 +95,18 @@ function suggestNames(address, area, landmarks = [], rules = {}) {
   // In a village its name is enough. Out in the fields it says little.
   const isEnough = here.isVillage && (near.length || !landmarks.length);
 
-  // There will be more repeaters in the quarter one day, so it comes after the
-  // spots. Streets are after it, only locals know them.
+  const quarters = [address.locality, ...here.quarters].flatMap(name => quarterName(here, name));
+  const spots = vary(here, summits, [...all.filter(n => !n.from.far), ...quarters]);
+
+  // Streets are among the last ones, only locals know them.
   return unique([
     ...summits.filter(n => !isMinor(n)),
     ...spots.filter(n => isInside(n.from)),
     ...isEnough && plain.namesakes ? districtNames(here) : [],
     isEnough && (isHome ? plain : !village.isCut && village),
-    ...spots.filter(n => !isStop(n)),
-    ...spots.filter(isStop),
+    ...spots,
     village,
     ...summits.filter(isMinor),
-    ...here.quarters.map(name => quarterName(here, name)),
     ...clean(here, [address.road]).map(name => inTown(here, name)),
     plain,
     ...all.filter(n => n.from.far),
@@ -123,7 +127,7 @@ function findTown(address, area, landmarks, rules) {
   // Nominatim takes the quarter whose label on the map is the nearest, so the
   // borders go first, the smallest one before the others. "Město Žďár" is a name
   // for the land register only, unlike Staré Brno.
-  const labels = clean(here, [quarter, suburb, borough, neighbourhood]);
+  const labels = clean(here, [locality, quarter, suburb, borough, neighbourhood]);
   const borders = landmarks.filter(l => l.type === 'quarter' && /^\p{Lu}/u.test(l.name)).sort((a, b) => b.level - a.level);
   const official = clean(here, borders.map(l => mainPart(l.name))).filter(name => !hasTown(here, name) || labels.includes(name));
 
@@ -132,6 +136,7 @@ function findTown(address, area, landmarks, rules) {
   const [part] = isArea ? [...official, ...clean(here, [suburb, quarter, locality, borough])] : []; // Mitte, not Spandauer Vorstadt
   here.place = part ?? home;
   here.isCity = isArea || Boolean(!here.isVillage && address.city);
+  here.labels = labels;
   here.quarters = (official.length ? official : labels).filter(name => name !== here.place);
 
   const main = slug(mainPart(here.place));
@@ -179,8 +184,9 @@ function spotNames(here, spot) {
     const [name] = spot.type === 'station' ? [stationName(here, spot, osm)] : osm === word ? [osm] : clean(here, [osm]);
     const found = name && inTown(here, name, { ...spot, name: strip(osm) });
     if (!found) return [];
-    const isCommon = here.isCity && (spot.chain || osm === word);
-    const cost = (spot.distance + 50) * spot.weight * found.penalty * (i ? ALIAS : 1) * (isCommon ? COMMON : 1);
+    const isCommon = spot.chain ? !here.isVillage : here.isCity && osm === word;
+    const isAcronym = / .*\p{Lu}{3}|\p{Lu}{3}.* /u.test(found.suffix || found.place);
+    const cost = (spot.distance + 50) * spot.weight * found.penalty * (i ? ALIAS : 1) * (isCommon ? COMMON : 1) * (isAcronym ? ACRONYM : 1);
     return { ...found, detail: osm, from: spot, cost };
   };
   const names = [...new Set([spot.knownAs, spot.name, ...spot.aliases ?? [], word])].filter(Boolean).flatMap(read);
@@ -237,10 +243,35 @@ function summitName(here, hill) {
   return name && { ...name, from: hill };
 }
 
-function quarterName(here, name) {
-  const { front, place, left } = here;
-  if (slug(name).length > left) return inTown(here, name);
-  return { place: front || name, suffix: front && name, town: front && place, detail: name }; // Staré Brno
+function quarterName(here, quarter) {
+  const { front, place, left, landmarks, labels } = here;
+  const [name] = clean(here, [quarter]);
+  if (!name) return [];
+  // The middle of Líšeň is far from its border with Slatina.
+  const { distance = labels.includes(name) ? IN_VILLAGE : IN_TOWN } = landmarks.find(l => l.type === 'settlement' && l.name === quarter) ?? {};
+  const rest = { from: { type: 'quarter' }, cost: (distance + 50) * QUARTER };
+  if (slug(name).length <= left) return [{ ...rest, place: front || name, suffix: front && name, town: front && place, detail: name }]; // Staré Brno
+  const found = inTown(here, name);
+  return found ? [{ ...found, ...rest, cost: rest.cost * found.penalty }] : [];
+}
+
+// The cheapest name first. One with the same word as before or the third one of
+// the same kind waits, so the list does not start with three institutes.
+function vary(here, before, names) {
+  const wordsOf = ({ detail, town }) => withoutTown(here, detail ?? town).split(/[^\p{L}]+/u)
+    .filter(word => word.length > 3).map(word => slug(word).toLowerCase().slice(0, 5));
+  const rest = names.map(name => ({ name, words: wordsOf(name), type: name.from.type }));
+  const used = new Set(before.flatMap(wordsOf));
+  const kinds = {};
+  const sorted = [];
+  while (rest.length) {
+    const costs = rest.map(({ name, words, type }) => name.cost * (kinds[type] > 1 || words.some(word => used.has(word)) ? REPEATED : 1));
+    const [{ name, words, type }] = rest.splice(costs.indexOf(Math.min(...costs)), 1);
+    sorted.push(name);
+    words.forEach(word => used.add(word));
+    if (type !== 'place') kinds[type] = (kinds[type] ?? 0) + 1;
+  }
+  return sorted;
 }
 
 // Of two villages with the same name, "NovaVes-Kolin" is the one in the district of Kolín.
@@ -265,8 +296,8 @@ function isSame(a, b) {
   return long.startsWith(short) && /^[a-z]{0,2}$/.test(long.slice(short.length));
 }
 
-// Removes notes in brackets and initials, "náměstí T. G. Masaryka".
-const strip = name => name.replace(/\([^)]*\)/g, ' ').replace(/(?<!\p{L})\p{Lu}\.\s?(?=\p{Lu})/gu, '').replace(/\s+/g, ' ').trim();
+// Removes notes in brackets and initials, "náměstí T. G. Masaryka", not "E.ON".
+const strip = name => name.replace(/\([^)]*\)/g, ' ').replace(/(?<!\p{L})\p{Lu}\.\s?(?=\p{Lu}[\p{Ll}.])/gu, '').replace(/\s+/g, ' ').trim();
 
 // "Žďár" says enough inside one area, no need for "Žďár nad Sázavou".
 const mainPart = town => strip(town).split(/[\s-]+(?=\p{Ll})/u)[0];
@@ -304,6 +335,7 @@ function fit(name, bare, length, isInside) {
   const fits = text => text && slug(text).length <= length;
   if (!name) return null;
   if (fits(name)) return { name, penalty: 1 };
+  [name, bare] = [name, bare].map(text => text && text.replace(/ [IVX]+$/, '')); // Labská kotlina II
   if (fits(bare)) return { name: bare, penalty: isVague(bare) ? LAST_NAME : 1 };
 
   const main = bare || name;

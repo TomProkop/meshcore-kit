@@ -106,6 +106,7 @@ test('cut names can be read', () => {
   assert.equal(first('Pragovka'), 'HradecKr-Pragov');
   assert.equal(first('náměstí Jana Palacha'), 'HradecKr-Palacha');
   assert.equal(first('náměstí T. G. Masaryka'), 'HradecKr-Masaryk');
+  assert.equal(first('E.ON stadion'), 'HradecKr-EOnStad');
   assert.equal(first('Průmyslový areál (bývalý důl)'), 'HradecKr-Areal');
   for (const name of ['(Hradec Králové)', 'Sbor Milíče z Kroměříže', 'svatý Stanislav', 'ZŠ a SŠ Kupeckého']) assert.equal(first(name), 'HradecKr', name);
 });
@@ -231,7 +232,20 @@ test('spots in a city', () => {
   assert.deepEqual(names(brno, { code: 'JMK' }, around), ['Brno-NamSvobody', 'Brno-Omega', 'Brno-Lisen', 'Brno']);
   assert.deepEqual(names({ city: 'Ostrava' }, { code: 'MSK' }, [spot('place', 'Sběrný dvůr', 30), spot('square', 'Ostrava, náměstí', 60)]), ['Ostrava-Namesti', 'Ostrava']);
   const nearby = [spot('place', 'Dětská nemocnice', 400), spot('place', 'Vozovna Husovice', 560), spot('place', 'Arcibiskupský zámek', 440), spot('square', 'náměstí Interbrigády', 10)];
-  assert.deepEqual(names(brno, { code: 'JMK' }, nearby), ['Brno-Interbrigad', 'Brno-DetskaNemoc', 'Brno-Husovice', 'Brno-Zamek', 'Brno-Lisen', 'Brno']);
+  assert.deepEqual(names(brno, { code: 'JMK' }, nearby), ['Brno-Interbrigad', 'Brno-Lisen', 'Brno-DetskaNemoc', 'Brno-Husovice', 'Brno-Zamek', 'Brno']);
+});
+
+test('everything is in one order', () => {
+  const plzen = { suburb: 'Bolevec', city: 'Plzeň' };
+  const around = [spot('place', 'Albert', 480, { chain: true }), spot('place', 'HEÚ AVČR', 0), spot('place', 'ÚFP AVČR', 90), spot('school', 'Gymnázium', 200)];
+  assert.deepEqual(names(plzen, { code: 'PLZ' }, around), ['Plzen-HeuAvcr', 'Plzen-Gymnazium', 'Plzen-UfpAvcr', 'Plzen-Bolevec', 'Plzen-Albert', 'Plzen']);
+});
+
+test('a hill nearby', () => {
+  const hill = { type: 'peak', name: 'Bílá hora', distance: 290, below: 60, weight: 3 };
+  assert.deepEqual(names({ city: 'Brno' }, { code: 'JMK' }, [hill, spot('place', 'Omega', 500)]), ['Brno-Omega', 'Brno-BilaHora', 'Brno']);
+  assert.deepEqual(names({ city: 'Brno' }, { code: 'JMK' }, [{ ...hill, far: true }]), ['Brno']);
+  assert.deepEqual(names({ village: 'Lhota' }, { code: 'JMK' }, [{ ...hill, below: 5 }]).filter(n => n.includes('Hora')), ['BilaHora']);
 });
 
 test('farther places are last', () => {

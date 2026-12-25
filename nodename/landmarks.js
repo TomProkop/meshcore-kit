@@ -16,7 +16,7 @@ const KINDS = {
   artwork: { weight: 6, tags: { tourism: ['artwork'], historic: ['memorial'] } },
   school: { weight: 2, tags: { amenity: ['school', 'kindergarten'] } },
   station: { weight: .5, tags: { railway: ['station', 'halt'] } },
-  stop: { tags: { highway: ['bus_stop'], railway: ['tram_stop'] } },
+  stop: { weight: 2, tags: { highway: ['bus_stop'], railway: ['tram_stop'] } },
 };
 
 // Real names, but nobody wants them on a repeater.
@@ -91,7 +91,6 @@ function readLandmarks({ elements }, position, kinds = []) {
   return [...named, ...nameless].filter(e => !isStreet(e) && !UNWANTED.test(e.tags.name)).flatMap(element => {
     const { tags } = element;
     const landmark = {
-      type: 'peak',
       kind: kindOf(tags),
       name: tags.name,
       aliases: [tags.short_name, tags.alt_name, tags.loc_name].filter(Boolean).flatMap(names => names.split(';')),
@@ -103,26 +102,28 @@ function readLandmarks({ elements }, position, kinds = []) {
     if (title && (tags.natural || tags.historic || tags.tourism === 'attraction')) landmark.knownAs = tags.name?.endsWith(title) ? title : tags.name;
     // Borders of the quarter, the most detailed ones have the highest level.
     if (/^(administrative|cadastral)$/.test(tags.boundary)) return { type: 'quarter', name: tags.name, level: Number(tags.admin_level ?? 99) };
-    if (tags.natural === 'peak' && tags.name) return { ...landmark, elevation: parseInt(tags.ele) || null };
     if (SETTLEMENT.test(tags.place)) return { ...landmark, type: 'settlement', isVillage: tags.place === 'village' };
 
+    const isPeak = tags.natural === 'peak' && Boolean(tags.name);
     // A river runs through many towns, its name does not say where.
     const isRiver = /^(river|stream|canal)$/.test(tags.water);
-    const type = !isRiver && Object.keys(KINDS).find(kind =>
+    const type = isPeak ? 'peak' : !isRiver && Object.keys(KINDS).find(kind =>
       Object.entries(KINDS[kind].tags).some(([key, values]) => values.includes(tags[key])))
       || 'place';
     // A nature park or a military area around half of the district says nothing.
     if (type !== 'water' && size > 10000 || tags.boundary && !tags.leisure || tags.historic === 'district') return [];
-    if (distance > 1000 || tags.brand && !element.bounds) return [];
+    if (!isPeak && distance > 1000 || tags.brand && !element.bounds) return [];
 
     // Stops are named after places that people there know, "Brněnská, Nákupní park".
     const hasStop = type !== 'stop' && tags.name?.length > 3 && stops.some(stop => stop.includes(plain(tags.name)));
     const isPublic = PUBLIC.some(key => tags[key]) || /^(retail|cemetery)$/.test(tags.landuse);
-    const known = tags.wikipedia || hasStop || tags.brand && tags.shop ? 1 : tags.wikidata ? 1.5 : isPublic || landmark.kind ? 2 : 3;
+    const isHamlet = /^(neighbourhood|hamlet)$/.test(tags.place);
+    const known = tags.wikipedia || hasStop || isHamlet || tags.brand && tags.shop ? 1 : tags.wikidata ? 1.5 : isPublic || landmark.kind ? 2 : 3;
     return {
       ...landmark,
       type,
       distance: inside.has(id(element)) ? 0 : distance,
+      elevation: parseInt(tags.ele) || null,
       weight: known * (size > 100 || type === 'station' || inside.has(id(element)) ? 1 : 1.5) * (KINDS[type]?.weight ?? 1),
       far: distance > (type === 'stop' ? 300 : RADIUS),
       chain: Boolean(tags.brand),

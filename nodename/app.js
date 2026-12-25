@@ -7,6 +7,7 @@ const STATUS = {
 
 const ORIGIN = {
   peak: { cs: 'kopec', en: 'hill' },
+  quarter: { cs: 'část obce', en: 'part of the town' },
   water: { cs: 'voda', en: 'water' },
   rock: { cs: 'skála', en: 'rock' },
   view: { cs: 'vyhlídka', en: 'viewpoint' },
@@ -255,8 +256,10 @@ function roomName() {
 function origin(landmark) {
   if (!landmark) return '';
   const kind = ORIGIN[landmark.type] ? translate(ORIGIN[landmark.type]) : '';
-  if (landmark.type === 'peak') return landmark.elevation ? `${kind} ${landmark.elevation} ${translate({ cs: 'm n. m.', en: 'm a.s.l.' })}` : kind;
-  return landmark.distance ? `${kind} ${landmark.distance} m`.trim() : translate({ cs: 'v místě', en: 'at the position' });
+  const { type, elevation, distance } = landmark;
+  if (type === 'quarter') return kind;
+  if (elevation && type === 'peak') return `${kind} ${distance} m, ${elevation} ${translate({ cs: 'm n. m.', en: 'm a.s.l.' })}`;
+  return distance ? `${kind} ${distance} m`.trim() : translate({ cs: 'v místě', en: 'at the position' });
 }
 
 function repeats({ namesakes }) {
