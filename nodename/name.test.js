@@ -91,7 +91,6 @@ test('spots in a city', () => {
   const brno = { suburb: 'Líšeň', city: 'Brno' };
   const around = [spot('square', 'náměstí Svobody', 30), spot('mall', 'Omega', 200)];
   assert.deepEqual(names(brno, { code: 'JMK' }, around, { short }), ['Brno-NamSvobody', 'Brno-Omega', 'Brno-Lisen', 'Brno']);
-  assert.equal(names(brno, { code: 'JMK' }, around, { short, reserved: 3 })[0], 'Brno-Svobody');
   assert.deepEqual(names({ city: 'Ostrava' }, { code: 'MSK' }, [spot('factory', 'Sběrný dvůr', 30), spot('square', 'Ostrava, náměstí', 60)], { short }),
     ['Ostrava-Namesti', 'Ostrava']);
 });

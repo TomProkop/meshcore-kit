@@ -41,15 +41,7 @@ What stays in one place starts with the country and area, what moves does not.
 
 A room has its own name after the area, people pick it by what it is about. Without one it is named like a repeater. Share of rooms that start with the country: AT 76 %, NL 51 %, DE 25 %, CZ 3 %.
 
-Both sides of a forwarder have the same name and the end says which network that side is in. With [meshcore-forwarder](https://github.com/recrof/meshcore-forwarder) the names show only in its log and in analyzers, its radios send no adverts. With ZephCore each side shows on the map as a repeater. The band would not be enough, almost all of Europe is on 868 MHz in networks that do not hear each other:
-
-| End | [Preset](https://api.meshcore.nz/api/v1/config) | Where |
-|---|---|---|
-| `EU` | 869.618 MHz, SF8 | most of Europe |
-| `SK`, `HU`, `NL` | 869.618 MHz, SF7 | the country that side leads to |
-| `CZ` | 869.432 MHz, SF7 | Czechia |
-
-Inside one country the band or the spreading factor does, `-433` and `-868` or `-SF7` and `-SF8`. [Portugal](https://www.meshcore.pt/en/docs/help/nomenclature) writes `G4/8` and `G8/4` and its map pairs the two sides by it. 233 nodes have it, but it only works for two bands.
+Both sides of a forwarder have the same name and the end says which network that side is in. The band would not be enough, Czechia, Slovakia and most of Europe (`EU`) are all on 868 MHz and do not hear each other. Portugal links 433 and 868 MHz and ends the names with [`G4/8` and `G8/4`](https://www.meshcore.pt/en/docs/help/nomenclature). There are only a few forwarders around here and each works differently, so this may change.
 
 A second companion gets anything that tells it from the first, `OK1ABC-2` or `OK1ABC-Mobile`. Austria and the Netherlands put the country and area in front of companions too, 71 % and 37 % of them have the country.
 

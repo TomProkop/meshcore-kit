@@ -26,15 +26,14 @@ function shortTown(town) {
   return town.split(/ (?=\p{Ll})/u)[0];
 }
 
-// Names from the best one. "Reserved" are bytes for the side of a forwarder,
-// "short" are words that the country abbreviates and "namesakes" say how many
-// other places in the area have the same name.
-function suggestNames(address, area, landmarks = [], { reserved = 0, short = {}, namesakes = {} } = {}) {
+// Names from the best one. "Short" are words that the country abbreviates and
+// "namesakes" say how many other places in the area have the same name.
+function suggestNames(address, area, landmarks = [], { short = {}, namesakes = {} } = {}) {
   const { city, town, municipality, district, county, village, hamlet, quarter, suburb, borough, neighbourhood, road } = address;
   const home = city ?? village ?? hamlet ?? town ?? municipality ?? '';
   const wider = [town, municipality].find(w => w && w !== home);
   const small = !city && home === (village ?? hamlet);
-  const space = MAX_BYTES - `CZ-${area?.code}-`.length - reserved;
+  const space = MAX_BYTES - `CZ-${area?.code}-`.length;
 
   // "Praha-Kbely" and "Plzeň 5-Křimice" repeat the city, "Praha 9" says little.
   const clean = names => names.filter(n => /\p{L}{4}/u.test(n ?? ''))
