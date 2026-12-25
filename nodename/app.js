@@ -90,6 +90,13 @@ async function selectCountry(code) {
   }
 }
 
+// A forwarded link opens with the same country and language. The position
+// stays out, it may be somebody's home.
+function updateLink() {
+  const query = new URLSearchParams({ country: $('country').value, lang: page.lang });
+  history.replaceState(null, '', `?${query}`);
+}
+
 function showCountry() {
   if (rules.center) map.setView(rules.center, 7);
   else map.setView([49, 14], 4);
@@ -136,6 +143,7 @@ async function pick(picked) {
     if (position !== picked) return; // clicked elsewhere meanwhile
     address = found;
     await selectCountry(found.country_code);
+    updateLink();
   } catch (err) {
     console.error(err);
     if (position === picked) $('failed').hidden = false;
@@ -317,12 +325,14 @@ $('country').onchange = async () => {
   marker.remove();
   await selectCountry($('country').value);
   setLanguage(rules.lang ?? 'en');
+  updateLink();
   showCountry();
 };
 
 for (const button of document.querySelectorAll('nav button')) {
   button.onclick = () => {
     setLanguage(button.dataset.to);
+    updateLink();
     if (!$('result').hidden) suggest();
   };
 }
