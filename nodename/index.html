@@ -1,120 +1,101 @@
 <!doctype html>
-<html lang="en">
+<html lang="cs">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>MeshCore node name</title>
-<style>
-  :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif }
-  body { max-width: 30rem; margin: 2rem auto; padding: 0 1rem }
-  label { display: block; margin-top: 1rem }
-  input, button { font: inherit; padding: .4rem; box-sizing: border-box }
-  input { width: 100% }
-  button { margin-top: .5rem }
-  pre { padding: 1rem; border: 1px solid; overflow-x: auto; user-select: all }
-  small { opacity: .75 }
-</style>
+<title>MeshCore: jméno pro repeater</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
+<link rel="stylesheet" href="style.css">
 
-<h1>MeshCore node name</h1>
-<form id="lookup">
-  <label>Position
-    <input id="position" placeholder="49.0553, 16.6445" required>
+<!-- Texts come in pairs, CSS shows the one matching <html lang>. -->
+<nav><a lang="cs" href="?lang=en">English</a><a lang="en" href="?lang=cs">Česky</a></nav>
+
+<h1><span lang="cs">Jméno pro repeater</span><span lang="en">A name for your repeater</span></h1>
+<p lang="cs">Ukaž na mapě, kde repeater stojí. Dostaneš jméno, podle kterého ho ostatní poznají, a příkazy, které do něj zkopíruješ.</p>
+<p lang="en">Show where the repeater stands. You get a name others will recognise and the commands to copy into it.</p>
+
+<h2><span lang="cs">1. Kde stojí?</span><span lang="en">1. Where is it?</span></h2>
+<div id="map"></div>
+<form id="search">
+  <button type="button" id="locate"><span lang="cs">Jsem u něj</span><span lang="en">I am next to it</span></button>
+  <label>
+    <span lang="cs">nebo souřadnice</span><span lang="en">or coordinates</span>
+    <input id="position" placeholder="49.0553, 16.6445">
   </label>
-  <button>Look up</button>
-  <button type="button" id="locate">Use my position</button>
 </form>
-<p id="status" role="status"></p>
+<p id="failed" role="alert" hidden>
+  <span lang="cs">Tady se nepodařilo nic najít. Zkus jiné místo, nebo to zopakuj za chvíli.</span>
+  <span lang="en">Nothing found here. Try another place, or try again in a moment.</span>
+</p>
 
-<form id="parts" hidden>
-  <label>Area
-    <input id="area" list="areas" autocomplete="off">
-    <datalist id="areas"></datalist>
+<div id="result" hidden>
+  <h2><span lang="cs">2. Jak se bude jmenovat?</span><span lang="en">2. What will it be called?</span></h2>
+  <label id="ask-area">
+    <span lang="cs">Kód oblasti, který mají v názvu repeatery v okolí. V Rakousku a na Slovensku je to okres podle SPZ.
+      <a href="https://github.com/TomProkop/meshcore-kit/tree/master/territories">Doplň svou zemi</a></span>
+    <span lang="en">Area code that repeaters around you have in their names. In Austria and Slovakia it is the district from number plates.
+      <a href="https://github.com/TomProkop/meshcore-kit/tree/master/territories">Add your country</a></span>
+    <input id="area" autocomplete="off">
   </label>
-  <label>Place, hill or building
-    <input id="place">
+  <label>
+    <span lang="cs">Místo: obec, kopec nebo budova. Ve městě radši čtvrť.</span>
+    <span lang="en">Place: town, hill or building. In a city rather the district.</span>
+    <input id="place" autocomplete="off">
   </label>
-  <label>Public key, only if the name is taken
-    <input id="key" pattern="[0-9a-fA-F]{4,}" autocomplete="off">
-  </label>
-  <pre id="commands"></pre>
-  <a id="check" hidden>Is the name free? Check the Czech analyzer.</a>
-</form>
-<small>
-  The position is sent to OpenStreetMap to find the area. Place names ©
-  <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, area codes from
-  <a href="https://github.com/marcelverdult/meshcore-regions">meshcore-regions</a>.
-</small>
 
+  <div id="named">
+    <output id="name"></output>
+    <p id="meaning"></p>
+    <p>
+      <span lang="cs"><a class="check" target="_blank">Podívej se, jestli už takové jméno někdo nemá.</a> Kdyby ano, upřesni místo, nebo přidej začátek veřejného klíče repeateru:</span>
+      <span lang="en"><a class="check" target="_blank">Check that nobody uses the name yet.</a> If somebody does, be more specific about the place or add the start of the repeater's public key:</span>
+      <input id="key" size="4" maxlength="4" pattern="[0-9a-fA-F]{4}" placeholder="A1B2" autocomplete="off" aria-label="Public key">
+    </p>
+
+    <h2><span lang="cs">3. Zkopíruj do repeateru</span><span lang="en">3. Copy into the repeater</span></h2>
+    <p lang="cs">Příkazy zadávej po jednom. Přes USB na <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> v&nbsp;části Console, na dálku v&nbsp;aplikaci přes Manage a Command Line. <a href="https://meshcore.cz/navody:repeater">Celý návod na repeater</a></p>
+    <p lang="en">Enter the commands one by one. Over USB at <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> in the Console, remotely in the app under Manage, Command Line.</p>
+    <label class="check-line">
+      <input type="checkbox" id="share">
+      <span lang="cs">Zveřejnit i polohu. Repeater se ukáže na mapě, přesné místo uvidí každý.</span>
+      <span lang="en">Publish the position too. The repeater appears on the map and anyone can see where it is.</span>
+    </label>
+    <ul id="commands"></ul>
+    <template id="help">
+      <p data-for="name"><span lang="cs">jméno</span><span lang="en">name</span></p>
+      <p data-for="lat"><span lang="cs">zeměpisná šířka</span><span lang="en">latitude</span></p>
+      <p data-for="lon"><span lang="cs">zeměpisná délka</span><span lang="en">longitude</span></p>
+      <p data-for="region"><span lang="cs">bude předávat zprávy určené pro</span><span lang="en">relays messages meant for</span> <b></b></p>
+      <p data-for="save"><span lang="cs">uloží regiony, jinak po restartu zmizí</span><span lang="en">keeps the regions after a restart</span></p>
+    </template>
+  </div>
+</div>
+
+<h2><span lang="cs">Proč takhle</span><span lang="en">Why like this</span></h2>
+<ul lang="cs">
+  <li><b>Poznáš, kudy zpráva šla.</b> Aplikace ukazuje repeatery, <a href="https://meshcore.cz/reference:routovani">přes které zpráva prošla</a>. U <code>CZ-JMK-Blucina</code> víš hned kde to je, u <code>Repeater 2</code> ne.</li>
+  <li><b>Najdeš celý kraj.</b> Stačí v seznamu hledat <code>CZ-JMK</code>.</li>
+  <li><b>Sedí to s regiony.</b> Stejnými kódy se v síti označuje, <a href="https://meshcore.cz/reference:regiony">kam až se má zpráva šířit</a>.</li>
+  <li><b>Funguje to i za hranicemi.</b> Podobně se jmenují repeatery na Slovensku, v&nbsp;Rakousku nebo v&nbsp;Maďarsku.</li>
+  <li><b>Bez háčků a do 23 znaků.</b> Delší jméno repeater potichu ořízne.</li>
+</ul>
+<ul lang="en">
+  <li><b>You can tell which way a message went.</b> The app lists the repeaters it passed. <code>CZ-JMK-Blucina</code> says where that is, <code>Repeater 2</code> does not.</li>
+  <li><b>You can find a whole region.</b> Just search the list for <code>CZ-JMK</code>.</li>
+  <li><b>It matches region codes.</b> The network uses the same codes to say how far a message should spread.</li>
+  <li><b>It works across borders.</b> Repeaters in Slovakia, Austria and Hungary have similar names.</li>
+  <li><b>No accents, 23 characters at most.</b> Repeaters silently cut longer names.</li>
+</ul>
+<p lang="cs">Je to doporučení, ne pravidlo. Už máš repeater se stránkou na wiki? Adresa <code>jmeno.meshcore.cz</code> funguje dál, i když ho přejmenuješ.</p>
+<p lang="en">This is a recommendation, not a rule.</p>
+
+<footer>
+  <span lang="cs">Vybraná poloha se posílá do OpenStreetMap, aby se zjistil kraj a obec.</span>
+  <span lang="en">The position you pick is sent to OpenStreetMap to find the area and town.</span>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin></script>
 <script src="name.js"></script>
-<script>
-const $ = id => document.getElementById(id);
-const CATALOG = 'https://raw.githubusercontent.com/marcelverdult/meshcore-regions/main/regions';
-let country = '';
-let regions = [];
-
-async function getJson(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${new URL(url).host} returned ${res.status}`);
-  return res.json();
-}
-
-async function lookup({ lat, lon }) {
-  const { address, error } = await getJson(
-    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=und&lat=${lat}&lon=${lon}`);
-  if (error) throw new Error('No country at this position');
-
-  country = address.country_code;
-  regions = (await getJson(`${CATALOG}/${country}.json`)).regions ?? [];
-  $('areas').replaceChildren(...regions.map(r => new Option(r.name, r.code.slice(3).toUpperCase())));
-
-  const iso = areaFromIso(address['ISO3166-2-lvl4'] ?? '');
-  $('area').value = isListed(iso) ? iso : '';
-  $('area').placeholder = iso;
-  $('place').value = address.village ?? address.suburb ?? address.town ?? address.city ?? address.municipality ?? '';
-}
-
-const isListed = area => regions.some(r => r.code === `${country}-${area.toLowerCase()}`);
-
-function render() {
-  const area = $('area').value.trim();
-  const place = $('place').value;
-  const ready = area && slug(place) && $('key').validity.valid;
-  $('status').textContent = area ? '' : `Pick the area code repeaters around you use in ${country.toUpperCase()}.`;
-  $('commands').hidden = !ready;
-  $('check').hidden = !ready || country !== 'cz';
-  if (!ready) return;
-
-  const name = nodeName({ country, area, place, key: $('key').value });
-  $('check').href = `https://analyzer.meshcore.cz/#/nodes?search=${name}`;
-  const lines = [`set name ${name}`];
-  if (isListed(area)) {
-    lines.push(`region put ${country}`, `region put ${country}-${area.toLowerCase()} ${country}`, 'region save');
-  }
-  $('commands').textContent = lines.join('\n');
-}
-
-$('lookup').onsubmit = async event => {
-  event.preventDefault();
-  $('parts').hidden = true;
-  const position = parsePosition($('position').value);
-  if (!position) return $('status').textContent = 'Enter latitude and longitude.';
-  $('status').textContent = 'Looking up…';
-  try {
-    await lookup(position);
-    $('parts').hidden = false;
-    render();
-  } catch (err) {
-    $('status').textContent = err.message;
-  }
-};
-
-$('locate').onclick = () => navigator.geolocation.getCurrentPosition(
-  ({ coords }) => {
-    $('position').value = `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`;
-    $('lookup').requestSubmit();
-  },
-  err => $('status').textContent = err.message);
-
-$('parts').oninput = render;
-$('parts').onsubmit = event => event.preventDefault();
-</script>
+<script src="app.js"></script>
 </html>

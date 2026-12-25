@@ -1,11 +1,26 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { areaFromIso, slug, nodeName, parsePosition } = require('./name.js');
+const fs = require('node:fs');
+const path = require('node:path');
+const { findArea, slug, nodeName, parsePosition } = require('./name.js');
 
-test('area codes', () => {
-  assert.equal(areaFromIso('CZ-64'), 'JMK');
-  assert.equal(areaFromIso('DE-HE'), 'HE');
-  assert.equal(areaFromIso('AT-5'), '');
+test('area comes from the first matching key', () => {
+  const address = { district: 'okres Teplice', 'ISO3166-2-lvl4': 'CZ-42' };
+  assert.equal(findArea(address, { 'CZ-42': 'ULK' }), 'ULK');
+  assert.equal(findArea(address, { 'okres Teplice': 'TP', 'CZ-42': 'ULK' }), 'TP');
+  assert.equal(findArea(address, {}), '');
+});
+
+test('territories', () => {
+  const dir = path.join(__dirname, '../territories');
+  for (const file of fs.readdirSync(dir).filter(f => f !== 'README.md')) {
+    assert.match(file, /^[a-z]{2}\.json$/);
+    const { source, analyzer, regions = [], areas, ...rest } = JSON.parse(fs.readFileSync(path.join(dir, file)));
+    assert.deepEqual(rest, {}, file);
+    for (const url of [source, analyzer].filter(Boolean)) assert.match(url, /^https:\/\//, file);
+    for (const region of regions) assert.match(region, /^[a-z0-9-]*(\{area\})?( [a-z0-9-]+)?$/, file);
+    for (const area of Object.values(areas)) assert.match(area, /^[A-Z0-9-]{1,8}$/, file);
+  }
 });
 
 test('slug', () => {

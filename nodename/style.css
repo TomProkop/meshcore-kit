@@ -1,0 +1,26 @@
+:root { color-scheme: light dark; font: 17px/1.5 system-ui, sans-serif; --line: #8886 }
+:root[lang=cs] [lang=en], :root[lang=en] [lang=cs], [hidden] { display: none !important }
+
+body { max-width: 40rem; margin: 0 auto; padding: 1rem }
+nav { text-align: right }
+h1 { margin: 0 }
+h2 { margin: 2rem 0 .5rem; font-size: 1.25rem }
+
+#map { height: 20rem; border-radius: .5rem }
+#search { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-top: .75rem }
+
+input, button { font: inherit; padding: .4rem .6rem; border: 1px solid var(--line); border-radius: .4rem }
+label { display: block; margin: .75rem 0 }
+#result label > input:not([type=checkbox]) { display: block; width: 100%; box-sizing: border-box }
+.check-line { display: flex; gap: .5rem; align-items: baseline }
+
+#name { display: block; margin-top: 1rem; font: 600 1.6rem ui-monospace, monospace; overflow-wrap: anywhere }
+#meaning { margin: 0; opacity: .75 }
+
+#commands { padding: 0; list-style: none }
+#commands li { padding: .5rem 0; border-top: 1px solid var(--line) }
+#commands code { display: block; font-size: 1.05rem; overflow-wrap: anywhere }
+#commands button { float: right; margin-left: .5rem }
+#commands p { margin: 0 }
+
+footer { margin-top: 2rem; font-size: .85rem; opacity: .75 }

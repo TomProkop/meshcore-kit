@@ -1,0 +1,21 @@
+{
+  "source": "https://meshcore.cz/reference:regiony",
+  "analyzer": "https://analyzer.meshcore.cz",
+  "regions": ["cz", "cz-{area} cz", "cs"],
+  "areas": {
+    "CZ-10": "PHA",
+    "CZ-20": "STC",
+    "CZ-31": "JHC",
+    "CZ-32": "PLZ",
+    "CZ-41": "KVK",
+    "CZ-42": "ULK",
+    "CZ-51": "LBK",
+    "CZ-52": "HKK",
+    "CZ-53": "PAK",
+    "CZ-63": "VYS",
+    "CZ-64": "JMK",
+    "CZ-71": "OLK",
+    "CZ-72": "ZLK",
+    "CZ-80": "MSK"
+  }
+}

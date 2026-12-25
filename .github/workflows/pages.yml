@@ -3,7 +3,7 @@ name: pages
 on:
   push:
     branches: [master]
-    paths: [nodename/**]
+    paths: [nodename/**, territories/**]
   workflow_dispatch:
 
 permissions:
@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: node --test
-      - run: mkdir _site && cp -r nodename _site/
+      - run: mkdir _site && cp -r nodename territories _site/
       - uses: actions/upload-pages-artifact@v5
       - id: deploy
         uses: actions/deploy-pages@v5
