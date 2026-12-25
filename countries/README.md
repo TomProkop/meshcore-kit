@@ -22,7 +22,7 @@ These four are required, the rest is optional.
 | `areas` | what OpenStreetMap calls the area and the code that goes into the name. The key can be an ISO code (`CZ-64`), a name (`Bezirk Gänserndorf`) or a postcode (`1040`). The first match wins. |
 | `area` | what to use when nothing in `areas` matches: `iso` for the letters of ISO 3166-2, `postcode`, or `ask` if the codes are local and nobody has listed them here yet |
 | `town` | `false` leaves the town out, for countries where the area is a municipality or a postcode |
-| `townLength`, `townCut` | a town up to `townLength` letters is written whole, a longer one is cut to `townCut` |
+| `townLength`, `townCut` | a town up to `townLength` letters is written whole, a longer one is cut to `townCut` by rule 3 in [naming.md](../naming.md) |
 | `towns` | codes of towns that people already use, `{ "Apeldoorn": "APD" }` |
 | `overrides` | the same keys for a part of the country. It is found like `areas`, [at.json](at.json) uses it for Vienna. |
 | `short` | words to shorten, `náměstí` to `Nám`. An empty string leaves the word out. |

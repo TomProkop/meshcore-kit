@@ -235,6 +235,11 @@ test('spots in a city', () => {
   assert.deepEqual(names(brno, { code: 'JMK' }, nearby), ['Brno-Interbrigad', 'Brno-Lisen', 'Brno-DetskaNemoc', 'Brno-Husovice', 'Brno-Zamek', 'Brno']);
 });
 
+test('a town cut after its first word keeps a piece of the next one', () => {
+  const towns = { 'Kostelní Hlavno': 'KostelHl', 'Moravská Třebová': 'MoravsTr', 'Zlatníky-Hodkovice': 'ZlatniHo', 'Hradec Králové': 'HradecKr', 'Mariánské Lázně': 'Mariansk', 'Kostelec': 'Kostelec' };
+  for (const town in towns) assert.deepEqual(names({ village: town }, { code: 'STC' }), [towns[town]]);
+});
+
 test('everything is in one order', () => {
   const plzen = { suburb: 'Bolevec', city: 'Plzeň' };
   const around = [spot('place', 'Albert', 480, { chain: true }), spot('place', 'HEÚ AVČR', 0), spot('place', 'ÚFP AVČR', 90), spot('school', 'Gymnázium', 200)];

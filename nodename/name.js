@@ -115,7 +115,7 @@ function suggestNames(address, area, landmarks = [], rules = {}) {
 
 // The town by the rules of the country and the room that is left for the place.
 function findTown(address, area, landmarks, rules) {
-  const { town, townLength, townCut, towns = {}, namesakes = {} } = rules;
+  const { town, towns = {}, namesakes = {} } = rules;
   const { locality, suburb, quarter, borough, neighbourhood } = address;
   const home = townOf(address);
   const here = { address, landmarks, rules, home };
@@ -140,11 +140,19 @@ function findTown(address, area, landmarks, rules) {
   here.quarters = (official.length ? official : labels).filter(name => name !== here.place);
 
   const main = slug(mainPart(here.place));
-  here.front = town ? towns[here.place] ?? (main.length > townLength ? main.slice(0, townCut) : main) : '';
+  here.front = town ? towns[here.place] ?? shortTown(main, rules) : '';
   here.space = MAX_BYTES - `CZ-${area?.code ?? 'XXX'}-`.length;
   here.left = here.space - (here.front ? here.front.length + 1 : 0);
   here.plain = { place: here.front || cut(main, here.space), suffix: '', town: here.place, namesakes: isArea ? 0 : namesakes[home] };
   return here;
+}
+
+// "HradecKr" for Hradec Králové. If the cut ends with a whole word, the next one
+// replaces its last two letters, "KostelHl" for Kostelní Hlavno.
+function shortTown(name, { townLength, townCut }) {
+  if (name.length <= townLength) return name;
+  const isWhole = /[A-Z]/.test(name[townCut]);
+  return isWhole ? name.slice(0, townCut - 2) + name.slice(townCut, townCut + 2) : name.slice(0, townCut);
 }
 
 // "Praha-Kbely" and "Plzeň 5-Křimice" repeat the city, "Praha 9" says little.
