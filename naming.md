@@ -41,7 +41,7 @@ What stays in one place starts with the country and area, what moves does not.
 
 A room has its own name after the area, people pick it by what it is about. Without one it is named like a repeater. Share of rooms that start with the country: AT 65 %, BE 51 %, NL 41 %, DE 23 %, CZ 4 %.
 
-Both sides of a forwarder have the same name and the end says which network that side is in. The band would not be enough, almost all of Europe is on 868 MHz in networks that do not hear each other:
+Both sides of a forwarder have the same name and the end says which network that side is in. With [meshcore-forwarder](https://github.com/recrof/meshcore-forwarder) the names show only in its log and in analyzers, its radios send no adverts. With ZephCore each side shows on the map as a repeater. The band would not be enough, almost all of Europe is on 868 MHz in networks that do not hear each other:
 
 | End | [Preset](https://api.meshcore.nz/api/v1/config) | Where |
 |---|---|---|

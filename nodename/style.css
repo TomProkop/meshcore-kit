@@ -39,7 +39,7 @@ summary { cursor: pointer }
 
 #commands { padding: 0; list-style: none }
 #commands li { padding: .35rem 0; border-top: 1px solid var(--line) }
-#commands code { display: block; font-size: 1.05rem; overflow-wrap: anywhere }
+#commands code { display: block; font-size: 1.05rem; overflow-wrap: anywhere; white-space: pre-line }
 #commands button { float: right; margin-left: .5rem }
 #commands p { margin: 0; font-size: .85rem; opacity: .75 }
 

@@ -324,6 +324,9 @@ function render() {
   document.querySelector('.check a').href = `${rules.analyzer}/#/nodes?search=${encodeURIComponent(name)}`;
   $('commands').replaceChildren(...commands(names));
   $('old-firmware').hidden = !regions().length;
+  $('computer').hidden = !onComputer();
+  $('console').hidden = $('exact').hidden = onComputer();
+  $('zephcore').hidden = kind() !== 'forwarder' || onComputer();
   $('steps').replaceChildren(...(rules.steps ?? []).map(step => showStep(step, name)));
 }
 
@@ -333,6 +336,7 @@ function showKind() {
 }
 
 const kind = () => document.querySelector('[name=kind]:checked').value;
+const onComputer = () => kind() === 'forwarder' && document.querySelector('[name=software]:checked').value === 'computer';
 const sides = () => [$('side-a').value, $('side-b').value];
 
 // Room servers do not relay unless told to, so regions are for repeaters.
@@ -341,7 +345,16 @@ function regions() {
   return (rules.regions ?? []).map(region => region.replace('{area}', area.code.toLowerCase()));
 }
 
+// Radios for the config file of meshcore-forwarder.
+function config(names) {
+  return sides().map((network, i) => {
+    const [freq, bw, sf, cr] = NETWORKS[network].split(',');
+    return `{ name: '${names[i]}', port: '', freq: ${freq}, bw: ${bw}, sf: ${sf}, cr: ${cr} },`;
+  }).join('\n');
+}
+
 function commands(names) {
+  if (onComputer()) return [row('config', config(names))];
   const { lat, lon } = isExact() ? position : shifted;
   const rows = kind() === 'forwarder' ? sides().flatMap((network, i) => [
     row('side', `set name.${'ab'[i]} ${names[i]}`, 'AB'[i]),
@@ -423,7 +436,7 @@ for (const radio of document.querySelectorAll('[name=kind]')) {
   radio.onchange = () => {
     $('fixed').hidden = document.querySelector('#what .next').hidden = kind() === 'companion';
     $('companion').hidden = !$('fixed').hidden;
-    $('forwarder').hidden = $('zephcore').hidden = kind() !== 'forwarder';
+    $('forwarder').hidden = $('software').hidden = kind() !== 'forwarder';
     $('guides').hidden = !$('forwarder').hidden;
     edited = false;
     showKind();
@@ -478,6 +491,7 @@ $('more').onclick = () => {
   suggest();
 };
 for (const radio of document.querySelectorAll('[name=exact]')) radio.onchange = suggest;
+for (const radio of document.querySelectorAll('[name=software]')) radio.onchange = render;
 
 $('edit').oninput = () => edited = true;
 $('room').oninput = () => {

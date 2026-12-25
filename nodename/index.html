@@ -153,11 +153,29 @@
   <div id="setup" hidden>
     <details class="step" name="step">
       <summary><span lang="cs">Zkopíruj příkazy do uzlu</span><span lang="en">Copy the commands into the node</span></summary>
-      <p lang="cs">Zadávej je po jednom. Přes USB na <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> v&nbsp;části Console, na dálku v&nbsp;aplikaci přes Manage a Command Line.</p>
-      <p lang="en">Enter them one by one. Over USB at <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> in the Console, remotely in the app under Manage, Command Line.</p>
+      <div id="software" hidden>
+        <label class="option">
+          <input type="radio" name="software" value="computer" checked>
+          <span lang="cs"><b>meshcore-forwarder</b>, Raspberry Pi a dvě rádia přes USB</span>
+          <span lang="en"><b>meshcore-forwarder</b>, a Raspberry Pi and two radios over USB</span>
+        </label>
+        <label class="option">
+          <input type="radio" name="software" value="zephcore">
+          <span lang="cs"><b>ZephCore</b>, jeden uzel se dvěma rádii</span>
+          <span lang="en"><b>ZephCore</b>, one node with two radios</span>
+        </label>
+      </div>
+      <p id="computer" hidden>
+        <span lang="cs">Tohle patří do <code>radios</code> v souboru <code>config.mjs</code>, <code>port</code> doplň podle sebe. Rádia svoje jméno do sítě nevysílají, uvidíš ho v logu, a když zapneš MQTT, i v analyzeru. Co se má přenášet, určuje <code>filter</code>, domluv to s oběma sítěmi. <a href="https://github.com/recrof/meshcore-forwarder">Návod</a></span>
+        <span lang="en">This goes into <code>radios</code> in <code>config.mjs</code>, fill in your own <code>port</code>. The radios do not send their name into the mesh. You will see it in the log and, with MQTT on, in the analyzer. What crosses is up to <code>filter</code>, agree on it with both networks. <a href="https://github.com/recrof/meshcore-forwarder">Guide</a></span>
+      </p>
+      <div id="console">
+        <p lang="cs">Zadávej je po jednom. Přes USB na <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> v&nbsp;části Console, na dálku v&nbsp;aplikaci přes Manage a Command Line.</p>
+        <p lang="en">Enter them one by one. Over USB at <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> in the Console, remotely in the app under Manage, Command Line.</p>
+      </div>
       <p id="zephcore" hidden>
-        <span lang="cs">Příkazy jsou pro <a href="https://github.com/recrof/ZephCore/blob/forwarder/docs/FORWARDER.md">ZephCore</a>, který má obě rádia v jednom uzlu, A je to vestavěné. Dokud podle návodu nepřidáš regiony a pravidla <code>fwd</code>, nic nepřenáší. Co má přenášet, domluv s oběma sítěmi. Firmware zatím není ke stažení, musíš si ho sestavit.</span>
-        <span lang="en">The commands are for <a href="https://github.com/recrof/ZephCore/blob/forwarder/docs/FORWARDER.md">ZephCore</a>, which has both radios in one node, A is the built-in one. It carries nothing until you add regions and <code>fwd</code> rules by the guide. Agree with both networks what should cross. The firmware cannot be downloaded yet, you have to build it.</span>
+        <span lang="cs">A je vestavěné rádio. Dokud nepřidáš regiony a pravidla <code>fwd</code>, nic nepřenáší. Co má přenášet, domluv s oběma sítěmi. Firmware zatím není ke stažení, musíš si ho sestavit. <a href="https://github.com/recrof/ZephCore/blob/forwarder/docs/FORWARDER.md">Návod</a></span>
+        <span lang="en">A is the built-in radio. It carries nothing until you add regions and <code>fwd</code> rules. Agree with both networks what should cross. The firmware cannot be downloaded yet, you have to build it. <a href="https://github.com/recrof/ZephCore/blob/forwarder/docs/FORWARDER.md">Guide</a></span>
       </p>
       <div id="guides">
       <p>
@@ -166,6 +184,7 @@
       </p>
       <p class="guide"><a data-guide="repeater"><span lang="cs">Celý návod na repeater</span><span lang="en">Full repeater guide</span></a></p>
       </div>
+      <div id="exact">
       <label class="option">
         <input type="radio" name="exact" value="yes" checked>
         <span lang="cs">Na mapě ukázat přesné místo</span>
@@ -176,6 +195,7 @@
         <span lang="cs">Posunout ho asi o 200 m, třeba když ho máš doma. Na plánování sítě a míření antén to stačí.</span>
         <span lang="en">Move it by about 200 m, for example when it is at your home. That is still fine for planning links and aiming antennas.</span>
       </label>
+      </div>
       <ul id="commands"></ul>
       <p id="old-firmware" class="note">
         <span lang="cs">Na firmwaru starším než 1.15 přidej ke každému regionu ještě <code>region allowf</code> a jeho jméno.</span>
@@ -183,6 +203,7 @@
       </p>
       <template id="help">
         <p data-for="name"><span lang="cs">jméno</span><span lang="en">name</span></p>
+        <p data-for="config"><span lang="cs">obě rádia</span><span lang="en">both radios</span></p>
         <p data-for="side"><span lang="cs">jméno strany</span><span lang="en">name of side</span> <b></b></p>
         <p data-for="radio"><span lang="cs">nastavení sítě</span><span lang="en">settings of the network</span> <b></b></p>
         <p data-for="reboot"><span lang="cs">restart, teprve pak se rádia přeladí</span><span lang="en">restart, the radios change only after that</span></p>
