@@ -133,7 +133,17 @@ function shift({ lat, lon }) {
 
 const isExact = () => document.querySelector('[name=exact]:checked').value === 'yes';
 
-function showLoading() {
+// What the page is waiting for, the servers can take several seconds.
+const STEPS = {
+  here: { cs: 'Zjišťování polohy zařízení', en: 'Finding the position of the device' },
+  place: { cs: 'Vyhledávání zadaného místa', en: 'Searching for the place' },
+  town: { cs: 'Zjišťování obce', en: 'Finding the town' },
+  nearby: { cs: `Vyhledávání známých míst do ${RADIUS} m`, en: `Searching for known places within ${RADIUS} m` },
+  unique: { cs: 'Ověřování, zda se jméno v oblasti neopakuje', en: 'Checking that the name is unique in the area' },
+};
+
+function showLoading(step) {
+  $('loading').firstElementChild.textContent = translate(STEPS[step]);
   for (const id of ['result', 'setup', 'failed', 'offline', 'denied', 'unlocated']) $(id).hidden = true;
   $('loading').hidden = false;
 }
@@ -147,7 +157,7 @@ async function pick(picked) {
   position = picked;
   shifted = shift(picked);
   marker.setLatLng(picked).addTo(map);
-  showLoading();
+  showLoading('town');
   hills.clearLayers();
   const nearby = findLandmarks(picked, Object.keys(defaults.words));
   try {
@@ -174,10 +184,12 @@ async function pick(picked) {
   edited = false;
 
   // The name can still change with everything found, so it waits.
+  showLoading('nearby');
   const found = await inTime(nearby, 15);
   if (position !== picked) return;
   landmarks = found ?? [];
   showHills();
+  showLoading('unique');
   const same = area?.name ? await inTime(findNamesakes(getNamed(), area.name, picked), 8) : {};
   if (position !== picked) return;
   namesakes = same ?? {};
@@ -420,7 +432,7 @@ $('where').ontoggle = () => {
 
 $('locate').onclick = () => {
   position = null;
-  showLoading();
+  showLoading('here');
   navigator.geolocation.getCurrentPosition(({ coords }) => {
     if (!position) goTo({ lat: coords.latitude, lon: coords.longitude });
   }, error => {
@@ -432,7 +444,7 @@ $('search').onsubmit = async event => {
   event.preventDefault();
   const text = $('position').value;
   position = null;
-  showLoading();
+  showLoading('place');
   try {
     const there = parsePosition(text) ?? await findPlace(text);
     if (position) return; // clicked the map meanwhile
