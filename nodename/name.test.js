@@ -118,6 +118,7 @@ test('hill', () => {
   assert.deepEqual(names(zdar, vysocina, [hill(90, 12)]), ['HarusuvKopec', 'Zdar']);
   assert.deepEqual(names(zdar, vysocina, [hill(90, 12), settlement('Radňovice')]), ['Zdar-HarusuvKope', 'Zdar']);
   assert.deepEqual(names(zdar, vysocina, [hill(90, 35)]), ['Zdar']);
+  assert.deepEqual(names(zdar, vysocina, [{ ...hill(9), name: 'Žďár' }, settlement('Žďár')]), ['Zdar']);
   assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, [hill(400, 5)]), ['Blucina']);
   assert.deepEqual(names(zdar, vysocina, [hill(3000)]), ['Zdar']);
   assert.deepEqual(names(zdar, vysocina, [{ ...hill(9), name: 'Skalka' }], { namesakes: { Skalka: 2 } }), ['Skalka-Zdar', 'Zdar']);

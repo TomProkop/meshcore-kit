@@ -131,7 +131,10 @@ function suggestNames(address, area, landmarks = [], rules = {}) {
   const isOutside = landmarks.length > 0 && !landmarks.some(l => l.type === 'settlement');
   const nameHill = l => {
     const [name] = l.name.split(/ [/–-] /); // Široký vrch / Płoniec
-    if (!isOutside) return { ...withTown(name), from: l };
+    if (!isOutside) {
+      const inTown = withTown(name);
+      return inTown && { ...inTown, from: l };
+    }
     const whole = shorten(name, short);
     const hill = { place: slug(fit(whole, null, space)?.[0] ?? cut(slug(whole), space)), town: name, from: l };
     return { ...hill, suffix: namesakes[l.name] ? cut(slug(mainPart(home)), space - hill.place.length - 1) : '' };
