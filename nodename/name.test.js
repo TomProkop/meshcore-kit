@@ -3,7 +3,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 const { findArea, isoArea, suggestNames, slug, label, nodeName, parsePosition } = require('./name.js');
-const { KINDS, readLandmarks } = require('./landmarks.js');
+const { KINDS, readLandmarks, countNamesakes } = require('./landmarks.js');
 
 const zdar = {
   suburb: 'Žďár nad Sázavou 6', town: 'Žďár nad Sázavou',
@@ -100,8 +100,39 @@ test('on a lake', () => {
   const lancov = { village: 'Lančov' };
   const lake = distance => [spot('water', 'vodní nádrž Vranov', distance)];
   assert.deepEqual(names(lancov, { code: 'JMK' }, lake(0), { short }), ['NadrzVranov', 'Lancov']);
-  assert.deepEqual(names(lancov, { code: 'JMK' }, lake(300), { short }), ['Lancov', 'NadrzVranov']);
+  const village = { type: 'settlement', name: 'Lančov', distance: 400 };
+  assert.deepEqual(names(lancov, { code: 'JMK' }, [...lake(300), village], { short }), ['Lancov', 'NadrzVranov']);
   assert.deepEqual(names({ city: 'Brno' }, { code: 'JMK' }, [spot('water', 'Brněnská přehrada', 0, { aliases: ['Prýgl'] })]), ['BrnenskaPrehrada', 'Brno-Prygl', 'Brno']);
+});
+
+test('outside the village', () => {
+  const fields = [spot('locality', 'Dlouhý grúň', 200), spot('stop', 'Kohútka', 100)];
+  const village = { type: 'settlement', name: 'Nový Hrozenkov', distance: 300 };
+  assert.deepEqual(names({ village: 'Nový Hrozenkov' }, { code: 'ZLK' }, fields), ['DlouhyGrun', 'NovyHrozenkov']);
+  assert.deepEqual(names({ village: 'Nový Hrozenkov' }, { code: 'ZLK' }, [...fields, village]), ['NovyHrozenkov', 'DlouhyGrun']);
+});
+
+test('names that repeat in the area', () => {
+  const plzen = { city: 'Plzeň', suburb: 'Křimice' };
+  assert.equal(names(plzen, { code: 'PLZ' }, [spot('square', 'náměstí Republiky', 20)], { short })[0], 'Plzen-Republiky');
+  const gate = [spot('square', 'náměstí Interbrigády', 20), spot('castle', 'Litická brána', 200)];
+  assert.deepEqual(names(plzen, { code: 'PLZ' }, gate, { short }).slice(0, 2), ['NamInterbrigady', 'LitickaBrana']);
+  assert.deepEqual(names(plzen, { code: 'PLZ' }, gate, { short, namesakes: { 'náměstí Interbrigády': 4 } }),
+    ['LitickaBrana', 'Plzen-Krimice', 'Plzen', 'NamInterbrigady']);
+  const novaVes = { village: 'Nová Ves', district: 'okres Kolín' };
+  assert.deepEqual(names(novaVes, { code: 'STC' }, [], { namesakes: { 'Nová Ves': 6 } }), ['Kolin-NovaVes']);
+  assert.deepEqual(names({ suburb: 'Letňany', city: 'Praha' }, { code: 'PHA', name: 'Praha' }, [spot('rock', 'Skalka', 90)], { namesakes: { Skalka: 1 } }),
+    ['Letnany-Skalka', 'Letnany']);
+});
+
+test('namesakes', () => {
+  const at = (lat, tags) => ({ type: 'node', lat, lon: 14, tags });
+  const skalka = lat => at(lat, { natural: 'peak', name: 'Skalka' });
+  const here = { lat: 50, lon: 14, name: 'Skalka' };
+  const elements = [skalka(50), skalka(50.01), skalka(50.2), skalka(50.21), at(50.5, { place: 'village', name: 'Skalka' })];
+  assert.deepEqual(countNamesakes({ elements }, [{ ...here, type: 'peak' }]), { Skalka: 2 });
+  assert.deepEqual(countNamesakes({ elements }, [{ ...here, type: 'settlement' }]), { Skalka: 0 });
+  assert.deepEqual(countNamesakes({ elements: [] }, [{ ...here, type: 'rock' }]), { Skalka: 0 });
 });
 
 test('landmarks from OpenStreetMap', () => {

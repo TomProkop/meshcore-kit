@@ -12,34 +12,40 @@ const KINDS = {
   water: { weight: 2, own: true, tags: { natural: ['water'], waterway: ['dam'] } },
   rock: { weight: 1, own: true, tags: { natural: ['rock', 'cliff', 'cave_entrance'] } },
   castle: { weight: 1, own: true, tags: { historic: ['castle', 'fort', 'ruins', 'city_gate'] } },
-  view: { weight: 1, own: true, tags: { tourism: ['viewpoint'] } },
-  tower: { weight: 1, own: true, known: true, tags: { man_made: ['tower', 'water_tower', 'observatory', 'windmill'] } },
+  view: { weight: 1, own: true, tags: { tourism: ['viewpoint'], 'tower:type': ['observation'] } },
+  tower: { weight: 1, own: true, known: true, tags: { man_made: ['tower', 'water_tower', 'communications_tower', 'mast', 'observatory', 'windmill'] } },
   zoo: { weight: 1, own: true, known: true, tags: { tourism: ['zoo'] } },
   factory: { weight: 2, tags: { landuse: ['industrial', 'quarry'], man_made: ['works'] } },
   bridge: { weight: 1.5, own: true, known: true, tags: { man_made: ['bridge'] } },
   square: { weight: 1.5, tags: { place: ['square'] } },
   stadium: { weight: 2, tags: { leisure: ['stadium'] } },
-  park: { weight: 2, tags: { leisure: ['park'] } },
-  culture: { weight: 2, known: true, tags: { tourism: ['museum'], amenity: ['theatre'] } },
+  park: { weight: 2, tags: { leisure: ['park', 'nature_reserve'] } },
+  culture: { weight: 2, known: true, tags: { tourism: ['museum', 'gallery', 'attraction'], amenity: ['theatre'] } },
   mall: { weight: 2, tags: { shop: ['mall'] } },
   station: { weight: 2, tags: { railway: ['station'] } },
   hospital: { weight: 2.5, known: true, tags: { amenity: ['hospital'] } },
-  locality: { weight: 2.5, tags: { place: ['locality'] } },
+  church: { weight: 2, own: true, known: true, tags: { amenity: ['place_of_worship'] } },
+  artwork: { weight: 4, own: true, known: true, tags: { tourism: ['artwork'] } },
+  school: { weight: 2.5, known: true, tags: { amenity: ['university', 'library'] } },
+  locality: { weight: 2.5, tags: { place: ['locality', 'hamlet', 'isolated_dwelling', 'farm', 'neighbourhood'], natural: ['spring', 'valley', 'ridge', 'saddle'] } },
   stop: { weight: 2.5, tags: { highway: ['bus_stop'], railway: ['tram_stop'] } },
+  building: { weight: 2.5, own: true, known: true, tags: { building: [] } }, // any other
 };
 
 const RADIUS = 600;
+const SETTLEMENT = /^(city|town|village|hamlet|suburb|quarter)$/;
 
 function landmarkQuery({ lat, lon }) {
   const around = metres => `(around:${metres},${lat},${lon})[name]`;
-  const values = {};
-  for (const { tags } of Object.values(KINDS).filter(kind => kind !== KINDS.stop)) {
-    for (const key in tags) values[key] = [...values[key] ?? [], ...tags[key]];
-  }
-  const filters = Object.keys(values).map(key => `[${key}~"^(${values[key].join('|')})$"]`);
+  const tags = Object.values(KINDS).filter(kind => kind !== KINDS.stop).map(kind => kind.tags);
+  const keys = [...new Set(tags.flatMap(Object.keys))].join('|');
+  const values = [...new Set(tags.flatMap(Object.values).flat())].join('|');
   return `[out:json][timeout:8];is_in(${lat},${lon})->.here;(
     node${around(5000)}[natural=peak];
-    ${filters.map(filter => `nwr${around(RADIUS)}${filter};area.here[name]${filter};`).join('\n    ')}
+    node${around(1000)}[place~"${SETTLEMENT.source}"];
+    nwr${around(RADIUS)}[~"^(${keys})$"~"^(${values})$"];
+    nwr${around(RADIUS)}[building][wikidata];
+    area.here[name][~"^(${keys})$"~"^(${values})$"];
     node${around(300)}[highway=bus_stop];
     node${around(300)}[railway=tram_stop];
     way${around(300)}[highway];
@@ -61,14 +67,16 @@ function readLandmarks({ elements }, position) {
     const landmark = {
       type: 'peak',
       name: tags.name,
-      aliases: [tags.alt_name, tags.loc_name].filter(Boolean).flatMap(names => names.split(';')),
+      aliases: [tags.short_name, tags.alt_name, tags.loc_name].filter(Boolean).flatMap(names => names.split(';')),
       distance: metresBetween(position, place),
       lat: place.lat,
       lon: place.lon,
     };
     if (tags.natural === 'peak') return { ...landmark, elevation: parseInt(tags.ele) || null };
+    if (/^(city|town|village|suburb|quarter)$/.test(tags.place)) return { ...landmark, type: 'settlement' };
 
-    const kind = Object.keys(KINDS).find(k => Object.entries(KINDS[k].tags).some(([key, values]) => values.includes(tags[key])));
+    const kind = Object.keys(KINDS).find(k => Object.entries(KINDS[k].tags).some(([key, values]) =>
+      values.length ? values.includes(tags[key]) : tags[key]));
     const { weight, own, known } = KINDS[kind] ?? {};
     if (!kind || known && !tags.wikidata) return [];
     if (kind !== 'water' && landmark.distance > 800) return [];
@@ -103,20 +111,60 @@ async function addDepth(landmarks, position) {
   }
 }
 
-async function findLandmarks(position) {
-  const body = new URLSearchParams({ data: landmarkQuery(position) });
-  for (const server of OVERPASS) {
+// Public servers refuse when asked too often, so the first one gets another try.
+async function overpass(query) {
+  const body = new URLSearchParams({ data: query });
+  for (const server of [...OVERPASS, OVERPASS[0]]) {
     try {
-      const res = await fetch(server, { method: 'POST', body, signal: AbortSignal.timeout(6000) });
-      if (!res.ok) continue;
-      const landmarks = readLandmarks(await res.json(), position);
-      await addDepth(landmarks, position);
-      return landmarks;
+      const res = await fetch(server, { method: 'POST', body, signal: AbortSignal.timeout(8000) });
+      if (res.ok) return await res.json();
     } catch (err) {
       console.warn(server, err.message);
     }
+    await new Promise(done => setTimeout(done, 700));
   }
-  return null; // the name still works without them
+  return null;
 }
 
-if (typeof module !== 'undefined') module.exports = { KINDS, landmarkQuery, readLandmarks, findLandmarks };
+async function findLandmarks(position) {
+  const found = await overpass(landmarkQuery(position));
+  if (!found) return null; // the name still works without them
+  const landmarks = readLandmarks(found, position);
+  await addDepth(landmarks, position);
+  return landmarks;
+}
+
+function namesakeQuery(names, area, { lat, lon }) {
+  const same = names.map(name => `nwr(area.a)[name=${JSON.stringify(name)}]`);
+  return `[out:json][timeout:8];is_in(${lat},${lon})->.here;
+    area.here[name=${JSON.stringify(area)}][boundary=administrative]->.a;(
+    ${same.map(s => `${s}[place~"${SETTLEMENT.source}"];${s}[~"^(natural|waterway|historic|tourism|man_made|leisure|landuse|amenity|building)$"~"."];${s}[place=square];`).join('\n    ')}
+  );out tags center;`;
+}
+
+// How many other places in the area have the same name. Pieces of one place
+// lie close to each other, those of a long reservoir less so.
+function countNamesakes({ elements }, places) {
+  const counts = {};
+  for (const place of places) {
+    const spread = place.type === 'water' ? 20000 : 5000;
+    const same = elements
+      .filter(({ tags }) => tags.name === place.name && (place.type !== 'settlement' || SETTLEMENT.test(tags.place)))
+      .map(({ center, lat, lon }) => center ?? { lat, lon })
+      .sort((a, b) => metresBetween(place, a) - metresBetween(place, b));
+    // The middle of a big town is far from its edge, but still the nearest.
+    const known = place.type === 'settlement' ? same.splice(0, 1) : [place];
+    const own = known.length;
+    for (const there of same) if (known.every(k => metresBetween(k, there) > spread)) known.push(there);
+    counts[place.name] = known.length - own;
+  }
+  return counts;
+}
+
+async function findNamesakes(places, area, position) {
+  if (!places.length) return {};
+  const found = await overpass(namesakeQuery(places.map(p => p.name), area, position));
+  return found && countNamesakes(found, places);
+}
+
+if (typeof module !== 'undefined') module.exports = { KINDS, readLandmarks, countNamesakes };

@@ -22,8 +22,12 @@ const ORIGIN = {
   mall: { cs: 'obchody', en: 'shops' },
   station: { cs: 'stanice', en: 'station' },
   hospital: { cs: 'nemocnice', en: 'hospital' },
+  church: { cs: 'kostel', en: 'church' },
+  artwork: { cs: 'socha', en: 'artwork' },
+  school: { cs: 'škola', en: 'school' },
   locality: { cs: 'místo', en: 'place' },
   stop: { cs: 'zastávka', en: 'stop' },
+  building: { cs: 'budova', en: 'building' },
 };
 
 const $ = id => document.getElementById(id);
@@ -38,7 +42,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 }).addTo(map);
 
 const hills = L.layerGroup().addTo(map);
-let position, shifted, address, area, landmarks, edited;
+let position, shifted, address, area, landmarks, namesakes, showAll, edited;
 let rules = {}; // of the selected country
 
 const translate = texts => texts[page.lang] ?? texts.en ?? Object.values(texts)[0];
@@ -155,6 +159,8 @@ async function pick(picked) {
   $('ask-area').hidden = area !== null;
   $('edit').open = area === null;
   landmarks = [];
+  namesakes = {};
+  showAll = false;
   edited = false;
   suggest();
   $('result').hidden = false;
@@ -169,23 +175,51 @@ async function pick(picked) {
       cs: 'Kopce a zastávky se teď nepodařilo načíst. Klikni za chvíli znovu, nabídka bude lepší.',
       en: 'Hills and stops could not be loaded now. Click again in a moment for better names.',
     });
+    return;
   }
+
+  if (!area?.name) return;
+  const same = await findNamesakes(getNamed(), area.name, picked);
+  if (position !== picked) return;
+  namesakes = same ?? {};
+  suggest();
+  if (!same) {
+    $('above').textContent += translate({
+      cs: ' Jestli se jména v kraji neopakují, se teď nepodařilo ověřit.',
+      en: ' Could not check whether the names repeat in the area.',
+    });
+  }
+}
+
+function getNames() {
+  // The street would give away what the shift hides.
+  const known = isExact() ? address : { ...address, road: undefined };
+  return suggestNames(known, area, landmarks, {
+    reserved: kind() === 'room' ? '-Room'.length : 0,
+    short: rules.short,
+    namesakes,
+  });
+}
+
+// Names that stand alone, without a town in front.
+function getNamed() {
+  const places = getNames().filter(n => n.osm).slice(0, 12)
+    .map(({ osm, from }) => from ? { ...from, name: osm } : { ...position, name: osm, type: 'settlement' });
+  return places.filter((p, i) => places.findIndex(other => other.name === p.name) === i);
 }
 
 // Offers names, but keeps the one that somebody has already chosen.
 function suggest() {
-  // The street would give away what the shift hides.
-  const known = isExact() ? address : { ...address, road: undefined };
-  const names = suggestNames(known, area, landmarks, {
-    reserved: kind() === 'room' ? '-Room'.length : 0,
-    short: rules.short,
-  });
-  $('choices').replaceChildren(...names.slice(0, 5).map(name => {
+  const names = getNames();
+  const more = showAll ? 0 : names.length - 5;
+  $('more').hidden = more < 1;
+  $('more').textContent = translate({ cs: `Zobrazit další (${more})`, en: `Show more (${more})` });
+  $('choices').replaceChildren(...names.slice(0, showAll ? names.length : 5).map(name => {
     const button = document.createElement('button');
     const from = document.createElement('small');
     button.type = 'button';
     button.value = label(name);
-    from.textContent = origin(name.from);
+    from.textContent = [origin(name.from), repeats(name)].filter(Boolean).join(', ');
     button.append(button.value, from);
     button.onclick = () => {
       edited = true;
@@ -209,6 +243,10 @@ function origin(landmark) {
   return landmark.distance ? `${kind} ${landmark.distance} m` : translate({ cs: 'přímo tady', en: 'right here' });
 }
 
+function repeats({ namesakes }) {
+  return namesakes ? translate({ cs: `v kraji ještě ${namesakes}×`, en: `${namesakes} more in the area` }) : '';
+}
+
 function use({ place, suffix }) {
   $('place').value = place;
   $('suffix').value = kind() === 'room' ? `${suffix} Room`.trim() : suffix;
@@ -230,6 +268,7 @@ function render() {
   $('other').hidden = !rules.example;
   document.querySelector('#other code').textContent = rules.example ?? '';
   document.querySelector('#other a').href = rules.source ?? '';
+  if (rules.example) $('more').hidden = true;
   $('choices').hidden = $('above').hidden = $('edit').hidden = Boolean(rules.example);
   $('unnamed').hidden = !$('named').hidden || Boolean(rules.example);
   $('setup').hidden = document.querySelector('#where .next').hidden = $('named').hidden;
@@ -375,6 +414,10 @@ $('search').onsubmit = async event => {
   if (!there) $('result').hidden = true;
 };
 
+$('more').onclick = () => {
+  showAll = true;
+  suggest();
+};
 for (const radio of document.querySelectorAll('[name=exact]')) radio.onchange = suggest;
 
 $('edit').oninput = () => edited = true;

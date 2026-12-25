@@ -98,6 +98,7 @@
     </div>
 
     <div id="choices"></div>
+    <button type="button" id="more" hidden></button>
     <p id="above" class="note"></p>
     <p id="other">
       <span lang="cs">Tady mají vlastní tvar jména, třeba</span><span lang="en">They have their own format here, for example</span>
@@ -171,7 +172,8 @@
   <summary><span lang="cs">Proč zrovna takhle</span><span lang="en">Why like this</span></summary>
   <div lang="cs">
     <p>Aplikace ukazuje, <a href="https://meshcore.cz/reference:routovani">přes které repeatery zpráva prošla</a>. Z <code>CZ-JMK-Blucina</code> poznáš, kde to bylo, z <code>Repeater 2</code> ne. A když v seznamu uzlů hledáš <code>CZ-JMK</code>, máš pohromadě celou jižní Moravu.</p>
-    <p>Po kopci se repeater jmenuje, jen když stojí opravdu nahoře, což se pozná z výšky terénu. Ve městě se hledá do 600 m hrad, skála, věž, fabrika nebo náměstí. Zastávka vyhraje, jen když nic lepšího není, a ulice je až poslední. Celá čtvrť by nestačila, časem v ní bude repeaterů víc.</p>
+    <p>Po kopci se repeater jmenuje, jen když stojí opravdu nahoře, což se pozná z výšky terénu. Jinak se do 600 m hledá hrad, skála, věž, fabrika nebo náměstí. Zastávka vyhraje, jen když nic lepšího není, a ulice je až poslední. Celá čtvrť by nestačila, časem v ní bude repeaterů víc.</p>
+    <p>Jméno má vést na jedno místo. Proto se porovná s mapou celého kraje, a když se tam opakuje, dostane před sebe město nebo jde v nabídce dozadu.</p>
     <p>Zkratky krajů jsou stejné, jaké u nás mají <a href="https://meshcore.cz/reference:regiony">regiony</a>. Podobně se repeatery jmenují na Slovensku, v&nbsp;Rakousku a v&nbsp;Maďarsku.</p>
     <p>Háčky a čárky vynecháváme, protože zabírají víc místa a jméno delší než 23 znaků uzel bez upozornění ořízne.</p>
     <p>Časem by se podle země a kraje mohly zprávy i směrovat, jako když pošta třídí dopisy nejdřív podle státu. Dnes to MeshCore neumí a jméno na cestu zprávy vliv nemá. Co už kdo zkoušel, je v <a href="https://github.com/TomProkop/meshcore-kit/blob/master/transit.md">poznámkách</a> (anglicky).</p>
@@ -179,7 +181,8 @@
   </div>
   <div lang="en">
     <p>The app shows which repeaters a message went through. <code>CZ-JMK-Blucina</code> tells you where that was, <code>Repeater 2</code> does not. And searching the node list for <code>CZ-JMK</code> gives you all of South Moravia.</p>
-    <p>A hill gives its name only to a repeater that is really on top, terrain height tells. In a town it looks for a castle, rock, tower, factory or square within 600 m. A stop wins only if there is nothing better and a street comes last. The quarter would not be enough, one day there will be more repeaters in it.</p>
+    <p>A hill gives its name only to a repeater that is really on top, terrain height tells. Otherwise it looks for a castle, rock, tower, factory or square within 600 m. A stop wins only if there is nothing better and a street comes last. The quarter would not be enough, one day there will be more repeaters in it.</p>
+    <p>A name should lead to one place. So it is compared with the map of the whole area, and if it repeats there, it gets the town in front or goes down the list.</p>
     <p>Repeaters in Slovakia, Austria and Hungary already have names like this. Accents are left out because they take more space, and a node cuts anything over 23 characters without telling you.</p>
     <p>One day messages could also be routed by country and area, the way post is sorted by country first. MeshCore cannot do that today and the name has no effect on the route. What has been tried is in <a href="https://github.com/TomProkop/meshcore-kit/blob/master/transit.md">the notes</a>.</p>
     <p>This is only a recommendation.</p>
