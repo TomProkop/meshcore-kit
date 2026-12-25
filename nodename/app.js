@@ -99,8 +99,7 @@ function showCountry() {
 async function getAddress({ lat, lon }, zoom) {
   const res = await fetch(`${NOMINATIM}/reverse?format=jsonv2&zoom=${zoom}&accept-language=und&lat=${lat}&lon=${lon}`);
   const place = await res.json();
-  if (!place.address?.country_code) throw new Error(place.error ?? 'No country here');
-  return place.address;
+  return place.address ?? {};
 }
 
 const pause = ms => new Promise(done => setTimeout(done, ms));
@@ -135,7 +134,7 @@ function shift({ lat, lon }) {
 const isExact = () => document.querySelector('[name=exact]:checked').value === 'yes';
 
 function showLoading() {
-  for (const id of ['result', 'setup', 'failed', 'denied', 'unlocated']) $(id).hidden = true;
+  for (const id of ['result', 'setup', 'failed', 'offline', 'denied', 'unlocated']) $(id).hidden = true;
   $('loading').hidden = false;
 }
 
@@ -154,14 +153,14 @@ async function pick(picked) {
   try {
     const found = await findAddress(picked);
     if (position !== picked) return; // clicked elsewhere meanwhile
+    if (!found.country_code) return showError('failed'); // out at sea
     address = found;
     await selectCountry(found.country_code);
     rules = applyRules(defaults, country, address);
     updateLink();
   } catch (err) {
     console.error(err);
-    if (position !== picked) return;
-    showError('failed');
+    if (position === picked) showError('offline');
     return;
   }
 
@@ -434,10 +433,15 @@ $('search').onsubmit = async event => {
   const text = $('position').value;
   position = null;
   showLoading();
-  const there = parsePosition(text) ?? await findPlace(text).catch(() => null);
-  if (position) return; // clicked the map meanwhile
-  if (there) goTo(there);
-  else showError('failed');
+  try {
+    const there = parsePosition(text) ?? await findPlace(text);
+    if (position) return; // clicked the map meanwhile
+    if (there) goTo(there);
+    else showError('failed');
+  } catch (err) {
+    console.error(err);
+    if (!position) showError('offline');
+  }
 };
 
 $('more').onclick = () => {
