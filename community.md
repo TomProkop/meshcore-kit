@@ -7,7 +7,7 @@ As of 2026-12-25. Sources: [wiki](https://meshcore.cz), [Telegram](https://t.me/
 | Project | What it is |
 |---|---|
 | [mesh-cz/MeshCore-Czech](https://github.com/mesh-cz/MeshCore-Czech) | repeater firmware with health reports and flood protection, replaced MeshCore-WaMi |
-| [mesh-cz/LDFU](https://github.com/mesh-cz/LDFU) | signed firmware updates over LoRa |
+| [mesh-cz/LDFU](https://github.com/mesh-cz/LDFU) | firmware updates over LoRa |
 | [TeTeHacko/MeshCore-TTH](https://github.com/TeTeHacko/MeshCore-TTH) | firmware fork: antispam, OTA, power saving |
 | [recrof/meshcore-forwarder](https://github.com/recrof/meshcore-forwarder) | bridge between two radio settings, links CZ and SK |
 | [recrof/drone_meshcore_updater](https://github.com/recrof/drone_meshcore_updater) | flashes repeaters from a drone |
@@ -28,5 +28,5 @@ As of 2026-12-25. Sources: [wiki](https://meshcore.cz), [Telegram](https://t.me/
 
 ## Not agreed
 
-- Node names. The wiki says "whatever you like" and suggests `something.meshcore.cz`. Slovakia offered its [scheme](https://t.me/meshcore_cz/28394) in January 2026, a [DNS-like one](https://t.me/meshcore_cz/2871/51328) came up in March. Neither caught on, names double as links to the wiki.
-- Whether to connect to other countries at all. The [main objection](https://t.me/meshcore_cz/78224) is capacity: floods would carry strangers' conversations across half of Europe.
+- Node names. The wiki [says](https://meshcore.cz/reference:radio) "whatever you like" and suggests `something.meshcore.cz`. Slovakia offered its [scheme](https://t.me/meshcore_cz/28394) in January 2026, a [DNS-like one](https://t.me/meshcore_cz/2871/51328) came up in March. Neither caught on, names double as links to the wiki.
+- Whether to connect to other countries at all. One [objection](https://t.me/meshcore_cz/78224) is capacity: floods would carry strangers' conversations across half of Europe.

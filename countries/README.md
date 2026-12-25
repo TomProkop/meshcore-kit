@@ -4,7 +4,7 @@ How repeaters are named in each country. The local community decides, this repos
 
 If something is wrong or your country is missing, [fill in a short form](https://github.com/TomProkop/meshcore-kit/issues/new?template=country.yml), or edit the file on GitHub and send a pull request. Link to the place where it was agreed. If there is none, say so and it goes in as a habit or a proposal.
 
-Without a file the name takes the letters of the ISO 3166-2 code, `DE-HE-Frankfurt`. A new file also needs its code in `index.json`.
+Without a file the name takes the letters of the ISO 3166-2 code, `US-CA-Oakland`. A new file also needs its code in `index.json`.
 
 | Key | |
 |---|---|

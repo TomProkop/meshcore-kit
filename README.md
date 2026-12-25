@@ -13,7 +13,7 @@ There are also notes on [routing between countries](transit.md) and on [the Czec
 [name.js](nodename/name.js) and [landmarks.js](nodename/landmarks.js) run in a browser without dependencies or keys, load them with `<script>`. `rules` is a file from [countries](countries), `address` is what Nominatim returns with `accept-language=und`.
 
 ```js
-const area = findArea(address, rules.areas); // null when nobody has listed the code
+const area = findArea(address, rules.areas) ?? isoArea(address); // null when there is no code, ask for it
 const landmarks = await findLandmarks({ lat, lon }); // null when Overpass is down
 const [best] = suggestNames(address, area, landmarks ?? [], { short: rules.short });
 nodeName({ country: 'CZ', area: area.code, ...best }); // CZ-PHA-ChodovskaTvrz

@@ -15,7 +15,7 @@ A MeshCore node finds the path to each contact by flooding, which does not scale
 ## Tried or proposed
 
 - [meshcore-forwarder](https://github.com/recrof/meshcore-forwarder): in use between CZ and SK. A bridge to the EU/UK preset was [reported working](https://t.me/meshcore_cz/36926/83073) in November 2026.
-- [meshcore-regions-dev](https://github.com/meshcore-cz/meshcore-regions-dev): corridors by searching for colliding region codes. Needs about 300 million attempts per packet for four regions.
+- [meshcore-regions-dev](https://github.com/meshcore-cz/meshcore-regions-dev): corridors by searching for colliding region codes. Its authors expect about 300 million attempts per packet for four regions.
 - [#1451](https://github.com/meshcore-dev/MeshCore/issues/1451): flood limited to a corridor of coordinates, the most discussed one.
 - [#2811](https://github.com/meshcore-dev/MeshCore/issues/2811), [#4118](https://github.com/meshcore-dev/MeshCore/pull/4118), [#4135](https://github.com/meshcore-dev/MeshCore/pull/4135): several regions in one packet.
 - [#3904](https://github.com/meshcore-dev/MeshCore/issues/3904): backbone bridge between regions.
@@ -41,16 +41,16 @@ What is missing:
 
 ## Position in the name
 
-Another idea was a tile of the globe at the end of the name, `CZ-PHA-ZamekPrace-~8Kp2x`. It does not help:
+Another idea was a tile of the globe at the end of the name, `CZ-PHA-Letov-~8Kp2x`. It does not help:
 
 - Repeaters do not see names when they forward messages, only [hashes](https://github.com/meshcore-dev/MeshCore/blob/main/src/Mesh.cpp).
 - The [advert](https://github.com/meshcore-dev/MeshCore/blob/main/src/helpers/AdvertDataHelpers.cpp) with the name has exact coordinates in 8 bytes. The tile takes 7 and is 600 to 800 m wide.
 - Counted from the area it needs only 2 characters for 2 to 4 km or 3 for 0.4 to 0.8 km, but then the borders of areas must never change.
-- The place does the same job. An ordinary map search finds 35 of 42 sampled names within 1 km of the node.
+- The place does the same job. With the words split and abbreviations written out, a map search found 35 of 42 names from our map within 1 km of the node.
 
-Tools can compute a tile from the position. Radio amateurs would pick the Maidenhead locator, 145 of 64,875 repeaters and room servers on map.meshcore.io have it in the name.
+Tools can compute a tile from the position. Radio amateurs would pick the Maidenhead locator, about 150 of 64,875 repeaters and room servers on map.meshcore.io have it in the name.
 
-Routing by coordinates has its limits too. The best known method, GPSR, [connected 68 % of node pairs](https://www.usenix.org/legacy/events/nsdi05/tech/full_papers/kim/kim_html/index.html) in a sensor testbed.
+Routing by coordinates has its limits too. The best known method, GPSR, [connected 68 % of node pairs](https://www.usenix.org/legacy/events/nsdi05/tech/full_papers/kim/kim_html/index.html) in a sensor testbed. The same paper describes a repair that connected all of them, but every node has to keep probing its links.
 
 ## First experiment
 
