@@ -139,7 +139,8 @@ async function pick(picked) {
   position = picked;
   shifted = shift(picked);
   marker.setLatLng(picked).addTo(map);
-  $('result').hidden = $('failed').hidden = true;
+  $('result').hidden = $('setup').hidden = $('failed').hidden = true;
+  $('loading').hidden = false;
   hills.clearLayers();
   const nearby = findLandmarks(picked);
   try {
@@ -150,7 +151,9 @@ async function pick(picked) {
     updateLink();
   } catch (err) {
     console.error(err);
-    if (position === picked) $('failed').hidden = false;
+    if (position !== picked) return;
+    $('loading').hidden = true;
+    $('failed').hidden = false;
     return;
   }
 
@@ -162,34 +165,32 @@ async function pick(picked) {
   namesakes = {};
   showAll = false;
   edited = false;
-  suggest();
-  $('result').hidden = false;
 
-  const found = await nearby;
+  // The name can still change with everything found, so it waits.
+  const found = await inTime(nearby, 15);
   if (position !== picked) return;
   landmarks = found ?? [];
   showHills();
+  const same = found && area?.name ? await inTime(findNamesakes(getNamed(), area.name, picked), 8) : {};
+  if (position !== picked) return;
+  namesakes = same ?? {};
+  $('loading').hidden = true;
+  $('result').hidden = false;
   suggest();
   if (!found) {
     $('above').textContent = translate({
       cs: 'Kopce a zastávky se teď nepodařilo načíst. Klikni za chvíli znovu, nabídka bude lepší.',
       en: 'Hills and stops could not be loaded now. Click again in a moment for better names.',
     });
-    return;
-  }
-
-  if (!area?.name) return;
-  const same = await findNamesakes(getNamed(), area.name, picked);
-  if (position !== picked) return;
-  namesakes = same ?? {};
-  suggest();
-  if (!same) {
+  } else if (!same) {
     $('above').textContent += translate({
       cs: ' Jestli se jména v kraji neopakují, se teď nepodařilo ověřit.',
       en: ' Could not check whether the names repeat in the area.',
     });
   }
 }
+
+const inTime = (promise, seconds) => Promise.race([promise, new Promise(done => setTimeout(done, seconds * 1000))]);
 
 function getNames() {
   // Whoever shifts the position does not want the street in the name either.
@@ -360,7 +361,8 @@ map.on('click', event => {
 });
 
 $('country').onchange = async () => {
-  $('result').hidden = true;
+  position = null; // stops a search that is still running
+  $('loading').hidden = $('result').hidden = $('setup').hidden = true;
   marker.remove();
   await selectCountry($('country').value);
   setLanguage(rules.lang ?? 'en');
@@ -407,11 +409,14 @@ $('locate').onclick = () => navigator.geolocation.getCurrentPosition(
 $('search').onsubmit = async event => {
   event.preventDefault();
   const text = $('position').value;
-  $('failed').hidden = true;
+  position = null;
+  $('failed').hidden = $('result').hidden = $('setup').hidden = true;
+  $('loading').hidden = false;
   const there = parsePosition(text) ?? await findPlace(text).catch(() => null);
+  if (position) return; // clicked the map meanwhile
   if (there) goTo(there);
   $('failed').hidden = Boolean(there);
-  if (!there) $('result').hidden = true;
+  if (!there) $('loading').hidden = true;
 };
 
 $('more').onclick = () => {
