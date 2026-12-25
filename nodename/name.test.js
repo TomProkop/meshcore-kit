@@ -254,6 +254,12 @@ test('short names of towns from the files of countries', () => {
   assert.deepEqual(read(at, { town: 'Sankt Pölten' }, [spot('station', 'St. Pölten Hauptbahnhof', 90)]), ['StPolten-Bahnhof', 'StPolten']);
 });
 
+test('the centre of a town is not a village', () => {
+  const brod = { town: 'Havlíčkův Brod', locality: 'Vršovice' };
+  const middle = { type: 'settlement', name: 'Havlíčkův Brod', distance: 125, isVillage: false };
+  assert.equal(names(brod, { code: 'VYS' }, [middle, spot('place', 'Kostel', 200)])[0], 'HavlBrod-Kostel');
+});
+
 test('everything is in one order', () => {
   const plzen = { suburb: 'Bolevec', city: 'Plzeň' };
   const around = [spot('place', 'Albert', 480, { chain: true }), spot('place', 'HEÚ AVČR', 0), spot('place', 'ÚFP AVČR', 90), spot('school', 'Gymnázium', 200)];

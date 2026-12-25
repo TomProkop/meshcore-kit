@@ -121,8 +121,8 @@ function findTown(address, area, landmarks, rules) {
   const here = { address, landmarks, rules, home };
   const settlements = landmarks.filter(l => l.type === 'settlement');
   here.near = settlements.filter(l => l.distance <= IN_VILLAGE);
-  // Nominatim calls Hallstatt a city.
-  here.isVillage = Boolean(!address.city && (locality || !address.town)) || settlements.some(l => l.isVillage && l.name === home);
+  // Nominatim calls Hallstatt a city and puts the centre of Havlíčkův Brod in a hamlet.
+  here.isVillage = settlements.find(l => l.name === home)?.isVillage ?? Boolean(!address.city && (locality || !address.town));
 
   // Nominatim takes the quarter whose label on the map is the nearest, so the
   // borders go first, the smallest one before the others. "Město Žďár" is a name
