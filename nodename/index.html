@@ -141,8 +141,8 @@
         <input id="area" maxlength="8" autocomplete="off">
       </label>
       <label>
-        <span lang="cs">Obec, čtvrť nebo kopec</span>
-        <span lang="en">Town, quarter or hill</span>
+        <span lang="cs">Obec, čtvrť nebo známé místo</span>
+        <span lang="en">Town, quarter or known place</span>
         <input id="place" autocomplete="off">
       </label>
       <label>
@@ -198,7 +198,7 @@
   <div lang="cs">
     <p>Aplikace MeshCore zobrazuje <a href="https://meshcore.cz/reference:routovani">repeatery, přes které zpráva prošla</a>. Ze jména <code>CZ-JMK-Blucina</code> je zřejmé, kde repeater je, ze jména <code>Repeater 2</code> nikoli.</p>
     <p>Země, oblast a obec mají vždy jen jednu podobu, seznam zařízení proto lze filtrovat podle začátku jména. <code>CZ-JMK-Brno-</code> odpovídá zařízením v&nbsp;Brně. Název obce se píše bez přívlastku, například <code>Zdar</code> pro Žďár nad Sázavou, a pokud má více než 10 písmen, použije se prvních 8. V&nbsp;Praze se místo obce uvádí čtvrť.</p>
-    <p>Obec se určuje podle hranic obcí na mapě. Na vrcholu kopce nebo na přehradě ji nahrazuje název kopce nebo přehrady, pokud do 1&nbsp;km není žádné sídlo.</p>
+    <p>Obec se určuje podle hranic obcí na mapě. Mimo zástavbu ji nahrazuje název kopce, přehrady nebo známého místa, například <code>CZ-LBK-Trosky</code>.</p>
     <p>Místo se vybírá z&nbsp;okolí zhruba 600&nbsp;m podle vzdálenosti a podle toho, jak je známé. Přednost mají nádraží, místa s&nbsp;článkem na Wikipedii, velké obchody a místa, podle kterých se jmenuje zastávka. Samotné zastávky a ulice jsou až za nimi. Vysílač, vodojem nebo kostel nemusí mít v&nbsp;mapě název, pokud je v&nbsp;okolí jediný.</p>
     <p>České zkratky krajů odpovídají <a href="https://meshcore.cz/reference:regiony">regionům MeshCore</a>. Podobná jména se používají na Slovensku, v&nbsp;Rakousku a v&nbsp;Maďarsku. Jméno může mít nejvýše 23 znaků bez diakritiky, delší se v advertu zkrátí.</p>
     <p>Pravidla jsou doporučená. Jméno nemá vliv na routování zpráv. <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Úplná pravidla</a> (anglicky)</p>
@@ -206,7 +206,7 @@
   <div lang="en">
     <p>The MeshCore app shows the repeaters a message went through. The name <code>CZ-JMK-Blucina</code> says where the repeater is, <code>Repeater 2</code> does not.</p>
     <p>The country, the area and the town have only one form, so a list of nodes can be filtered by the beginning of the name. <code>CZ-JMK-Brno-</code> matches the nodes in Brno. The town ends before the first word in lower case, <code>Zdar</code> for Žďár nad Sázavou, and if it has more than 10 letters, the first 8 are used. Where the area is a city, such as Prague, the quarter takes its place.</p>
-    <p>The town is found by the borders of municipalities. On a summit or a reservoir the name of the hill or the reservoir replaces it if there is no settlement within 1&nbsp;km.</p>
+    <p>The town is found by the borders of municipalities. Outside settlements the name of a hill, a reservoir or a known landmark replaces it, for example <code>CZ-LBK-Trosky</code>.</p>
     <p>The place is chosen within about 600&nbsp;m by distance and by how well known it is. Railway stations, places with a Wikipedia article, large shops and places that a bus stop is named after have priority. The stops themselves and streets come after them. A mast, a water tower or a church does not need a name on the map if it is the only one around.</p>
     <p>Similar names are used in Slovakia, Austria and Hungary. A name can have at most 23 characters without accents, longer names are cut in adverts.</p>
     <p>The rules are a recommendation. The name does not affect routing. <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Full rules</a></p>

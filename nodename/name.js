@@ -129,7 +129,7 @@ function suggestNames(address, area, landmarks = [], rules = {}) {
       const common = (spot.chain || isKind) && city ? 3 : 1;
       return full ? { ...full, detail: osm, from: spot, cost: (spot.distance + 50) * spot.weight * common * (i ? 1.5 : 1) * full.penalty } : [];
     };
-    const found = [spot.name, ...spot.aliases ?? [], kindOf(spot)].filter(Boolean).flatMap(read);
+    const found = [...new Set([spot.knownAs, spot.name, ...spot.aliases ?? [], kindOf(spot)])].filter(Boolean).flatMap(read);
     const whole = found.filter(n => n.penalty === 1);
     if (whole.length) return whole;
     const first = spot.distance <= 100 || !found.length ? firstWord(spot) : undefined;
@@ -141,20 +141,27 @@ function suggestNames(address, area, landmarks = [], rules = {}) {
   const all = landmarks.filter(l => l.weight).flatMap(nameSpot).sort((a, b) => a.cost - b.cost);
   const spots = all.filter(n => !n.from.far);
   // Everybody knows Praděd, but not the municipality it belongs to.
-  const isOutside = landmarks.length > 0 && !landmarks.some(l => l.type === 'settlement');
+  const isOutside = landmarks.length > 0 && !landmarks.some(l => l.type === 'settlement' && l.distance <= (l.isVillage ? 500 : 1000));
   const nameHill = l => {
     const [name] = l.name.split(/ [/–-] /); // Široký vrch / Płoniec
-    if (!isOutside) {
+    const whole = shorten(name, short);
+    const hill = { place: slug(fit(whole, null, space)?.[0] ?? cut(slug(whole), space)), town: name, from: l };
+    if (!isOutside || hill.place === front) {
       const inTown = withTown(name);
       return inTown && { ...inTown, from: l };
     }
-    const whole = shorten(name, short);
-    const hill = { place: slug(fit(whole, null, space)?.[0] ?? cut(slug(whole), space)), town: name, from: l };
     return { ...hill, suffix: namesakes[l.name] ? cut(slug(mainPart(home)), space - hill.place.length - 1) : '' };
   };
-  const best = [...landmarks.filter(isOn).map(nameHill), ...spots.filter(n => isInside(n.from))];
+  // The same goes for Trosky or Macocha, but not in a city or if the municipality has the same name.
+  const isKnown = l => l.knownAs && l.distance <= 100 && /^\p{Lu}/u.test(l.knownAs) && slug(l.knownAs).length <= space && dropTown(l.knownAs, home, mainPart(home)) === l.knownAs;
+  const hills = landmarks.filter(isOn).sort((a, b) => Boolean(b.knownAs) - Boolean(a.knownAs));
+  const known = isOutside && !city && !isArea && !hills[0]?.knownAs ? landmarks.filter(l => !hills.includes(l) && isKnown(l)).slice(0, 1) : [];
+  const best = [...known.map(l => ({ ...l, name: l.knownAs })), ...hills].map(nameHill);
+  best.push(...spots.filter(n => isInside(n.from)));
   const good = [...spots.filter(n => !isStop(n)), ...spots.filter(n => isStop(n) && !n.from.street)];
-  const [villageInTown] = locality ? clean([locality]).map(name => withTown(name)) : [];
+  // The village of Pernštejn belongs to Nedvědice.
+  const nearest = landmarks.filter(l => l.type === 'settlement' && l.distance <= 500).sort((a, b) => a.distance - b.distance)[0]?.name;
+  const [villageInTown] = clean([locality ?? (isVillage && nearest !== home ? nearest : undefined)]).map(name => withTown(name));
   const nameQuarter = name => {
     if (slug(name).length <= left) return { place: front || name, suffix: front && name, town: front && place, detail: name }; // Staré Brno
     const short = withTown(name);
@@ -166,7 +173,7 @@ function suggestNames(address, area, landmarks = [], rules = {}) {
   // In a village its name is enough. Out in the fields it says little.
   const isThere = !landmarks.length || landmarks.some(l => l.type === 'settlement' && l.distance <= 500);
   const isHome = landmarks.some(l => l.type === 'settlement' && l.name === home && l.distance <= 500);
-  const village = isVillage && isThere ? [locality && !isHome ? villageInTown : plain] : [];
+  const village = isVillage && isThere ? [isHome || !villageInTown ? plain : villageInTown].filter(n => !n.isCut) : [];
 
   // Of two villages with the same name, "NovaVes-Kolin" is the one near Kolín.
   const region = clean([district ?? county]).map(name => withTown(mainPart(name)));

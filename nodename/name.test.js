@@ -136,6 +136,23 @@ test('hill', () => {
   assert.deepEqual(names(zdar, vysocina, [{ ...hill(9), name: 'Skalka' }], { namesakes: { Skalka: 2 } }), ['Skalka-Zdar', 'Zdar']);
 });
 
+test('known landmark outside settlements', () => {
+  const trosky = spot('castle', 'hrad Trosky', 0, { knownAs: 'Trosky', size: 184, kind: 'castle_type=defensive' });
+  const village = (name, distance) => ({ ...settlement(name), isVillage: true, distance });
+  const first = (address, ...landmarks) => names(address, { code: 'LBK' }, landmarks)[0];
+  assert.equal(first({ village: 'Troskovice' }, trosky, village('Troskovice', 805)), 'Trosky');
+  assert.equal(first({ village: 'Troskovice' }, trosky, village('Troskovice', 400)), 'Troskovice-Hrad');
+  assert.equal(first({ village: 'Troskovice' }, trosky, { ...settlement('Turnov'), distance: 805 }), 'Troskovice-Hrad');
+  assert.equal(first({ village: 'Troskovice' }, { ...trosky, distance: 150 }), 'Troskovice-Hrad');
+  assert.equal(first({ village: 'Trosky' }, trosky), 'Trosky-Hrad');
+  assert.equal(first({ village: 'Trosky' }, { type: 'peak', name: 'Trosky', distance: 80 }, trosky), 'Trosky-Hrad');
+  assert.equal(first({ city: 'Liberec' }, trosky), 'Liberec-Trosky');
+  assert.equal(first({ village: 'Nedvědice' }, { ...trosky, name: 'Pernštejn', knownAs: 'Pernštejn' }, village('Pernštejn', 289)), 'Nedvedice-Hrad');
+  const rock = { type: 'peak', name: 'Malá skála', distance: 80 };
+  assert.equal(first({ village: 'Troskovice' }, rock, trosky), 'Trosky');
+  assert.equal(first({ village: 'Troskovice' }, trosky, { ...rock, name: 'Kozákov', knownAs: 'Kozákov' }), 'Kozakov');
+});
+
 test('lake', () => {
   const lake = distance => spot('water', 'vodní nádrž Vranov', distance);
   const vranov = { township: 'Vranov nad Dyjí' };

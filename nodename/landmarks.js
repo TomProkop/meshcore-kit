@@ -99,6 +99,9 @@ function readLandmarks({ elements }, position, kinds = []) {
       ...measure(element, position),
     };
     const { size, distance } = landmark;
+    // "hrad Trosky" with the article "cs:Trosky (hrad)" is known as "Trosky".
+    const title = tags.wikipedia?.replace(/^\w+:| \(.*\)$/g, '');
+    if (title && (tags.natural || tags.historic || tags.tourism === 'attraction')) landmark.knownAs = tags.name?.endsWith(title) ? title : tags.name;
     // Borders of the quarter, the most detailed ones have the highest level.
     if (/^(administrative|cadastral)$/.test(tags.boundary)) return { type: 'quarter', name: tags.name, level: Number(tags.admin_level ?? 99) };
     if (tags.natural === 'peak') return { ...landmark, elevation: parseInt(tags.ele) || null };
