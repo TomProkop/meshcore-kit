@@ -12,14 +12,14 @@ Notes before an experiment, not a proposal. As of 2026-12-25.
 
 ## Tried or proposed
 
-- [meshcore-forwarder](https://github.com/recrof/meshcore-forwarder): in use between CZ and SK, passes selected packets only.
+- [meshcore-forwarder](https://github.com/recrof/meshcore-forwarder): in use between CZ and SK, passes selected packets only. A bridge to the EU/UK preset was [reported working](https://t.me/meshcore_cz/36926/83073) in the north in November 2026.
 - [meshcore-regions-dev](https://github.com/meshcore-cz/meshcore-regions-dev): corridors by searching for colliding region codes. Needs about 300 million attempts per packet for four regions.
 - [#1451](https://github.com/meshcore-dev/MeshCore/issues/1451): flood limited to a corridor of coordinates, the most discussed one.
 - [#2811](https://github.com/meshcore-dev/MeshCore/issues/2811), [#4118](https://github.com/meshcore-dev/MeshCore/pull/4118), [#4135](https://github.com/meshcore-dev/MeshCore/pull/4135): several regions in one packet.
 - [#3904](https://github.com/meshcore-dev/MeshCore/issues/3904): backbone bridge between regions.
 - [Backbone simulation](https://onlinekb75-sys.github.io/MeshCore-MHR-advanced-Routing-V1/MHR/study/Backbone_Phase2_Study/): distance vector pays off only under conditions, a large backbone needs a regional hierarchy.
-- The EU/UK preset network already crosses borders by radio alone. [Switzerland](https://www.meshcore.ch/regions/) got floods from all its neighbours and most repeaters there now drop messages without a region.
-- [MeshEnvy](https://meshenvy.org/) is building a radio-only mountain backbone across Nevada.
+- The EU/UK preset network already crosses borders by radio alone. [Switzerland](https://www.meshcore.ch/regions/) was relaying local chats from Munich and Freiburg, so most repeaters there now drop messages without a region. `europe` is their region for long distance.
+- [MeshEnvy](https://meshenvy.org/) is building a statewide radio-only network in Nevada.
 - Packet radio BBSes had addresses like `OK1XYZ.#BOH.CZE.EU`. The address was a hint, the route came from local tables.
 
 ## First experiment
