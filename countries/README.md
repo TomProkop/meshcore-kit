@@ -23,7 +23,8 @@ These four are required, the rest is optional.
 | `area` | what to use when nothing in `areas` matches: `iso` for the letters of ISO 3166-2, `postcode`, or `ask` if the codes are local and nobody has listed them here yet |
 | `town` | `false` leaves the town out, for countries where the area is a municipality or a postcode |
 | `townLength`, `townCut` | a town up to `townLength` letters is written whole, a longer one is cut to `townCut` by rule 3 in [naming.md](../naming.md) |
-| `towns` | codes of towns that people already use, `{ "Apeldoorn": "APD" }` |
+| `townShort` | words to shorten in names of towns, `Wiener` to `Wr` |
+| `towns` | short names of towns that people already use, `{ "Valašské Meziříčí": "Valmez" }` |
 | `overrides` | the same keys for a part of the country. It is found like `areas`, [at.json](at.json) uses it for Vienna. |
 | `short` | words to shorten, `náměstí` to `Nám`. An empty string leaves the word out. |
 | `words` | words for things that the map often has without a name, such as a mast or a church, by their OpenStreetMap tag. The words for stations are added to their names. An empty word switches the tag off. A new tag has to be in [default.json](default.json) first, empty if the word is not the same everywhere. |

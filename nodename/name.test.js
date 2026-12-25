@@ -79,7 +79,7 @@ test('town', () => {
 
 test('the town has always the same form', () => {
   const first = (address, name) => names(address, { code: 'XXX' }, [spot('place', name, 90)]);
-  assert.deepEqual(first({ city: 'Hradec Králové' }, 'Zámek'), ['HradecKr-Zamek', 'HradecKr']);
+  assert.deepEqual(first({ city: 'Hradec Králové' }, 'Zámek'), ['HradKral-Zamek', 'HradKral']);
   assert.deepEqual(first({ municipality: 'Velké Meziříčí' }, 'Zámek'), first({ town: 'Velké Meziříčí' }, 'Zámek'));
   assert.deepEqual(first({ town: 'Pardubice' }, 'Aquapark'), ['Pardubice-Aquap', 'Pardubice']);
   assert.deepEqual(first({ city: 'Frankfurt am Main' }, 'Römer'), ['Frankfurt-Romer', 'Frankfurt']);
@@ -100,21 +100,21 @@ test('things without a name', () => {
 
 test('cut names can be read', () => {
   const first = name => names({ city: 'Hradec Králové' }, { code: 'HKK' }, [spot('place', name, 90)])[0];
-  assert.equal(first('Ulrichovo náměstí'), 'HradecKr-Ulrich');
-  assert.equal(first('Flemingovo náměstí'), 'HradecKr-Fleming');
-  assert.equal(first('Václavské náměstí'), 'HradecKr-Vaclav');
-  assert.equal(first('Pragovka'), 'HradecKr-Pragov');
-  assert.equal(first('náměstí Jana Palacha'), 'HradecKr-Palacha');
-  assert.equal(first('náměstí T. G. Masaryka'), 'HradecKr-Masaryk');
-  assert.equal(first('E.ON stadion'), 'HradecKr-EOnStad');
-  assert.equal(first('Průmyslový areál (bývalý důl)'), 'HradecKr-Areal');
-  for (const name of ['(Hradec Králové)', 'Sbor Milíče z Kroměříže', 'svatý Stanislav', 'ZŠ a SŠ Kupeckého']) assert.equal(first(name), 'HradecKr', name);
+  assert.equal(first('Ulrichovo náměstí'), 'HradKral-Ulrich');
+  assert.equal(first('Flemingovo náměstí'), 'HradKral-Fleming');
+  assert.equal(first('Václavské náměstí'), 'HradKral-Vaclav');
+  assert.equal(first('Pragovka'), 'HradKral-Pragov');
+  assert.equal(first('náměstí Jana Palacha'), 'HradKral-Palacha');
+  assert.equal(first('náměstí T. G. Masaryka'), 'HradKral-Masaryk');
+  assert.equal(first('E.ON stadion'), 'HradKral-EOnStad');
+  assert.equal(first('Průmyslový areál (bývalý důl)'), 'HradKral-Areal');
+  for (const name of ['(Hradec Králové)', 'Sbor Milíče z Kroměříže', 'svatý Stanislav', 'ZŠ a SŠ Kupeckého']) assert.equal(first(name), 'HradKral', name);
 });
 
 test('one of more parks is not just a park', () => {
   const parks = ['Jiráskovy sady', 'Žižkovy sady'].map(name => spot('place', name, 200));
-  assert.deepEqual(names({ city: 'Hradec Králové' }, { code: 'HKK' }, parks), ['HradecKr']);
-  assert.deepEqual(names({ city: 'Hradec Králové' }, { code: 'HKK' }, parks.slice(1)), ['HradecKr-Sady', 'HradecKr']);
+  assert.deepEqual(names({ city: 'Hradec Králové' }, { code: 'HKK' }, parks), ['HradKral']);
+  assert.deepEqual(names({ city: 'Hradec Králové' }, { code: 'HKK' }, parks.slice(1)), ['HradKral-Sady', 'HradKral']);
 });
 
 test('famous places abroad', () => {
@@ -235,9 +235,23 @@ test('spots in a city', () => {
   assert.deepEqual(names(brno, { code: 'JMK' }, nearby), ['Brno-Interbrigad', 'Brno-Lisen', 'Brno-DetskaNemoc', 'Brno-Husovice', 'Brno-Zamek', 'Brno']);
 });
 
-test('a town cut after its first word keeps a piece of the next one', () => {
-  const towns = { 'Kostelní Hlavno': 'KostelHl', 'Moravská Třebová': 'MoravsTr', 'Zlatníky-Hodkovice': 'ZlatniHo', 'Hradec Králové': 'HradecKr', 'Mariánské Lázně': 'Mariansk', 'Kostelec': 'Kostelec' };
+test('a long town has four letters of each of its first two words', () => {
+  const towns = {
+    'Havlíčkův Brod': 'HavlBrod', 'Kostelní Hlavno': 'KostHlav', 'Frýdek-Místek': 'FrydMist', 'Moravská Nová Ves': 'MoraNova', 'Vranovská Ves': 'VranoVes',
+    'Bad Salzuflen': 'BadSalzu', 'New York Mills': 'NewYorkM', 'Troskotovice': 'Troskoto', 'Chvalatice': 'Chvalatice', 'Žďár nad Sázavou': 'Zdar', "L'Hospitalet": 'LHospita',
+  };
   for (const town in towns) assert.deepEqual(names({ village: town }, { code: 'STC' }), [towns[town]]);
+  const read = town => suggestNames({ village: town }, { code: 'NO' }, [], { town: true, townLength: 10, townCut: 8, townShort: { Sankt: 'St' }, towns: { 'Wiener Neustadt': 'WrNeustadt' } })[0].place;
+  assert.deepEqual(['Sankt Pölten', 'Sankt Margarethen', 'Wiener Neustadt'].map(read), ['StPolten', 'StMargar', 'WrNeustadt']);
+});
+
+test('short names of towns from the files of countries', () => {
+  const read = (country, address, around = []) => suggestNames(address, { code: 'XX' }, around, applyRules(byDefault, country, address)).map(label);
+  const byDefault = JSON.parse(fs.readFileSync(path.join(__dirname, '../countries/default.json')));
+  const at = JSON.parse(fs.readFileSync(path.join(__dirname, '../countries/at.json')));
+  assert.deepEqual(read(cz, { town: 'Valašské Meziříčí' }), ['Valmez']);
+  assert.deepEqual(read(at, { town: 'Wiener Neudorf' }), ['WrNeudorf']);
+  assert.deepEqual(read(at, { town: 'Sankt Pölten' }, [spot('station', 'St. Pölten Hauptbahnhof', 90)]), ['StPolten-Bahnhof', 'StPolten']);
 });
 
 test('everything is in one order', () => {
@@ -341,7 +355,7 @@ test('countries', () => {
   for (const file of files) {
     assert.match(file, /^[a-z]{2}\.json$/);
     const {
-      status, checked, source, center, lang, example, area, areas = {}, town, townLength, townCut, towns = {}, short = {}, words = {}, overrides = {},
+      status, checked, source, center, lang, example, area, areas = {}, town, townLength, townCut, townShort = {}, towns = {}, short = {}, words = {}, overrides = {},
       analyzer, guides = {}, regions = [], steps = [], ...rest
     } = read(path.parse(file).name);
     assert.deepEqual(rest, {}, file);
@@ -351,7 +365,7 @@ test('countries', () => {
     assert.match(String(town), /^(undefined|true|false)$/, file);
     assert.ok((townCut ?? 8) <= (townLength ?? 10), file);
     for (const more of Object.values(overrides)) assert.ok(Object.keys(more).every(key => key in cz || key === 'towns'), file);
-    for (const code of Object.values(towns)) assert.equal(slug(code), code, file);
+    for (const code of Object.values({ ...towns, ...townShort })) assert.ok(slug(code) === code && code.length <= 10, `${file}: ${code}`);
     assert.equal(center.length, 2, file);
     assert.match(lang ?? 'en', /^(cs|en)$/, file);
     for (const code of [areas, ...Object.values(overrides).map(more => more.areas ?? {})].flatMap(Object.values)) assert.match(code, /^[A-Z0-9-]{1,8}$/, file);

@@ -140,19 +140,21 @@ function findTown(address, area, landmarks, rules) {
   here.quarters = (official.length ? official : labels).filter(name => name !== here.place);
 
   const main = slug(mainPart(here.place));
-  here.front = town ? towns[here.place] ?? shortTown(main, rules) : '';
+  here.front = town ? towns[here.place] ?? shortTown(here.place, rules) : '';
   here.space = MAX_BYTES - `CZ-${area?.code ?? 'XXX'}-`.length;
   here.left = here.space - (here.front ? here.front.length + 1 : 0);
   here.plain = { place: here.front || cut(main, here.space), suffix: '', town: here.place, namesakes: isArea ? 0 : namesakes[home] };
   return here;
 }
 
-// "HradecKr" for Hradec Králové. If the cut ends with a whole word, the next one
-// replaces its last two letters, "KostelHl" for Kostelní Hlavno.
-function shortTown(name, { townLength, townCut }) {
-  if (name.length <= townLength) return name;
-  const isWhole = /[A-Z]/.test(name[townCut]);
-  return isWhole ? name.slice(0, townCut - 2) + name.slice(townCut, townCut + 2) : name.slice(0, townCut);
+// "HavlBrod" for Havlíčkův Brod, half of the letters from each of the first two
+// words. What one word does not need is left to the others, "BadSalzu".
+function shortTown(town, { townLength, townCut, townShort = {} }) {
+  const words = mainPart(town).split(/[^\p{L}\p{M}\d]+/u).filter(Boolean).map(word => slug(townShort[word] ?? word));
+  if (words.join('').length <= townLength) return words.join('');
+  const [first, second = '', ...others] = words;
+  const end = second.slice(0, Math.max(townCut / 2, townCut - first.length));
+  return (first.slice(0, townCut - end.length) + end + others.join('')).slice(0, townCut);
 }
 
 // "Praha-Kbely" and "Plzeň 5-Křimice" repeat the city, "Praha 9" says little.
@@ -166,8 +168,15 @@ function clean({ home, rules }, names) {
     .map(n => n.replaceAll('-', ' '));
 }
 
-const hasTown = ({ home }, name) => dropTown(name, home, mainPart(home)) !== name;
-const withoutTown = ({ home, front, place }, name) => dropTown(name, home, mainPart(home), front && place);
+const hasTown = ({ home, rules }, name) => withoutTown({ home, rules }, name) !== name;
+
+// The station "St. Pölten Hbf" has the name of the town Sankt Pölten.
+function withoutTown({ home, front, place, rules: { townShort } }, name) {
+  const same = text => Object.entries(townShort ?? {}).reduce((result, [word, short]) =>
+    result.replace(new RegExp(`(?<!\\p{L})(${literal(word)}|${literal(short)}\\.?)(?!\\p{L})`, 'gu'), short), text);
+  const rest = dropTown(same(name), ...[home, mainPart(home), front && place].filter(Boolean).map(same));
+  return rest === same(name) ? name : rest;
+}
 
 // The town is always there, "Brno-Tugendhat" says more than "VilaTugendhat".
 function inTown(here, detail, spot = {}) {
@@ -218,8 +227,9 @@ function stationName(here, { subway }, name) {
   const word = here.rules.words[subway ? 'station=subway' : 'railway=station'];
   const rest = withoutTown(here, clean(here, [name])[0] ?? '');
   const fits = text => slug(text).length <= here.left;
-  if (rest.includes(word) && fits(rest)) return rest;
-  if (!rest || rest.includes(word) || /^\p{Ll}{1,3} /u.test(rest)) return word; // Vyškov na Moravě
+  const hasWord = rest.toLowerCase().includes(word.toLowerCase()); // Hauptbahnhof
+  if (hasWord && fits(rest)) return rest;
+  if (!rest || hasWord || /^\p{Ll}{1,3} /u.test(rest)) return word; // Vyškov na Moravě
   return fits(`${word} ${rest}`) ? `${word} ${rest}` : rest;
 }
 

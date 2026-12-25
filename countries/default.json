@@ -4,6 +4,7 @@
   "town": true,
   "townLength": 10,
   "townCut": 8,
+  "townShort": { "Saint": "St", "Sankt": "St", "Sint": "St" },
   "words": {
     "railway=station": "Station",
     "station=subway": "Metro",

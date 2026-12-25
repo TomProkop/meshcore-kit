@@ -16,6 +16,7 @@
     "cz-{area} cz",
     "cs"
   ],
+  "towns": { "Valašské Meziříčí": "Valmez", "Velké Meziříčí": "Velmez" },
   "short": {
     "náměstí": "Nám",
     "města": "",
