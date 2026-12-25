@@ -13,7 +13,9 @@ Draft of a voluntary recommendation for nodes that stay in one place, mainly new
 
 ## Areas
 
-There is no worldwide list, only national habits. A country that differs from the default has a file in [countries](countries).
+MeshCore has no agreed list. The closest thing to a worldwide one is ISO 3166-2. Of the names that start with a country code, 95 % follow it in Germany, 94 % in Romania, 78 % in Switzerland and 73 % in Hungary. Elsewhere it lost to local habits, sometimes because ISO only has numbers there: Austria and Slovakia use number plates, Norway and Denmark postcodes, Sweden and Italy their own abbreviations.
+
+So the area is looked up in OpenStreetMap, which tags its boundaries with ISO codes, and [countries](countries) translates it to what people write, for example `CZ-64` to `JMK`. Tools can translate it back.
 
 | Country | Area | Example |
 |---|---|---|
@@ -36,9 +38,13 @@ Of 866 Czech repeaters and room servers with a known position, 862 fit without a
 
 ## Left out
 
-- **Czech districts** (`CZ-VYS-ZR-…`). They push 247 of the 866 names to the 23-byte limit instead of 118, and the statistical office itself has used both `BI` and `BO` for Brno-venkov.
-- **Town codes.** [UN/LOCODE](https://en.wikipedia.org/wiki/UN/LOCODE) has them worldwide, but nobody would guess that Žďár is `ZNS`. OpenStreetMap has them only rarely.
-- **RPT for repeaters.** 31 % of repeaters worldwide have it, but the advert already says it. `Room` is worth it when the server stands next to a repeater, 40 % of room servers use it.
+Czech districts (`CZ-VYS-ZR-…`) push 247 of the 866 names to the 23-byte limit instead of 118. The statistical office itself has used both `BI` and `BO` for Brno-venkov.
+
+[UN/LOCODE](https://en.wikipedia.org/wiki/UN/LOCODE) has town codes for the whole world and was [proposed for region scopes](https://github.com/meshcore-dev/MeshCore/issues/2495), so far without an answer from the maintainers. Nobody would guess that Žďár is `ZNS`.
+
+IATA airport codes are what analyzers sort observers by. They are fine for that, but Plzeň has none.
+
+`RPT` is in 31 % of repeater names worldwide, but the advert already says what the node is. `Room` is worth it when the server stands next to a repeater, 40 % of room servers use it.
 
 ## Open questions
 
