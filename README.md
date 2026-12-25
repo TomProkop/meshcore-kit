@@ -2,7 +2,7 @@
 
 [MeshCore](https://github.com/meshcore-dev/MeshCore) sends messages over LoRa radio from one repeater to the next. This is a draft of rules for naming repeaters by the place where they stand, and a map that makes such names. Nobody has to follow them.
 
-**[Open the map](https://tomprokop.github.io/meshcore-kit/nodename/)**, click a place and get a name such as `CZ-PHA-ChodovskaTvrz` with the commands to copy. Czechia, Slovakia and Austria have the most detailed rules so far, most other countries get general ones.
+**[Open the map](https://mesh.prokopus.com/nodename/)**, click a place and get a name such as `CZ-PHA-ChodovskaTvrz` with the commands to copy. Czechia, Slovakia and Austria have the most detailed rules so far, most other countries get general ones.
 
 The rules and the reasons for them are in [naming.md](naming.md), the habits of each country in [countries](countries). Is yours missing or wrong? [Fill in a short form](https://github.com/TomProkop/meshcore-kit/issues/new?template=country.yml).
 

@@ -1,6 +1,6 @@
 # Node names
 
-A draft of voluntary rules, mainly for new repeaters and room servers. The [map](https://tomprokop.github.io/meshcore-kit/nodename/) makes names that follow them.
+A draft of voluntary rules, mainly for new repeaters and room servers. The [map](https://mesh.prokopus.com/nodename/) makes names that follow them.
 
     COUNTRY-AREA-Place            CZ-VYS-HarusuvKopec
     COUNTRY-AREA-Place-Suffix     CZ-JMK-Brno-Prygl
