@@ -9,25 +9,11 @@ const ORIGIN = {
   peak: { cs: 'kopec', en: 'hill' },
   water: { cs: 'voda', en: 'water' },
   rock: { cs: 'skála', en: 'rock' },
-  castle: { cs: 'hrad', en: 'castle' },
   view: { cs: 'vyhlídka', en: 'viewpoint' },
   tower: { cs: 'věž', en: 'tower' },
-  zoo: { cs: 'zoo', en: 'zoo' },
-  factory: { cs: 'průmysl', en: 'industry' },
-  bridge: { cs: 'most', en: 'bridge' },
-  square: { cs: 'náměstí', en: 'square' },
-  stadium: { cs: 'stadion', en: 'stadium' },
-  park: { cs: 'park', en: 'park' },
-  culture: { cs: 'kultura', en: 'culture' },
-  mall: { cs: 'obchodní centrum', en: 'shopping centre' },
   station: { cs: 'stanice', en: 'station' },
-  hospital: { cs: 'nemocnice', en: 'hospital' },
-  church: { cs: 'kostel', en: 'church' },
-  artwork: { cs: 'socha', en: 'artwork' },
   school: { cs: 'škola', en: 'school' },
-  locality: { cs: 'místo', en: 'place' },
   stop: { cs: 'zastávka', en: 'stop' },
-  building: { cs: 'budova', en: 'building' },
 };
 
 const $ = id => document.getElementById(id);
@@ -258,9 +244,9 @@ function roomName() {
 
 function origin(landmark) {
   if (!landmark) return '';
-  const kind = translate(ORIGIN[landmark.type]);
+  const kind = ORIGIN[landmark.type] ? translate(ORIGIN[landmark.type]) : '';
   if (landmark.type === 'peak') return landmark.elevation ? `${kind} ${landmark.elevation} ${translate({ cs: 'm n. m.', en: 'm a.s.l.' })}` : kind;
-  return landmark.distance ? `${kind} ${landmark.distance} m` : translate({ cs: 'v místě', en: 'at the position' });
+  return landmark.distance ? `${kind} ${landmark.distance} m`.trim() : translate({ cs: 'v místě', en: 'at the position' });
 }
 
 function repeats({ namesakes }) {

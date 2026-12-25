@@ -4,57 +4,50 @@
 const OVERPASS = ['https://overpass.openstreetmap.fr/api/interpreter', 'https://overpass-api.de/api/interpreter'];
 const TERRAIN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 
-// Distance is multiplied by the weight, so a castle 300 m away beats a factory
-// 200 m away. Stops and stations come after all of them. "Own" names make sense without the town, a castle has one,
-// a main square does not. "Known" kinds count only with a Wikidata entry,
-// otherwise every phone mast would get in.
+// Any named area or point can give a name, whatever it is. An article on
+// Wikipedia, a Wikidata entry and size say how well known it is. Kinds only move
+// it up or down in the order.
 const KINDS = {
-  water: { weight: 2, own: true, tags: { natural: ['water'], waterway: ['dam'] } },
-  rock: { weight: 1, own: true, tags: { natural: ['rock', 'cliff', 'cave_entrance'] } },
-  castle: { weight: 1, own: true, tags: { historic: ['castle', 'fort', 'ruins', 'city_gate'] } },
-  view: { weight: 1, own: true, tags: { tourism: ['viewpoint'], 'tower:type': ['observation'] } },
-  tower: { weight: 1, own: true, known: true, tags: { man_made: ['tower', 'water_tower', 'communications_tower', 'mast', 'observatory', 'windmill'] } },
-  zoo: { weight: 1, own: true, known: true, tags: { tourism: ['zoo'] } },
-  factory: { weight: 2, tags: { landuse: ['industrial', 'quarry'], man_made: ['works'] } },
-  bridge: { weight: 1.5, own: true, known: true, tags: { man_made: ['bridge'] } },
-  square: { weight: 1.5, tags: { place: ['square'] } },
-  stadium: { weight: 2, tags: { leisure: ['stadium'] } },
-  park: { weight: 2, tags: { leisure: ['park', 'nature_reserve'] } },
-  culture: { weight: 2, known: true, tags: { tourism: ['museum', 'gallery', 'attraction'], amenity: ['theatre'] } },
-  mall: { weight: 2, tags: { shop: ['mall'] } },
-  station: { weight: 2, tags: { railway: ['station'] } },
-  hospital: { weight: 2.5, known: true, tags: { amenity: ['hospital'] } },
-  church: { weight: 2, own: true, known: true, tags: { amenity: ['place_of_worship'] } },
-  artwork: { weight: 4, own: true, known: true, tags: { tourism: ['artwork'] } },
-  school: { weight: 2.5, known: true, tags: { amenity: ['university', 'library'] } },
-  locality: { weight: 2.5, tags: { place: ['locality', 'hamlet', 'isolated_dwelling', 'farm', 'neighbourhood'], natural: ['spring', 'valley', 'ridge', 'saddle'] } },
-  stop: { weight: 2.5, tags: { highway: ['bus_stop'], railway: ['tram_stop'] } },
-  building: { weight: 2.5, own: true, known: true, tags: { building: [] } }, // any other
+  water: { tags: { natural: ['water'], waterway: ['dam'] } },
+  rock: { weight: .5, tags: { natural: ['rock', 'cliff', 'cave_entrance'] } },
+  castle: { weight: .5, tags: { historic: ['castle', 'fort', 'ruins', 'city_gate'] } },
+  view: { weight: .5, tags: { tourism: ['viewpoint'], 'tower:type': ['observation'] } },
+  tower: { weight: .5, tags: { man_made: ['tower', 'water_tower', 'communications_tower', 'mast', 'observatory', 'windmill'] } },
+  square: { weight: .5, tags: { place: ['square'] } },
+  artwork: { weight: 3, tags: { tourism: ['artwork'], historic: ['memorial'] } },
+  school: { weight: 2, tags: { amenity: ['school', 'kindergarten'] } },
+  station: { tags: { railway: ['station', 'halt'] } },
+  stop: { tags: { highway: ['bus_stop'], railway: ['tram_stop'] } },
 };
 
 // Real names, but nobody wants them on a repeater.
 const UNWANTED = /hitler/i;
 
 const RADIUS = 600;
-const SETTLEMENT = /^(city|town|village|hamlet|suburb|quarter)$/;
-
-// Stops have a query of their own, they count only when they are near.
-const TAGS = Object.values(KINDS).filter(kind => kind !== KINDS.stop).map(kind => kind.tags);
-const KEYS = [...new Set(TAGS.flatMap(Object.keys))].join('|');
-const VALUES = [...new Set(TAGS.flatMap(Object.values).flat())].join('|');
+const SETTLEMENT = /^(city|town|village|suburb|quarter)$/;
 
 function landmarkQuery({ lat, lon }) {
   const around = metres => `(around:${metres},${lat},${lon})[name]`;
+  const notable = '(length() > 400 || is_tag("wikidata"))';
   return `[out:json][timeout:8];is_in(${lat},${lon})->.here;(
+    way(pivot.here)[name][!highway];
+    rel(pivot.here)[name][type=multipolygon];
+  )->.inside;.inside out ids;(
+    .inside;
+    way${around(RADIUS)}[!highway](if: is_closed() && ${notable});
+    rel${around(RADIUS)}[type=multipolygon](if: ${notable});
+    way${around(RADIUS)}[place=square];
+    way${around(RADIUS)}[~"^(waterway|highway)$"~"^(dam|raceway)$"];
+    nwr${around(RADIUS)}[~"^(tourism|historic)$"~"^(viewpoint|castle|fort|ruins)$"];
     node${around(5000)}[natural=peak];
-    node${around(1000)}[place~"${SETTLEMENT.source}"];
-    nwr${around(RADIUS)}[~"^(${KEYS})$"~"^(${VALUES})$"];
-    nwr${around(RADIUS)}[building][wikidata];
-    area.here[name][~"^(${KEYS})$"~"^(${VALUES})$"];
+    node${around(1000)}[place];
+    node${around(RADIUS)}[natural][natural!=tree];
+    node${around(RADIUS)}[wikidata][!highway][!public_transport];
+    node${around(RADIUS)}[railway~"^(station|halt)$"];
     node${around(300)}[highway=bus_stop];
     node${around(300)}[railway=tram_stop];
     way${around(300)}[highway];
-  );out tags center;`;
+  );out tags bb;`;
 }
 
 function metresBetween(a, b) {
@@ -63,32 +56,57 @@ function metresBetween(a, b) {
   return Math.round(Math.hypot(north, east) * 111320);
 }
 
+// Distance to the nearest edge of an area, its middle and its size.
+function measure({ bounds, lat, lon }, position) {
+  if (!bounds) return { lat, lon, size: 0, distance: metresBetween(position, { lat, lon }) };
+  const { minlat, minlon, maxlat, maxlon } = bounds;
+  const middle = { lat: (minlat + maxlat) / 2, lon: (minlon + maxlon) / 2 };
+  const edge = {
+    lat: Math.min(Math.max(position.lat, minlat), maxlat),
+    lon: Math.min(Math.max(position.lon, minlon), maxlon),
+  };
+  // Bounds of a crooked area can reach the position when the area does not.
+  const least = Math.min(metresBetween(position, middle), RADIUS) / 2;
+  return {
+    ...middle,
+    size: metresBetween({ lat: minlat, lon: minlon }, { lat: maxlat, lon: maxlon }),
+    distance: Math.round(Math.max(metresBetween(position, edge), least)),
+  };
+}
+
 function readLandmarks({ elements }, position) {
-  const isStreet = e => e.type === 'way' && e.tags.highway;
-  const streets = new Set(elements.filter(isStreet).map(e => e.tags.name));
-  return elements.filter(e => !isStreet(e) && !UNWANTED.test(e.tags.name)).flatMap(({ type, tags, center, lat, lon }) => {
-    // An area comes back only when the position is inside it.
-    const place = type === 'area' ? position : center ?? { lat, lon };
+  const id = e => `${e.type}/${e.id}`;
+  const inside = new Set(elements.filter(e => !e.tags).map(id));
+  const isStreet = ({ type, tags }) => type === 'way' && tags.highway && tags.highway !== 'raceway' && tags.place !== 'square';
+  const named = elements.filter(e => e.tags);
+  const streets = new Set(named.filter(isStreet).map(e => e.tags.name));
+  return named.filter(e => !isStreet(e) && !UNWANTED.test(e.tags.name)).flatMap(element => {
+    const { tags } = element;
     const landmark = {
       type: 'peak',
       name: tags.name,
       aliases: [tags.short_name, tags.alt_name, tags.loc_name].filter(Boolean).flatMap(names => names.split(';')),
-      distance: metresBetween(position, place),
-      lat: place.lat,
-      lon: place.lon,
+      ...measure(element, position),
     };
+    const { size, distance } = landmark;
     if (tags.natural === 'peak') return { ...landmark, elevation: parseInt(tags.ele) || null };
-    if (SETTLEMENT.test(tags.place) && tags.place !== 'hamlet') return { ...landmark, type: 'settlement' };
+    if (SETTLEMENT.test(tags.place)) return { ...landmark, type: 'settlement' };
 
-    const kind = Object.keys(KINDS).find(k => Object.entries(KINDS[k].tags).some(([key, values]) =>
-      values.length ? values.includes(tags[key]) : tags[key]));
-    const { weight, own, known } = KINDS[kind] ?? {};
-    if (!kind || known && !tags.wikidata) return [];
-    if (kind !== 'water' && landmark.distance > 800) return [];
-    const street = ['stop', 'station'].includes(kind) && streets.has(tags.name.split(/, ?/).pop());
-    // The middle of a big lake may be far, its shore is not.
-    const distance = kind === 'water' ? Math.min(landmark.distance, RADIUS) : landmark.distance;
-    return { ...landmark, distance, type: kind, weight, own, street };
+    const type = Object.keys(KINDS).find(kind =>
+      Object.entries(KINDS[kind].tags).some(([key, values]) => values.includes(tags[key])))
+      ?? (tags.place || tags.natural ? 'locality' : 'place');
+    // A nature park or a military area around half of the district says nothing.
+    if (type !== 'water' && size > 8000 || tags.boundary && !tags.leisure) return [];
+    if (distance > RADIUS || tags.brand) return []; // every town has a Lidl
+    const known = tags.wikipedia ? 1 : tags.wikidata ? 1.5 : 2.5;
+    return {
+      ...landmark,
+      type,
+      distance: inside.has(id(element)) ? 0 : distance,
+      weight: known * (size > 200 ? 1 : 1.5) * (KINDS[type]?.weight ?? 1),
+      own: Boolean(tags.wikidata) && type !== 'square',
+      street: ['stop', 'station'].includes(type) && streets.has(tags.name.split(/, ?/).pop()),
+    };
   }).sort((a, b) => a.distance - b.distance);
 }
 
@@ -140,7 +158,7 @@ async function findLandmarks(position) {
 }
 
 function namesakeQuery(names, area, { lat, lon }) {
-  const same = names.map(name => `nwr(area.a)[name=${JSON.stringify(name)}][~"^(${KEYS})$"~"."];`);
+  const same = names.map(name => `nwr(area.a)[name=${JSON.stringify(name)}][!highway][!route][!boundary];`);
   return `[out:json][timeout:8];is_in(${lat},${lon})->.here;
     area.here[name=${JSON.stringify(area)}][boundary=administrative]->.a;(
     ${same.join('\n    ')}

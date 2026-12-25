@@ -69,7 +69,9 @@ test('city that is its own area', () => {
   assert.deepEqual(names({ suburb: 'Praha 9', city: 'Praha' }, prague), ['Praha']);
 });
 
-const spot = (type, name, distance, more) => ({ type, name, distance, ...KINDS[type], ...more });
+const spot = (type, name, distance, more) => ({
+  type, name, distance, weight: KINDS[type]?.weight ?? 1, own: !['place', 'locality', 'square', 'stop'].includes(type), ...more,
+});
 const short = { náměstí: 'Nám', 'vodní nádrž': 'Nádrž', 'sběrný dvůr': '' };
 
 test('interesting beats near', () => {
@@ -81,7 +83,7 @@ test('interesting beats near', () => {
 test('spots in a town', () => {
   const jmk = { code: 'JMK' };
   assert.equal(names({ city: 'Praha', suburb: 'Chodov' }, { code: 'PHA', name: 'Praha' }, [spot('stop', 'Komerční zóna', 20), spot('castle', 'Chodovská tvrz', 600)])[0], 'ChodovskaTvrz');
-  const vyskov = [spot('factory', 'Pivovar Vyškov, a.s.', 210), spot('stop', 'Vyškov, Palánek', 100), spot('castle', 'Vyškov', 50)];
+  const vyskov = [spot('place', 'Pivovar Vyškov, a.s.', 210), spot('stop', 'Vyškov, Palánek', 100), spot('castle', 'Vyškov', 50)];
   assert.deepEqual(names({ town: 'Vyškov' }, jmk, vyskov), ['PivovarVyskov', 'Vyskov-Palanek', 'Vyskov']);
   assert.deepEqual(names({ town: 'Holešov' }, { code: 'ZLK' }, [spot('water', 'Holešovský rybník', 90)]), ['HolesovskyRybnik', 'Holesov']);
   assert.deepEqual(names({ town: 'Lanškroun' }, { code: 'PAK' }, [spot('stop', 'Pivovar', 90)]), ['Lanskroun']);
@@ -90,9 +92,9 @@ test('spots in a town', () => {
 
 test('spots in a city', () => {
   const brno = { suburb: 'Líšeň', city: 'Brno' };
-  const around = [spot('square', 'náměstí Svobody', 30), spot('mall', 'Omega', 200)];
+  const around = [spot('square', 'náměstí Svobody', 30), spot('place', 'Omega', 200)];
   assert.deepEqual(names(brno, { code: 'JMK' }, around, { short }), ['Brno-NamSvobody', 'Brno-Omega', 'Brno-Lisen', 'Brno']);
-  assert.deepEqual(names({ city: 'Ostrava' }, { code: 'MSK' }, [spot('factory', 'Sběrný dvůr', 30), spot('square', 'Ostrava, náměstí', 60)], { short }),
+  assert.deepEqual(names({ city: 'Ostrava' }, { code: 'MSK' }, [spot('place', 'Sběrný dvůr', 30), spot('square', 'Ostrava, náměstí', 60)], { short }),
     ['Ostrava-Namesti', 'Ostrava']);
 });
 
@@ -110,6 +112,12 @@ test('outside the village', () => {
   const village = { type: 'settlement', name: 'Nový Hrozenkov', distance: 300 };
   assert.deepEqual(names({ village: 'Nový Hrozenkov' }, { code: 'ZLK' }, fields), ['DlouhyGrun', 'NovyHrozenkov']);
   assert.deepEqual(names({ village: 'Nový Hrozenkov' }, { code: 'ZLK' }, [...fields, village]), ['NovyHrozenkov', 'DlouhyGrun']);
+});
+
+test('inside a large place', () => {
+  const inside = name => [spot('place', name, 0, { own: true, size: 1500 }), { type: 'settlement', name: 'Dukovany', distance: 400 }];
+  assert.deepEqual(names({ city: 'Jihlava', suburb: 'Henčov' }, { code: 'VYS' }, inside('Letiště Jihlava')), ['LetisteJihlava', 'Jihlava-Hencov', 'Jihlava']);
+  assert.deepEqual(names({ village: 'Dukovany' }, { code: 'VYS' }, inside('Jaderná elektrárna Dukovany')), ['JeDukovany', 'Dukovany']);
 });
 
 test('names that repeat in the area', () => {
@@ -140,16 +148,24 @@ test('namesakes', () => {
 
 test('landmarks from OpenStreetMap', () => {
   const here = { lat: 50, lon: 14 };
+  const area = (id, lat, size, tags) => ({ type: 'way', id, tags, bounds: { minlat: lat, minlon: 14, maxlat: lat + size, maxlon: 14 } });
+  const read = elements => readLandmarks({ elements }, here);
   const elements = [
-    { type: 'way', tags: { highway: 'residential', name: 'Jírova' }, center: here },
-    { type: 'node', tags: { highway: 'bus_stop', name: 'Brno, Jírova' }, lat: 50.001, lon: 14 },
-    { type: 'way', tags: { man_made: 'tower', name: 'Vodafone' }, center: here },
-    { type: 'area', tags: { natural: 'water', name: 'Rozkoš' } },
-    { type: 'way', tags: { man_made: 'bridge', name: 'Hitlerův pilíř', wikidata: 'Q1' }, center: here },
-    { type: 'node', tags: { natural: 'peak', name: 'Letná', ele: '231' }, lat: 50.002, lon: 14 },
+    { type: 'way', id: 1 },
+    area(1, 49.99, .02, { aeroway: 'aerodrome', name: 'Letiště Jihlava', wikipedia: 'cs:Letiště Jihlava' }),
+    area(2, 50, 0, { highway: 'residential', name: 'Jírova' }),
+    area(3, 50.002, .001, { shop: 'supermarket', name: 'Lidl', brand: 'Lidl' }),
+    area(4, 50.003, .003, { man_made: 'bridge', name: 'Hitlerův pilíř', wikidata: 'Q1' }),
+    area(5, 49.9, .2, { landuse: 'military', name: 'Vojenský újezd' }),
+    { type: 'node', id: 1, tags: { highway: 'bus_stop', name: 'Brno, Jírova' }, lat: 50.001, lon: 14 },
+    { type: 'node', id: 2, tags: { natural: 'peak', name: 'Letná', ele: '231' }, lat: 50.002, lon: 14 },
   ];
-  const found = readLandmarks({ elements }, here).map(l => [l.type, l.name, l.distance, l.street ?? null]);
-  assert.deepEqual(found, [['water', 'Rozkoš', 0, false], ['stop', 'Brno, Jírova', 111, true], ['peak', 'Letná', 223, null]]);
+  assert.deepEqual(read(elements).map(l => [l.type, l.name, l.distance, l.street ?? null]),
+    [['place', 'Letiště Jihlava', 0, false], ['stop', 'Brno, Jírova', 111, true], ['peak', 'Letná', 223, null]]);
+
+  const [known, listed, unknown] = [{ wikipedia: 'cs:A' }, { wikidata: 'Q1' }, {}].map(tags => read([area(1, 50.001, .003, { name: 'A', ...tags })])[0]);
+  assert.ok(known.weight < listed.weight && listed.weight < unknown.weight);
+  assert.ok(known.weight < read([area(1, 50.001, .001, { name: 'A', wikipedia: 'cs:A' })])[0].weight);
 });
 
 test('countries', () => {

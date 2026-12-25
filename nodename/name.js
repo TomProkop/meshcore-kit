@@ -61,10 +61,11 @@ function suggestNames(address, area, landmarks = [], { short = {}, namesakes = {
   // "Brno-NamSvobody" says more than "NamSvobody", every town has one. When it
   // does not fit, "Plzen-Republiky" does.
   const nameSpot = spot => {
-    const cost = spot.distance * spot.weight * (spot.street ? 1.5 : 1);
+    const cost = (spot.distance + 50) * spot.weight * (spot.street ? 1.5 : 1);
     return [spot.name, ...spot.aliases ?? []].flatMap(osm => {
-      const [name] = clean([shorten(osm, short)]);
+      let [name] = clean([shorten(osm, short)]);
       if (!name) return [];
+      if (!fits(name) && (spot.own || name.split(' ').length < 4)) name = abbreviate(name, [home, quarter, suburb]);
       const [bare] = clean([shorten(osm, short, true)]);
       const full = isArea || small && spot.own ? null : withTown(name) ?? (spot.own || !bare ? null : withTown(bare));
       if (full) return { ...full, from: spot, cost };
@@ -74,7 +75,7 @@ function suggestNames(address, area, landmarks = [], { short = {}, namesakes = {
   };
   const spots = landmarks.filter(l => l.weight).flatMap(nameSpot).sort((a, b) => a.cost - b.cost);
   const isStop = n => ['stop', 'station'].includes(n.from.type);
-  const onWater = n => n.from.type === 'water' && n.from.distance === 0;
+  const isInside = ({ from }) => from.distance === 0 && (from.type === 'water' || from.own && from.size > 200);
   const onHill = landmarks
     .filter(l => l.type === 'peak' && l.distance <= (l.below === undefined ? 100 : 300) && !(l.below > 20))
     .map(l => ({ place: l.name.split(' / ')[0], suffix: '', from: l, osm: l.name })); // Široký vrch / Płoniec
@@ -82,7 +83,7 @@ function suggestNames(address, area, landmarks = [], { short = {}, namesakes = {
   const inWider = wider && fits(shortTown(wider), place) ? { place: shortTown(wider), suffix: place } : null;
   // Out in the fields the village says little.
   const isOutside = small && landmarks.length > 0 && !landmarks.some(l => l.name === home && l.type !== 'peak');
-  const best = [...onHill, ...spots.filter(onWater)];
+  const best = [...onHill, ...spots.filter(isInside)];
   const good = [...spots.filter(n => !isStop(n)), ...spots.filter(n => isStop(n) && !n.from.street)];
   const quarters = parts.map(part => withTown(part) ?? (city ? alone(part) : null));
   const streets = [...spots.filter(n => isStop(n) && n.from.street), ...clean([road]).map(withTown)];
@@ -119,6 +120,12 @@ function shorten(name, short, drop = false) {
     name = name.replace(new RegExp(`(^|\\s)${word}(?=\\s|$)`, 'i'), drop ? '' : `$1${short[word]}`);
   }
   return name.replace(/,? (a\. ?s\.|(spol\. )?s\. ?r\. ?o\.|GmbH)$/, '').trim();
+}
+
+// "Jaderná elektrárna Dukovany" is too long, "JE Dukovany" is what people say.
+function abbreviate(name, towns) {
+  const town = towns.find(t => t && name.endsWith(` ${t}`));
+  return town ? `${initials(name.slice(0, -town.length).trim())} ${town}` : name;
 }
 
 // Hradec Králové is HK to everybody there.
