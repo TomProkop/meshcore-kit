@@ -20,6 +20,7 @@ These four are required, the rest is optional.
 | `areas` | what OpenStreetMap calls the area and the code that goes into the name. The key can be an ISO code (`CZ-64`), a name (`Bezirk Gänserndorf`) or a postcode (`1040`). The first match wins. |
 | `area` | `postcode` to use the postcode, `ask` if the codes are local and nobody has listed them here yet |
 | `short` | words to shorten, `náměstí` to `Nám`. An empty string leaves the word out. |
+| `stations` | words for a `train` and a `subway` station. OpenStreetMap calls a station by its town only. |
 | `example` | a name in a format this tool cannot make. It shows the example and the source instead. |
 | `lang` | language of the page, `cs` or `en` |
 | `analyzer` | a CoreScope analyzer to check whether a name is taken |

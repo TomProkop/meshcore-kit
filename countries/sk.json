@@ -9,6 +9,7 @@
     "vodná nádrž": "Nádrž",
     "obchodné centrum": "OC"
   },
+  "stations": { "train": "Stanica" },
   "areas": {
     "okres Banská Bystrica": "BB",
     "okres Banská Štiavnica": "BS",

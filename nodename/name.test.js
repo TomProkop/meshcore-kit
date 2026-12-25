@@ -116,6 +116,18 @@ test('outside the village', () => {
   assert.deepEqual(names({ village: 'Nový Hrozenkov' }, { code: 'ZLK' }, [...fields, village]), ['NovyHrozenkov', 'DlouhyGrun']);
 });
 
+test('stations', () => {
+  const stations = { train: 'Nádraží', subway: 'Metro' };
+  const first = (address, area, name, more) => names(address, area, [spot('station', name, 300, { own: false, ...more })], { stations, short: { 'hl.n.': 'Hl Nádraží' } })[0];
+  const zdar = { town: 'Žďár nad Sázavou' };
+  assert.equal(first(zdar, { code: 'VYS' }, 'Žďár nad Sázavou'), 'Zdar-Nadrazi');
+  assert.equal(first({ town: 'Vyškov' }, { code: 'JMK' }, 'Vyškov na Moravě'), 'Vyskov-Nadrazi');
+  assert.equal(first({ city: 'Hradec Králové' }, { code: 'HKK' }, 'Hradec Králové hl.n.'), 'HK-HlNadrazi');
+  assert.equal(first({ city: 'Ostrava' }, { code: 'MSK' }, 'Ostrava-Svinov'), 'NadraziSvinov');
+  assert.equal(first({ city: 'Praha', suburb: 'Letňany' }, prague, 'Letňany', { subway: true }), 'MetroLetnany');
+  assert.equal(first({ city: 'Praha', suburb: 'Motol' }, prague, 'Nemocnice Motol', { subway: true }), 'NemocniceMotol');
+});
+
 test('inside a large place', () => {
   const inside = name => [spot('place', name, 0, { own: true, size: 1500 }), { type: 'settlement', name: 'Dukovany', distance: 400 }];
   assert.deepEqual(names({ city: 'Jihlava', suburb: 'Henčov' }, { code: 'VYS' }, inside('Letiště Jihlava')), ['LetisteJihlava', 'Jihlava-Hencov', 'Jihlava']);
@@ -156,7 +168,7 @@ test('landmarks from OpenStreetMap', () => {
     { type: 'way', id: 1 },
     area(1, 49.99, .02, { aeroway: 'aerodrome', name: 'Letiště Jihlava', wikipedia: 'cs:Letiště Jihlava' }),
     area(2, 50, 0, { highway: 'residential', name: 'Jírova' }),
-    area(3, 50.002, .001, { shop: 'supermarket', name: 'Lidl', brand: 'Lidl' }),
+    { type: 'node', id: 3, tags: { shop: 'clothes', name: 'Pepco', brand: 'Pepco' }, lat: 50.001, lon: 14 },
     area(4, 50.003, .003, { man_made: 'bridge', name: 'Hitlerův pilíř', wikidata: 'Q1' }),
     area(5, 49.9, .2, { landuse: 'military', name: 'Vojenský újezd' }),
     { type: 'node', id: 1, tags: { highway: 'bus_stop', name: 'Brno, Jírova' }, lat: 50.001, lon: 14 },
@@ -165,9 +177,17 @@ test('landmarks from OpenStreetMap', () => {
   assert.deepEqual(read(elements).map(l => [l.type, l.name, l.distance, l.street ?? null]),
     [['place', 'Letiště Jihlava', 0, false], ['stop', 'Brno, Jírova', 111, true], ['peak', 'Letná', 223, null]]);
 
+  // Known are places that people use and those that a stop is named after.
+  const weight = (tags, ...others) => read([area(1, 50.001, .003, tags), ...others]).find(l => l.name === tags.name).weight;
+  const factory = { landuse: 'industrial', name: 'Žďas' };
+  const stop = { type: 'node', id: 1, tags: { highway: 'bus_stop', name: 'Strojírenská, ŽĎAS' }, lat: 50.004, lon: 14 };
+  assert.ok(weight({ shop: 'supermarket', name: 'Kaufland', brand: 'Kaufland' }) < weight({ leisure: 'park', name: 'U Ivana' }));
+  assert.ok(weight({ leisure: 'park', name: 'U Ivana' }) < weight(factory));
+  assert.ok(weight(factory, stop) < weight(factory));
+
   const [known, listed, unknown] = [{ wikipedia: 'cs:A' }, { wikidata: 'Q1' }, {}].map(tags => read([area(1, 50.001, .003, { name: 'A', ...tags })])[0]);
   assert.ok(known.weight < listed.weight && listed.weight < unknown.weight);
-  assert.ok(known.weight < read([area(1, 50.001, .001, { name: 'A', wikipedia: 'cs:A' })])[0].weight);
+  assert.ok(known.weight < read([area(1, 50.001, .0005, { name: 'A', wikipedia: 'cs:A' })])[0].weight);
 });
 
 test('countries', () => {
@@ -179,7 +199,7 @@ test('countries', () => {
   for (const file of files) {
     assert.match(file, /^[a-z]{2}\.json$/);
     const {
-      status, checked, source, center, lang, example, area, areas = {}, short = {},
+      status, checked, source, center, lang, example, area, areas = {}, short = {}, stations = {},
       analyzer, guides = {}, regions = [], steps = [], ...rest
     } = read(file);
     assert.deepEqual(rest, {}, file);
@@ -189,7 +209,8 @@ test('countries', () => {
     assert.equal(center.length, 2, file);
     assert.match(lang ?? 'en', /^(cs|en)$/, file);
     for (const code of Object.values(areas)) assert.match(code, /^[A-Z0-9-]{1,8}$/, file);
-    for (const word of Object.values(short)) assert.match(word, /^\p{L}{0,6}$/u, file);
+    for (const word of Object.values(stations)) assert.match(word, /^\p{Lu}\p{L}{3,8}$/u, file);
+    for (const word of Object.values(short)) assert.match(word, /^[\p{L} ]{0,10}$/u, file);
     for (const region of regions) assert.match(region, /^[a-z0-9-]*(\{area\})?( [a-z0-9-]+)?$/, file);
     const links = steps.flatMap(step => step.links ?? []).map(link => link.url);
     for (const url of [source, analyzer, ...Object.values(guides), ...links].filter(Boolean)) assert.match(url, /^https:\/\//, file);

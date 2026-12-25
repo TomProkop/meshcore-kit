@@ -4,9 +4,8 @@
 const OVERPASS = ['https://overpass.openstreetmap.fr/api/interpreter', 'https://overpass-api.de/api/interpreter'];
 const TERRAIN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 
-// Any named area or point can give a name, whatever it is. An article on
-// Wikipedia, a Wikidata entry and size say how well known it is. Kinds only move
-// it up or down in the order.
+// Any named area or point can give a name, whatever it is. What matters is how
+// many people know it, see readLandmarks. Kinds only move it up or down.
 const KINDS = {
   water: { tags: { natural: ['water'], waterway: ['dam'] } },
   rock: { weight: .5, tags: { natural: ['rock', 'cliff', 'cave_entrance'] } },
@@ -16,19 +15,22 @@ const KINDS = {
   square: { weight: .5, tags: { place: ['square'] } },
   artwork: { weight: 3, tags: { tourism: ['artwork'], historic: ['memorial'] } },
   school: { weight: 2, tags: { amenity: ['school', 'kindergarten'] } },
-  station: { tags: { railway: ['station', 'halt'] } },
+  station: { weight: .5, tags: { railway: ['station', 'halt'] } },
   stop: { tags: { highway: ['bus_stop'], railway: ['tram_stop'] } },
 };
 
 // Real names, but nobody wants them on a repeater.
 const UNWANTED = /hitler/i;
 
+// Places where people go, unlike a warehouse or an office.
+const PUBLIC = ['amenity', 'shop', 'leisure', 'tourism', 'historic', 'railway', 'aeroway', 'natural', 'place'];
+
 const RADIUS = 600;
 const SETTLEMENT = /^(city|town|village|suburb|quarter)$/;
 
 function landmarkQuery({ lat, lon }) {
   const around = metres => `(around:${metres},${lat},${lon})[name]`;
-  const notable = '(length() > 400 || is_tag("wikidata"))';
+  const notable = '(length() > 300 || is_tag("wikidata") || is_tag("shop") && length() > 200)';
   return `[out:json][timeout:8];is_in(${lat},${lon})->.here;(
     way(pivot.here)[name][!highway];
     rel(pivot.here)[name][type=multipolygon];
@@ -44,8 +46,8 @@ function landmarkQuery({ lat, lon }) {
     node${around(RADIUS)}[natural][natural!=tree];
     node${around(RADIUS)}[wikidata][!highway][!public_transport];
     node${around(RADIUS)}[railway~"^(station|halt)$"];
-    node${around(300)}[highway=bus_stop];
-    node${around(300)}[railway=tram_stop];
+    node${around(RADIUS)}[highway=bus_stop];
+    node${around(RADIUS)}[railway=tram_stop];
     way${around(300)}[highway];
   );out tags bb;`;
 }
@@ -80,6 +82,8 @@ function readLandmarks({ elements }, position) {
   const isStreet = ({ type, tags }) => type === 'way' && tags.highway && tags.highway !== 'raceway' && tags.place !== 'square';
   const named = elements.filter(e => e.tags);
   const streets = new Set(named.filter(isStreet).map(e => e.tags.name));
+  const plain = name => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const stops = named.filter(e => KINDS.stop.tags.highway.includes(e.tags.highway) || KINDS.stop.tags.railway.includes(e.tags.railway)).map(e => plain(e.tags.name));
   return named.filter(e => !isStreet(e) && !UNWANTED.test(e.tags.name)).flatMap(element => {
     const { tags } = element;
     const landmark = {
@@ -97,15 +101,21 @@ function readLandmarks({ elements }, position) {
       ?? (tags.place || tags.natural ? 'locality' : 'place');
     // A nature park or a military area around half of the district says nothing.
     if (type !== 'water' && size > 10000 || tags.boundary && !tags.leisure) return [];
-    if (distance > RADIUS || tags.brand) return []; // every town has a Lidl
-    const known = tags.wikipedia ? 1 : tags.wikidata ? 1.5 : 2.5;
+    if (distance > (type === 'stop' ? 300 : RADIUS) || tags.brand && !element.bounds) return [];
+
+    // Stops are named after places that people there know, "Brněnská, Nákupní park".
+    const hasStop = type !== 'stop' && tags.name.length > 3 && stops.some(stop => stop.includes(plain(tags.name)));
+    const isPublic = PUBLIC.some(key => tags[key]) || /^(retail|cemetery)$/.test(tags.landuse);
+    const known = tags.wikipedia || hasStop || tags.brand && tags.shop ? 1 : tags.wikidata ? 1.5 : isPublic ? 2 : 3;
     return {
       ...landmark,
       type,
       distance: inside.has(id(element)) ? 0 : distance,
-      weight: known * (size > 200 ? 1 : 1.5) * (KINDS[type]?.weight ?? 1),
-      own: Boolean(tags.wikidata) && type !== 'square',
-      street: ['stop', 'station'].includes(type) && streets.has(tags.name.split(/, ?/).pop()),
+      weight: known * (size > 100 || type === 'station' ? 1 : 1.5) * (KINDS[type]?.weight ?? 1),
+      chain: Boolean(tags.brand),
+      subway: tags.station === 'subway',
+      own: Boolean(tags.wikidata) && !['square', 'station'].includes(type),
+      street: type === 'stop' && streets.has(tags.name.split(/, ?/).pop()),
     };
   }).sort((a, b) => a.distance - b.distance);
 }

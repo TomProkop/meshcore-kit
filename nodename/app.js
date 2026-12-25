@@ -191,6 +191,7 @@ function getNames() {
   const known = isExact() ? address : { ...address, road: undefined };
   return suggestNames(known, area, landmarks, {
     short: rules.short,
+    stations: rules.stations,
     namesakes,
   });
 }

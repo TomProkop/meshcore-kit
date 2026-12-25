@@ -2,5 +2,6 @@
   "status": "proposed",
   "checked": "2026-12-25",
   "source": "https://map.meshcore.io",
-  "center": [46.8, 8.2]
+  "center": [46.8, 8.2],
+  "stations": { "train": "Bahnhof" }
 }

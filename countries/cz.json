@@ -18,6 +18,8 @@
   ],
   "short": {
     "náměstí": "Nám",
+    "hlavní nádraží": "Hl Nádraží",
+    "hl.n.": "Hl Nádraží",
     "vodní nádrž": "Nádrž",
     "obchodní centrum": "OC",
     "přírodní rezervace": "",
@@ -25,6 +27,7 @@
     "sběrný dvůr": "",
     "sídliště": ""
   },
+  "stations": { "train": "Nádraží", "subway": "Metro" },
   "areas": {
     "CZ-10": "PHA",
     "CZ-20": "STC",

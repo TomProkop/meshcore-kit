@@ -15,7 +15,7 @@ Notes: [routing between countries](transit.md), [the Czech community](community.
 ```js
 const area = findArea(address, rules.areas) ?? isoArea(address); // null if there is no code
 const landmarks = await findLandmarks({ lat, lon }); // null if Overpass is unavailable
-const [best] = suggestNames(address, area, landmarks ?? [], { short: rules.short });
+const [best] = suggestNames(address, area, landmarks ?? [], rules);
 nodeName({ country: 'CZ', area: area.code, ...best }); // CZ-PHA-ChodovskaTvrz
 ```
 
