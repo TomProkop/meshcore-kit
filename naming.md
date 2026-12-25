@@ -76,6 +76,9 @@ IATA airport codes are what analyzers sort observers by. They are fine for that,
 
 `RPT` is in 31 % of repeater names worldwide, but the advert already says what the node is. `Room` stays, the server often stands next to a repeater of the same name.
 
+A code of the location at the end of the name. The advert has exact coordinates, see [transit.md](transit.md#location-code-in-the-name).
+
 ## Open questions
 
 - Every fifth Czech repeater is called `something.meshcore.cz`. The address comes from the wiki page, so it survives a rename, but the name no longer tells people about it.
+- The page could also work backwards, from `CZ-PHA-ChodovskaTvrz` to a point on the map and from `CZ-JMK` to the region.
