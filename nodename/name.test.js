@@ -36,16 +36,16 @@ test('town', () => {
 });
 
 test('hill', () => {
-  const hill = distance => [{ type: 'peak', name: 'Harusův kopec', distance }];
-  assert.deepEqual(names(zdar, vysocina, hill(90)), ['Harusuv-Kopec', 'Zdar']);
-  assert.deepEqual(names(zdar, vysocina, hill(900)), ['Harusuv-Kopec', 'Zdar']);
-  assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, hill(900)), ['Blucina', 'Harusuv-Kopec']);
+  const hill = (distance, below) => [{ type: 'peak', name: 'Harusův kopec', distance, below }];
+  assert.deepEqual(names(zdar, vysocina, hill(90, 12)), ['Harusuv-Kopec', 'Zdar']);
+  assert.deepEqual(names(zdar, vysocina, hill(90, 35)), ['Zdar']);
+  assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, hill(400, 5)), ['Blucina']);
   assert.deepEqual(names(zdar, vysocina, hill(3000)), ['Zdar']);
 });
 
 test('village that belongs to a town', () => {
   assert.deepEqual(names({ neighbourhood: 'Sychotín', village: 'Rudka', town: 'Kunštát' }, { code: 'JMK' }),
-    ['Rudka', 'Kunstat-Rudka', 'Rudka-Sychotin']);
+    ['Kunstat-Rudka', 'Rudka', 'Rudka-Sychotin']);
 });
 
 test('city', () => {
@@ -57,14 +57,40 @@ test('city', () => {
 test('city with a long name', () => {
   assert.deepEqual(names({ suburb: 'Kukleny', city: 'Hradec Králové' }, { code: 'HKK' }), ['HK-Kukleny', 'Hradec-Kralove']);
   assert.deepEqual(names({ road: 'Gen. Janka', suburb: 'Mariánské Hory', city: 'Ostrava' }, { code: 'MSK' }), ['Marianske-Hory', 'Ostrava']);
-  assert.deepEqual(names({ suburb: 'Altstadt', city: 'Frankfurt am Main' }, { code: 'HE' }), ['Frankfur-Altstadt', 'Frankfurt']);
+  assert.deepEqual(names({ suburb: 'Altstadt', city: 'Frankfurt am Main' }, { code: 'HE' }), ['Altstadt', 'Frankfurt']);
 });
 
 test('city that is its own area', () => {
-  const stations = [{ type: 'station', name: 'Praha-Satalice', distance: 300 }, { type: 'station', name: 'Letňany', distance: 600 }];
   const satalice = { road: 'Za Kapličkou', suburb: 'Praha-Satalice', city_district: 'obvod Praha 9', city: 'Praha' };
-  assert.deepEqual(names(satalice, prague, stations), ['Satalice', 'Satalice-Letnany']);
+  assert.deepEqual(names(satalice, prague), ['Satalice']);
+  assert.deepEqual(names(satalice, prague, [{ type: 'spot', name: 'Praha-Satalice', distance: 300 }]), ['Satalice']);
+  assert.deepEqual(names({ road: 'Pod Hybšmankou', suburb: 'Smíchov', city: 'Praha' }, prague), ['Smichov']);
   assert.deepEqual(names({ suburb: 'Praha 9', city: 'Praha' }, prague), ['Praha']);
+});
+
+test('spots without the town are only for cities', () => {
+  const brewery = [{ type: 'spot', name: 'Pivovar', distance: 90 }];
+  assert.deepEqual(names({ town: 'Lanškroun' }, { code: 'PAK' }, brewery), ['Lanskroun']);
+  assert.deepEqual(names({ suburb: 'Mariánské Hory', city: 'Ostrava' }, { code: 'MSK' }, [{ type: 'spot', name: 'Dolní Vítkovice', distance: 90 }]),
+    ['Dolni-Vitkovice', 'Marianske-Hory', 'Ostrava']);
+});
+
+test('room for "-Room"', () => {
+  const spots = [{ type: 'spot', name: 'náměstí Svobody', distance: 30 }, { type: 'spot', name: 'Česká', distance: 200 }];
+  assert.equal(names({ city: 'Brno' }, { code: 'JMK' }, spots)[0], 'Brno-Nam-Svobody');
+  assert.equal(names({ city: 'Brno' }, { code: 'JMK' }, spots, 5)[0], 'Brno-Ceska');
+});
+
+test('nearest spot goes before the quarter', () => {
+  const spot = (name, distance) => ({ type: 'spot', name, distance });
+  const vysocany = { suburb: 'Vysočany', city: 'Praha' };
+  assert.deepEqual(names(vysocany, prague, [spot('Praha-Kolbenova', 90), spot('náměstí OSN', 150), spot('Letňany', 900)]),
+    ['Kolbenova', 'Nam-OSN', 'Vysocany']);
+  const brno = { suburb: 'Líšeň', city: 'Brno' };
+  assert.deepEqual(names(brno, { code: 'JMK' }, [spot('Univerzitní kampus', 50), spot('Jírova', 120)]), ['Brno-Jirova', 'Brno-Lisen', 'Brno']);
+  assert.deepEqual(names({ town: 'Vyškov' }, { code: 'JMK' }, [spot('Vyškov, Palánek', 190), spot('Pivovar Vyškov, a.s.', 210)]),
+    ['Vyskov-Palanek', 'Pivovar-Vyskov', 'Vyskov']);
+  assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, [spot('Blučina, náves', 50)]), ['Blucina', 'Blucina-Naves']);
 });
 
 test('countries', () => {

@@ -3,16 +3,18 @@
 Draft of a voluntary recommendation for nodes that stay in one place, mainly new repeaters and room servers. Companions move, so name yours however you like.
 
     COUNTRY-AREA-Place            CZ-VYS-Harusuv-Kopec
-    COUNTRY-AREA-Place-Suffix     CZ-JMK-Brno-Lisen
+    COUNTRY-AREA-Place-Suffix     CZ-JMK-Brno-Ceska
 
 - **COUNTRY** – ISO 3166-1, two letters.
 - **AREA** – whatever nodes in that country already use, see below.
-- **Place** – the hill if the node is right on it, otherwise a village, or a town with its quarter or street. A bare `Brno` is the last resort, there will be more repeaters in it. Towns lose their tail, `Zdar` is enough for Žďár nad Sázavou, and long ones become initials, `HK-Kukleny`.
-- **Suffix** – optional, whatever tells it apart from the neighbours: quarter, building, `Room` for a room server, or the start of the public key.
+- **Place** – the hill if the node is on top of it, otherwise the village or town.
+- **Suffix** – in towns the nearest square, station, factory or stop. Elsewhere optional. `Room` for a room server.
 - ASCII letters, digits and hyphens, words with a capital letter, codes in capitals.
 - 23 bytes at most. The firmware silently cuts the rest from adverts that carry a position.
 
-The [page](nodename/index.html) suggests all of this from OpenStreetMap. The hill wins within 300 m, because that is what people do: of the 102 Czech nodes that close to a named peak, 31 % already carry its name and 13 % the name of the town. Further away it turns around.
+The place should be as small as possible. `CZ-PHA-Vysocany` is fine for the first repeater there and useless for the fifth, so the [page](nodename/index.html) offers `CZ-PHA-Kolbenova` first and the quarter or a bare town last. If the town does not fit, it is shortened: `Zdar` for Žďár nad Sázavou, `HK` for Hradec Králové. In Prague it is left out, the area already says it.
+
+A hill counts when the node is within 300 m of the summit and at most 20 m below it. That is what people do. Of the 90 Czech nodes in that range a third carry the name of the hill, of the 12 that are as close but lower only one does.
 
 ## Areas
 

@@ -35,6 +35,7 @@ function setLanguage(lang) {
       : translate({ cs: '🌍 jinde', en: '🌍 elsewhere' });
   }
   showStatus();
+  showKind();
 }
 
 function showStatus() {
@@ -61,6 +62,7 @@ async function selectCountry(code) {
   $('file').textContent = `countries/${code}.json`;
   $('file').href = `https://github.com/TomProkop/meshcore-kit/blob/master/countries/${code}.json`;
   showStatus();
+  showKind();
   for (const link of document.querySelectorAll('[data-guide]')) {
     link.href = rules.guides?.[link.dataset.guide] ?? '';
     link.closest('p').hidden = !rules.guides?.[link.dataset.guide];
@@ -88,6 +90,7 @@ async function findPlace(text) {
   const country = $('country').value && `&countrycodes=${$('country').value}`;
   const res = await fetch(`${NOMINATIM}/search?format=jsonv2&limit=1${country}&q=${encodeURIComponent(text)}`);
   const [place] = await res.json();
+  await new Promise(done => setTimeout(done, 1000)); // Nominatim allows one request per second
   return place && { lat: Number(place.lat), lon: Number(place.lon) };
 }
 
@@ -129,27 +132,48 @@ async function pick(picked) {
 
   const found = await nearby;
   if (position !== picked) return;
-  landmarks = found;
+  landmarks = found ?? [];
   showHills();
   suggest();
+  if (!found) {
+    $('above').textContent = translate({
+      cs: 'Kopce a zastávky se teď nepodařilo načíst. Klikni za chvíli znovu, nabídka bude lepší.',
+      en: 'Hills and stops could not be loaded now. Click again in a moment for better names.',
+    });
+  }
 }
 
 // Offers names, but keeps the one that somebody has already chosen.
 function suggest() {
   // The street would give away what the shift hides.
-  const names = suggestNames(isExact() ? address : { ...address, road: undefined }, area, landmarks);
-  $('choices').replaceChildren(...names.slice(0, 7).map(name => {
+  const known = isExact() ? address : { ...address, road: undefined };
+  const names = suggestNames(known, area, landmarks, kind() === 'room' ? '-Room'.length : 0);
+  $('choices').replaceChildren(...names.slice(0, 5).map(name => {
     const button = document.createElement('button');
+    const from = document.createElement('small');
     button.type = 'button';
-    button.textContent = (name.hill ? '⛰ ' : '') + slug(`${name.place} ${name.suffix}`);
+    button.value = slug(`${name.place} ${name.suffix}`);
+    from.textContent = origin(name.from);
+    button.append(button.value, from);
     button.onclick = () => {
       edited = true;
       use(name);
     };
     return button;
   }));
+  const hill = landmarks.find(l => l.below > 20);
+  $('above').textContent = hill ? translate({
+    cs: `Kopec ${hill.name} je o ${hill.below} m výš, proto ho nenabízím.`,
+    en: `${hill.name} is ${hill.below} m higher, so it is not offered.`,
+  }) : '';
   if (edited) render();
   else use(names[0] ?? { place: '', suffix: '' });
+}
+
+function origin(landmark) {
+  if (!landmark) return '';
+  if (landmark.type !== 'peak') return `${landmark.distance} m`;
+  return translate({ cs: 'kopec', en: 'hill' }) + (landmark.elevation ? ` ${landmark.elevation} m` : '');
 }
 
 function use({ place, suffix }) {
@@ -173,22 +197,30 @@ function render() {
   $('other').hidden = !rules.example;
   document.querySelector('#other code').textContent = rules.example ?? '';
   document.querySelector('#other a').href = rules.source ?? '';
-  $('choices').hidden = $('edit').hidden = Boolean(rules.example);
+  $('choices').hidden = $('above').hidden = $('edit').hidden = Boolean(rules.example);
   $('unnamed').hidden = !$('named').hidden || Boolean(rules.example);
-  $('setup').hidden = $('named').hidden;
+  $('setup').hidden = document.querySelector('#where .next').hidden = $('named').hidden;
+  document.querySelector('#where output').textContent = '';
   if ($('named').hidden) return;
 
   const name = nodeName({ country: address.country_code, area: code, place, suffix });
-  $('name').textContent = name;
+  $('name').textContent = document.querySelector('#where output').textContent = name;
   $('meaning').textContent = [address.country, area?.name, place, suffix].filter(Boolean).join(' · ');
   $('length').textContent = `${name.length}/${MAX_BYTES}`;
   $('cut').hidden = name.includes(slug(place));
-  for (const button of $('choices').children) button.ariaPressed = name.endsWith(`-${button.textContent.replace('⛰ ', '')}`);
+  for (const button of $('choices').children) {
+    button.ariaPressed = slug(`${place} ${suffix}`).replace(/-Room$/, '') === button.value;
+  }
   document.querySelector('.check').hidden = !rules.analyzer;
   document.querySelector('.check a').href = `${rules.analyzer}/#/nodes?search=${name}`;
   $('commands').replaceChildren(...commands(name));
   $('old-firmware').hidden = !regions().length;
-  $('steps').replaceChildren(...(rules.steps ?? []).flatMap(step => showStep(step, name)));
+  $('steps').replaceChildren(...(rules.steps ?? []).map(step => showStep(step, name)));
+}
+
+function showKind() {
+  const [country] = $('country').selectedOptions;
+  document.querySelector('#what output').textContent = `${country.text}, ${kind()}`;
 }
 
 const kind = () => document.querySelector('[name=kind]:checked').value;
@@ -228,8 +260,9 @@ function row(kind, command, region) {
 
 function showStep({ title, text, links = [] }, name) {
   const fill = s => s.replaceAll('{name}', name.toLowerCase());
-  const heading = document.createElement('h2');
-  heading.className = 'step';
+  const step = document.createElement('details');
+  step.className = step.name = 'step';
+  const heading = document.createElement('summary');
   heading.textContent = translate(title);
   const paragraph = document.createElement('p');
   paragraph.textContent = fill(translate(text));
@@ -240,7 +273,8 @@ function showStep({ title, text, links = [] }, name) {
     a.target = '_blank';
     return a;
   });
-  return [heading, paragraph, ...anchors];
+  step.append(heading, paragraph, ...anchors);
+  return step;
 }
 
 function goTo(there) {
@@ -264,20 +298,33 @@ $('country').onchange = async () => {
 for (const button of document.querySelectorAll('nav button')) {
   button.onclick = () => {
     setLanguage(button.dataset.to);
-    if (!$('result').hidden) render();
+    if (!$('result').hidden) suggest();
   };
 }
 
 for (const radio of document.querySelectorAll('[name=kind]')) {
   radio.onchange = () => {
-    $('fixed').hidden = kind() === 'companion';
+    $('fixed').hidden = document.querySelector('#what .next').hidden = kind() === 'companion';
     $('companion').hidden = !$('fixed').hidden;
     edited = false;
+    showKind();
     if (!$('result').hidden) suggest();
-    map.invalidateSize();
-    if (!position) showCountry();
   };
 }
+
+for (const button of document.querySelectorAll('.next')) {
+  button.onclick = () => {
+    const steps = [...document.querySelectorAll('.step')];
+    const next = steps[steps.indexOf(button.closest('.step')) + 1];
+    next.open = true;
+    next.scrollIntoView({ block: 'start' });
+  };
+}
+
+$('where').ontoggle = () => {
+  map.invalidateSize();
+  if (!position) showCountry();
+};
 
 $('locate').onclick = () => navigator.geolocation.getCurrentPosition(
   ({ coords }) => goTo({ lat: coords.latitude, lon: coords.longitude }),
@@ -286,6 +333,7 @@ $('locate').onclick = () => navigator.geolocation.getCurrentPosition(
 $('search').onsubmit = async event => {
   event.preventDefault();
   const text = $('position').value;
+  $('failed').hidden = true;
   const there = parsePosition(text) ?? await findPlace(text).catch(() => null);
   if (there) goTo(there);
   $('failed').hidden = Boolean(there);

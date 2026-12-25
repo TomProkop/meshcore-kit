@@ -7,13 +7,19 @@ nav button { border: 0; background: none; text-decoration: underline; cursor: po
 h1 { margin: 0 }
 h2 { margin: 2rem 0 .5rem; font-size: 1.25rem }
 body { counter-reset: step }
-.step::before { counter-increment: step; content: counter(step) ". " }
-.note { margin: -.25rem 0 1rem; font-size: .85rem; opacity: .75 }
+.step, .why { border-top: 1px solid var(--line) }
+.step > summary, .why > summary { padding: .7rem 0; font-size: 1.15rem; font-weight: 600 }
+.step > summary { counter-increment: step }
+.step > summary::before { content: counter(step) ". " }
+.step[open], .why[open] { padding-bottom: 1rem }
+.step > summary output { display: block; margin-left: 2.4rem; font: 1rem ui-monospace, monospace }
+.next { margin-top: 1rem }
+.step[open] > summary output { display: none }
 
-#map { height: 20rem; border-radius: .5rem }
+#map { height: 20rem; border-radius: .2rem }
 #search { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-top: .75rem }
 
-input, button, select { font: inherit; padding: .4rem .6rem; border: 1px solid var(--line); border-radius: .4rem }
+input, button, select { font: inherit; padding: .4rem .6rem; border: 1px solid var(--line); border-radius: .2rem }
 label { display: block; margin: .75rem 0 }
 #result label:not(.option) > input { display: block; width: 100%; box-sizing: border-box }
 .option { display: flex; gap: .5rem; align-items: baseline }
@@ -21,15 +27,19 @@ label { display: block; margin: .75rem 0 }
 #name { display: block; margin-top: 1rem; font: 600 1.6rem ui-monospace, monospace; overflow-wrap: anywhere }
 #meaning { margin: 0; opacity: .75 }
 #meaning + .note { margin-top: .25rem }
-#choices button { margin: 0 .25rem .4rem 0 }
-#choices [aria-pressed=true] { border-color: currentColor }
+#choices { margin: 1rem 0 .75rem }
+#choices button { display: flex; justify-content: space-between; width: 100%; margin-top: -1px; border-radius: 0; background: none; color: inherit; font-family: ui-monospace, monospace; cursor: pointer }
+#choices [aria-pressed=true] { font-weight: 600; background: #8882 }
+#choices small { opacity: .75; font-weight: 400 }
+#above { margin-top: 0 }
+#above:empty { display: none }
 summary { cursor: pointer }
 #steps a { display: inline-block; margin-right: 1rem }
 
 #commands { padding: 0; list-style: none }
-#commands li { padding: .5rem 0; border-top: 1px solid var(--line) }
+#commands li { padding: .35rem 0; border-top: 1px solid var(--line) }
 #commands code { display: block; font-size: 1.05rem; overflow-wrap: anywhere }
 #commands button { float: right; margin-left: .5rem }
-#commands p { margin: 0 }
+#commands p { margin: 0; font-size: .85rem; opacity: .75 }
 
 footer { margin-top: 2rem; font-size: .85rem; opacity: .75 }

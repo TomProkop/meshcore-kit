@@ -15,20 +15,21 @@
 </nav>
 
 <h1><span lang="cs">Jak pojmenovat uzel</span><span lang="en">How to name a node</span></h1>
-<p lang="cs">Pro ty, kdo nastavují uzel v síti MeshCore. Dostaneš jméno, podle kterého ho ostatní poznají, a příkazy, které do něj zkopíruješ.</p>
-<p lang="en">For anyone setting up a MeshCore node. You get a name others will recognise and the commands to copy into it.</p>
+<p lang="cs">Klikni do mapy a dostaneš jméno, podle kterého každý pozná, kde repeater stojí. Na kopci se jmenuje po něm, jinde po nejbližším náměstí, stanici nebo zastávce.</p>
+<p lang="en">Click the map and get a name that tells everybody where the repeater stands. On a hill it is named after the hill, elsewhere after the nearest square, station or stop.</p>
 
-<h2 class="step"><span lang="cs">Co nastavuješ?</span><span lang="en">What are you setting up?</span></h2>
+<details class="step" name="step" id="what" open>
+<summary><span lang="cs">Co nastavuješ</span><span lang="en">What are you setting up</span> <output></output></summary>
 <label>
   <span lang="cs">Země</span><span lang="en">Country</span>
   <select id="country"></select>
 </label>
 <p class="note">
-  <span id="own-rules">
+  <span id="own-rules" hidden>
     <span lang="cs">Jak se tu uzly jmenují, je v souboru</span><span lang="en">How nodes are named here is in</span>
     <a id="file"></a>, <a id="status"></a>.
   </span>
-  <span id="default-rules">
+  <span id="default-rules" hidden>
     <span lang="cs">Pro tuto zemi zatím nic zapsaného nemáme, použijí se obecná pravidla.</span>
     <span lang="en">We have nothing written down for this country, so general rules apply.</span>
   </span>
@@ -36,7 +37,7 @@
   <span lang="en">Do you do it differently? <a href="https://github.com/TomProkop/meshcore-kit/issues/new?template=country.yml">Tell us</a> or <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries">edit the file</a>.</span>
 </p>
 <label class="option">
-  <input type="radio" name="kind" value="repeater">
+  <input type="radio" name="kind" value="repeater" checked>
   <span lang="cs"><b>Repeater</b>, stojí na místě a předává zprávy</span>
   <span lang="en"><b>Repeater</b>, stays in one place and relays messages</span>
 </label>
@@ -57,8 +58,12 @@
   <p class="guide"><a data-guide="companion"><span lang="cs">Jak nastavit companion</span><span lang="en">How to set up a companion</span></a></p>
 </div>
 
-<div id="fixed" hidden>
-  <h2 class="step"><span lang="cs">Kde stojí?</span><span lang="en">Where is it?</span></h2>
+<button type="button" class="next"><span lang="cs">Dál</span><span lang="en">Next</span></button>
+</details>
+
+<div id="fixed">
+  <details class="step" name="step" id="where">
+  <summary><span lang="cs">Kde to stojí</span><span lang="en">Where is it</span> <output></output></summary>
   <div id="map"></div>
   <form id="search">
     <label>
@@ -67,7 +72,7 @@
       <input id="position" placeholder="Harusův kopec / 49.5725, 16.0437">
     </label>
     <button><span lang="cs">Najít</span><span lang="en">Find</span></button>
-    <button type="button" id="locate"><span lang="cs">Jsem u něj</span><span lang="en">I am next to it</span></button>
+    <button type="button" id="locate"><span lang="cs">Moje poloha</span><span lang="en">My location</span></button>
   </form>
   <p id="failed" role="alert" hidden>
     <span lang="cs">Tady se nepodařilo nic najít. Zkus jiné místo, nebo to zopakuj za chvíli.</span>
@@ -75,7 +80,6 @@
   </p>
 
   <div id="result" hidden>
-    <h2 class="step"><span lang="cs">Jak se bude jmenovat?</span><span lang="en">What will it be called?</span></h2>
     <div id="named">
       <output id="name"></output>
       <p id="meaning"></p>
@@ -93,7 +97,8 @@
       </p>
     </div>
 
-    <p id="choices"></p>
+    <div id="choices"></div>
+    <p id="above" class="note"></p>
     <p id="other">
       <span lang="cs">Tady mají vlastní tvar jména, třeba</span><span lang="en">They have their own format here, for example</span>
       <code></code>. <a><span lang="cs">Popis najdeš tady</span><span lang="en">Here is how it works</span></a>.
@@ -121,8 +126,13 @@
       </label>
     </details>
 
-    <div id="setup">
-      <h2 class="step"><span lang="cs">Zkopíruj do něj příkazy</span><span lang="en">Copy the commands into it</span></h2>
+    <button type="button" class="next"><span lang="cs">Dál</span><span lang="en">Next</span></button>
+  </div>
+  </details>
+
+  <div id="setup" hidden>
+    <details class="step" name="step">
+      <summary><span lang="cs">Zkopíruj do něj příkazy</span><span lang="en">Copy the commands into it</span></summary>
       <p lang="cs">Zadávej je po jednom. Přes USB na <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> v&nbsp;části Console, na dálku v&nbsp;aplikaci přes Manage a Command Line.</p>
       <p lang="en">Enter them one by one. Over USB at <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> in the Console, remotely in the app under Manage, Command Line.</p>
       <p>
@@ -153,13 +163,15 @@
         <p data-for="save"><span lang="cs">uloží regiony, jinak po restartu zmizí</span><span lang="en">keeps the regions after a restart</span></p>
         <button type="button"><span lang="cs">Kopírovat</span><span lang="en">Copy</span></button>
       </template>
-      <div id="steps"></div>
-    </div>
+    </details>
+    <div id="steps"></div>
   </div>
 
-  <h2><span lang="cs">Proč takhle</span><span lang="en">Why like this</span></h2>
+  <details class="why">
+  <summary><span lang="cs">Proč zrovna takhle</span><span lang="en">Why like this</span></summary>
   <div lang="cs">
     <p>Aplikace ukazuje, <a href="https://meshcore.cz/reference:routovani">přes které repeatery zpráva prošla</a>. Z <code>CZ-JMK-Blucina</code> poznáš, kde to bylo, z <code>Repeater 2</code> ne. A když v seznamu uzlů hledáš <code>CZ-JMK</code>, máš pohromadě celou jižní Moravu.</p>
+    <p>Po kopci se repeater jmenuje, jen když stojí opravdu nahoře, což se pozná z výšky terénu. Ve městě se hledá co nejmenší místo, protože v jedné čtvrti bude časem repeaterů víc.</p>
     <p>Zkratky krajů jsou stejné, jaké u nás mají <a href="https://meshcore.cz/reference:regiony">regiony</a>. Podobně se repeatery jmenují na Slovensku, v&nbsp;Rakousku a v&nbsp;Maďarsku.</p>
     <p>Háčky a čárky vynecháváme, protože zabírají víc místa a jméno delší než 23 znaků uzel bez upozornění ořízne.</p>
     <p>Časem by se podle země a kraje mohly zprávy i směrovat, jako když pošta třídí dopisy nejdřív podle státu. Dnes to MeshCore neumí a jméno na cestu zprávy vliv nemá. Co už kdo zkoušel, je v <a href="https://github.com/TomProkop/meshcore-kit/blob/master/transit.md">poznámkách</a> (anglicky).</p>
@@ -167,14 +179,16 @@
   </div>
   <div lang="en">
     <p>The app shows which repeaters a message went through. <code>CZ-JMK-Blucina</code> tells you where that was, <code>Repeater 2</code> does not. And searching the node list for <code>CZ-JMK</code> gives you all of South Moravia.</p>
+    <p>A hill gives its name only to a repeater that is really on top, terrain height tells. In a town the smallest place wins, because one day there will be more repeaters in the same quarter.</p>
     <p>Repeaters in Slovakia, Austria and Hungary already have names like this. Accents are left out because they take more space, and a node cuts anything over 23 characters without telling you.</p>
     <p>One day messages could also be routed by country and area, the way post is sorted by country first. MeshCore cannot do that today and the name has no effect on the route. What has been tried is in <a href="https://github.com/TomProkop/meshcore-kit/blob/master/transit.md">the notes</a>.</p>
     <p>This is only a recommendation.</p>
   </div>
+  </details>
 
   <footer>
-    <span lang="cs">Vybraná poloha se posílá službám nad OpenStreetMap (Nominatim a Overpass), aby se zjistilo, co je kolem.</span>
-    <span lang="en">The position you pick is sent to OpenStreetMap services (Nominatim and Overpass) to find what is around.</span>
+    <span lang="cs">Názvy jsou z OpenStreetMap, výšky z <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. Vybraná poloha se kvůli tomu posílá službám Nominatim a Overpass.</span>
+    <span lang="en">Names come from OpenStreetMap, heights from <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. The position you pick is sent to Nominatim and Overpass for that.</span>
   </footer>
 </div>
 
