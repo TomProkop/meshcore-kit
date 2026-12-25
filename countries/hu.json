@@ -1,25 +1,6 @@
 {
   "center": [47.2, 19.4],
   "areas": {
-    "HU-BA": "BA",
-    "HU-BE": "BE",
-    "HU-BK": "BK",
-    "HU-BU": "BU",
-    "HU-BZ": "BAZ",
-    "HU-CS": "CS",
-    "HU-FE": "FE",
-    "HU-GS": "GS",
-    "HU-HB": "HB",
-    "HU-HE": "HE",
-    "HU-JN": "JN",
-    "HU-KE": "KE",
-    "HU-NO": "NO",
-    "HU-PE": "PE",
-    "HU-SO": "SO",
-    "HU-SZ": "SZ",
-    "HU-TO": "TO",
-    "HU-VA": "VA",
-    "HU-VE": "VE",
-    "HU-ZA": "ZA"
+    "HU-BZ": "BAZ"
   }
 }

@@ -2,41 +2,60 @@ const GEOCODER = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const lang = params.get('lang') ?? (/^(cs|sk)/.test(navigator.language) ? 'cs' : 'en');
-document.documentElement.lang = lang;
+const page = document.documentElement;
 
-const map = L.map('map').setView([49, 14], 4);
+const map = L.map('map');
 const marker = L.marker([0, 0]);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
   attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
 }).addTo(map);
 
-let position, address, areas;
+let position, address, area;
 let rules = {}; // of the selected country
 
-const translate = texts => texts[lang] ?? texts.en ?? Object.values(texts)[0];
+const translate = texts => texts[page.lang] ?? texts.en ?? Object.values(texts)[0];
 
 function flag(country) {
   return country.toUpperCase().replace(/./g, c => String.fromCodePoint(c.charCodeAt(0) + 0x1F1A5));
 }
 
-async function listCountries() {
-  const codes = await (await fetch('../countries/index.json')).json();
+function setLanguage(lang) {
+  page.lang = lang;
   const names = new Intl.DisplayNames(lang, { type: 'region' });
-  const options = codes.map(code => new Option(`${flag(code)} ${names.of(code.toUpperCase())}`, code));
-  $('country').append(...options, new Option(lang === 'cs' ? '🌍 jiná' : '🌍 other', ''));
+  for (const option of $('country').options) {
+    option.text = option.value
+      ? `${flag(option.value)} ${names.of(option.value.toUpperCase())}`
+      : translate({ cs: '🌍 jinde', en: '🌍 elsewhere' });
+  }
+}
 
-  const home = params.get('country') ?? new Intl.Locale(navigator.language).maximize().region.toLowerCase();
-  await selectCountry(home);
-  if (!position && rules.center) map.setView(rules.center, 7);
+async function start() {
+  const codes = await (await fetch('../countries/index.json')).json();
+  $('country').append(...['', ...codes].map(code => new Option(code, code)));
+  await selectCountry(params.get('country') ?? new Intl.Locale(navigator.language).maximize().region.toLowerCase());
+  setLanguage(params.get('lang') ?? rules.lang ?? 'en');
+  showCountry();
 }
 
 async function selectCountry(code) {
-  $('country').value = code;
-  if (!$('country').value) $('country').value = '';
-  const { value } = $('country');
-  rules = value ? await (await fetch(`../countries/${value}.json`)).json() : {};
+  const known = [...$('country').options].some(option => option.value === code);
+  $('country').value = known ? code : '';
+  rules = $('country').value ? await (await fetch(`../countries/${code}.json`)).json() : {};
+
+  $('own-rules').hidden = !$('country').value;
+  $('default-rules').hidden = !$('own-rules').hidden;
+  $('file').textContent = `countries/${code}.json`;
+  $('file').href = `https://github.com/TomProkop/meshcore-kit/blob/master/countries/${code}.json`;
+  for (const link of document.querySelectorAll('[data-guide]')) {
+    link.href = rules.guides?.[link.dataset.guide] ?? '';
+    link.parentElement.hidden = !rules.guides;
+  }
+}
+
+function showCountry() {
+  if (rules.center) map.setView(rules.center, 7);
+  else map.setView([49, 14], 4);
 }
 
 async function getAddress({ lat, lon }) {
@@ -61,33 +80,41 @@ async function pick(picked) {
     return;
   }
 
-  areas = [findArea(address, rules.areas), findArea(address, rules.districts)].filter(Boolean);
-  $('area').value = areas.map(a => a.code).join('-');
-  $('ask-area').hidden = areas.length > 0;
-  $('place').value = suggestPlace(address, areas);
-  $('key').value = '';
+  area = findArea(address, rules.areas) ?? isoArea(address);
+  $('area').value = area?.code ?? '';
+  $('ask-area').hidden = area !== null;
+  $('place').value = suggestPlace(address, area);
+  $('suffix').value = kind() === 'room' ? 'Room' : '';
   $('result').hidden = false;
   render();
 }
 
 function render() {
-  const area = $('area').value.trim();
+  const code = $('area').value.trim();
   const place = $('place').value;
-  const key = $('key').validity.valid ? $('key').value : '';
-  $('named').hidden = !area || !slug(place);
+  const suffix = $('suffix').value;
+  $('named').hidden = !code || !slug(place);
   $('unnamed').hidden = !$('named').hidden;
   if ($('named').hidden) return;
 
-  const name = nodeName({ country: address.country_code, area, place, key });
+  const name = nodeName({ country: address.country_code, area: code, place, suffix });
   $('name').textContent = name;
-  $('meaning').textContent = [address.country, ...areas.map(a => a.name), place].join(' · ');
+  $('meaning').textContent = [address.country, area?.name, place, suffix].filter(Boolean).join(' · ');
+  $('length').textContent = `${name.length}/${MAX_BYTES}`;
   $('cut').hidden = name.includes(slug(place));
-  for (const link of document.querySelectorAll('.check')) {
-    link.hidden = !rules.analyzer;
-    link.href = `${rules.analyzer}/#/nodes?search=${name}`;
-  }
+  document.querySelector('.check').hidden = !rules.analyzer;
+  document.querySelector('.check a').href = `${rules.analyzer}/#/nodes?search=${name}`;
   $('commands').replaceChildren(...commands(name));
-  $('steps').replaceChildren(...(rules.steps ?? []).flatMap((step, i) => showStep(step, i + 4, name)));
+  $('old-firmware').hidden = !regions().length;
+  $('steps').replaceChildren(...(rules.steps ?? []).flatMap(step => showStep(step, name)));
+}
+
+const kind = () => document.querySelector('[name=kind]:checked').value;
+
+// Room servers do not relay unless told to, so regions are for repeaters.
+function regions() {
+  if (kind() !== 'repeater' || !area) return [];
+  return (rules.regions ?? []).map(region => region.replace('{area}', area.code.toLowerCase()));
 }
 
 function commands(name) {
@@ -95,11 +122,8 @@ function commands(name) {
   if ($('share').checked) {
     rows.push(row('lat', `set lat ${position.lat.toFixed(4)}`), row('lon', `set lon ${position.lon.toFixed(4)}`));
   }
-  for (const template of rules.regions ?? []) {
-    const region = template.replace('{area}', areas[0]?.code.toLowerCase());
-    rows.push(row('region', `region put ${region}`, region.split(' ')[0]));
-  }
-  if (rules.regions) rows.push(row('save', 'region save'));
+  for (const region of regions()) rows.push(row('region', `region put ${region}`, region.split(' ')[0]));
+  if (regions().length) rows.push(row('save', 'region save'));
   return rows;
 }
 
@@ -108,9 +132,7 @@ function row(kind, command, region) {
   code.textContent = command;
   const help = $('help').content.querySelector(`[data-for=${kind}]`).cloneNode(true);
   if (region) help.querySelector('b').textContent = region;
-  const copy = document.createElement('button');
-  copy.type = 'button';
-  copy.textContent = lang === 'cs' ? 'Kopírovat' : 'Copy';
+  const copy = $('help').content.querySelector('button').cloneNode(true);
   copy.onclick = async () => {
     await navigator.clipboard.writeText(command);
     copy.textContent = '✓';
@@ -120,10 +142,11 @@ function row(kind, command, region) {
   return li;
 }
 
-function showStep({ title, text, links = [] }, number, name) {
+function showStep({ title, text, links = [] }, name) {
   const fill = s => s.replaceAll('{name}', name.toLowerCase());
   const heading = document.createElement('h2');
-  heading.textContent = `${number}. ${translate(title)}`;
+  heading.className = 'step';
+  heading.textContent = translate(title);
   const paragraph = document.createElement('p');
   paragraph.textContent = fill(translate(text));
   const anchors = links.map(link => {
@@ -150,8 +173,27 @@ $('country').onchange = async () => {
   $('result').hidden = true;
   marker.remove();
   await selectCountry($('country').value);
-  if (rules.center) map.setView(rules.center, 7);
+  setLanguage(rules.lang ?? 'en');
+  showCountry();
 };
+
+for (const button of document.querySelectorAll('nav button')) {
+  button.onclick = () => {
+    setLanguage(button.dataset.to);
+    if (!$('result').hidden) render();
+  };
+}
+
+for (const radio of document.querySelectorAll('[name=kind]')) {
+  radio.onchange = () => {
+    $('fixed').hidden = kind() === 'companion';
+    $('companion').hidden = !$('fixed').hidden;
+    $('suffix').value = kind() === 'room' ? 'Room' : '';
+    if (!$('result').hidden) render();
+    map.invalidateSize();
+    if (!position) showCountry();
+  };
+}
 
 $('locate').onclick = () => navigator.geolocation.getCurrentPosition(
   ({ coords }) => goTo({ lat: coords.latitude, lon: coords.longitude }),
@@ -165,4 +207,4 @@ $('search').onsubmit = event => {
 };
 
 $('result').oninput = render;
-listCountries();
+start();

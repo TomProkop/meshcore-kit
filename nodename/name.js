@@ -14,12 +14,24 @@ function findArea(address, codes = {}) {
   return { code: codes[key], name };
 }
 
-// If the area code already stands for the town, offer a part of the town instead.
-function suggestPlace(address, areas) {
+// The default for countries without their own rules: letters from ISO 3166-2, larger areas first.
+function isoArea(address) {
+  const levels = Object.keys(address).filter(k => k.startsWith('ISO3166-2')).sort();
+  const code = levels.map(k => address[k]).find(c => /^[A-Z]{2}-[A-Z]+$/.test(c));
+  return code ? findArea(address, { [code]: code.slice(3) }) : null;
+}
+
+// "Žďár" says enough inside one area, no need for "Žďár nad Sázavou".
+function shortTown(town) {
+  return town.split(/ (?=\p{Ll})/u)[0];
+}
+
+// Where the area is the town itself, as in Prague or Vienna, a part of it says more.
+function suggestPlace(address, area) {
   const town = address.village ?? address.town ?? address.city ?? address.municipality ?? '';
-  if (!areas.some(a => a.name.includes(town))) return town;
+  if (town && town !== area?.name) return shortTown(town);
   const parts = [address.quarter, address.borough, address.suburb, address.neighbourhood];
-  return parts.find(p => p && !p.includes(town)) ?? '';
+  return parts.find(p => p && !p.includes(town)) ?? town;
 }
 
 function slug(text) {
@@ -31,10 +43,10 @@ function slug(text) {
     .replace(/^-|-$/g, '');
 }
 
-function nodeName({ country, area, place, key = '' }) {
+function nodeName({ country, area, place, suffix = '' }) {
   const head = `${country}-${area}-`.toUpperCase();
-  const tail = key && `-${key.slice(0, 4).toUpperCase()}`;
-  const room = MAX_BYTES - head.length - tail.length;
+  const tail = slug(suffix) && `-${slug(suffix)}`;
+  const room = Math.max(0, MAX_BYTES - head.length - tail.length);
   return head + slug(place).slice(0, room).replace(/-$/, '') + tail;
 }
 
@@ -47,4 +59,4 @@ function parsePosition(text) {
   return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
 }
 
-if (typeof module !== 'undefined') module.exports = { findArea, suggestPlace, slug, nodeName, parsePosition };
+if (typeof module !== 'undefined') module.exports = { findArea, isoArea, suggestPlace, slug, nodeName, parsePosition };

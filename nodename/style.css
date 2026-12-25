@@ -3,19 +3,24 @@
 
 body { max-width: 40rem; margin: 0 auto; padding: 1rem }
 nav { text-align: right }
+nav button { border: 0; background: none; text-decoration: underline; cursor: pointer }
 h1 { margin: 0 }
 h2 { margin: 2rem 0 .5rem; font-size: 1.25rem }
+body { counter-reset: step }
+.step::before { counter-increment: step; content: counter(step) ". " }
+.note { margin: -.25rem 0 1rem; font-size: .85rem; opacity: .75 }
 
 #map { height: 20rem; border-radius: .5rem }
 #search { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-top: .75rem }
 
 input, button, select { font: inherit; padding: .4rem .6rem; border: 1px solid var(--line); border-radius: .4rem }
 label { display: block; margin: .75rem 0 }
-#result label > input:not([type=checkbox]) { display: block; width: 100%; box-sizing: border-box }
-.check-line { display: flex; gap: .5rem; align-items: baseline }
+#result label:not(.option) > input { display: block; width: 100%; box-sizing: border-box }
+.option { display: flex; gap: .5rem; align-items: baseline }
 
 #name { display: block; margin-top: 1rem; font: 600 1.6rem ui-monospace, monospace; overflow-wrap: anywhere }
 #meaning { margin: 0; opacity: .75 }
+#meaning + .note { margin-top: .25rem }
 #steps a { display: inline-block; margin-right: 1rem }
 
 #commands { padding: 0; list-style: none }

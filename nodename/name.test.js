@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { findArea, suggestPlace, slug, nodeName, parsePosition } = require('./name.js');
+const { findArea, isoArea, suggestPlace, slug, nodeName, parsePosition } = require('./name.js');
 
 const zdar = {
   suburb: 'Žďár nad Sázavou 6', town: 'Žďár nad Sázavou',
@@ -17,13 +17,24 @@ test('area by ISO code or by name', () => {
   assert.equal(findArea(zdar), null);
 });
 
-test('place does not repeat the town from the code', () => {
+test('area by default', () => {
+  assert.equal(isoArea(zdar), null);
+  assert.deepEqual(isoArea({ state: 'Hessen', 'ISO3166-2-lvl4': 'DE-HE' }), { code: 'HE', name: 'Hessen' });
+  const milan = { county: 'Milano', 'ISO3166-2-lvl6': 'IT-MI', state: 'Lombardia', 'ISO3166-2-lvl4': 'IT-25' };
+  assert.deepEqual(isoArea(milan), { code: 'MI', name: 'Milano' });
+});
+
+test('place', () => {
   const region = { code: 'VYS', name: 'Kraj Vysočina' };
-  const district = { code: 'ZR', name: 'okres Žďár nad Sázavou' };
-  assert.equal(suggestPlace(zdar, [region]), 'Žďár nad Sázavou');
-  assert.equal(suggestPlace(zdar, [region, district]), '');
-  assert.equal(suggestPlace({ ...zdar, quarter: 'Stalingrad' }, [region, district]), 'Stalingrad');
-  assert.equal(suggestPlace({ village: 'Sázava' }, [region, district]), 'Sázava');
+  assert.equal(suggestPlace(zdar, region), 'Žďár');
+  assert.equal(suggestPlace({ town: 'Velké Meziříčí' }, region), 'Velké Meziříčí');
+  assert.equal(suggestPlace({ suburb: 'Altstadt', city: 'Frankfurt am Main' }, null), 'Frankfurt');
+});
+
+test('place in a city that is its own area', () => {
+  const prague = { code: 'PHA', name: 'Praha' };
+  assert.equal(suggestPlace({ quarter: 'Klíčov', suburb: 'Praha 9', city: 'Praha' }, prague), 'Klíčov');
+  assert.equal(suggestPlace({ suburb: 'Praha 9', city: 'Praha' }, prague), 'Praha');
 });
 
 test('countries', () => {
@@ -34,13 +45,14 @@ test('countries', () => {
 
   for (const file of files) {
     assert.match(file, /^[a-z]{2}\.json$/);
-    const { source, analyzer, center, regions = [], areas, districts = {}, steps = [], ...rest } = read(file);
+    const { lang, source, analyzer, center, guides = {}, regions = [], areas = {}, steps = [], ...rest } = read(file);
     assert.deepEqual(rest, {}, file);
     assert.equal(center.length, 2, file);
-    for (const code of Object.values({ ...areas, ...districts })) assert.match(code, /^[A-Z0-9-]{1,8}$/, file);
+    assert.match(lang ?? 'en', /^(cs|en)$/, file);
+    for (const code of Object.values(areas)) assert.match(code, /^[A-Z0-9-]{1,8}$/, file);
     for (const region of regions) assert.match(region, /^[a-z0-9-]*(\{area\})?( [a-z0-9-]+)?$/, file);
     const links = steps.flatMap(step => step.links ?? []).map(link => link.url);
-    for (const url of [source, analyzer, ...links].filter(Boolean)) assert.match(url, /^https:\/\//, file);
+    for (const url of [source, analyzer, ...Object.values(guides), ...links].filter(Boolean)) assert.match(url, /^https:\/\//, file);
   }
 });
 
@@ -50,14 +62,14 @@ test('slug', () => {
 });
 
 test('name', () => {
-  const blucina = { country: 'cz', area: 'jmk', place: 'Blučina' };
-  assert.equal(nodeName(blucina), 'CZ-JMK-Blucina');
-  assert.equal(nodeName({ ...blucina, key: 'a1b2c3d4' }), 'CZ-JMK-Blucina-A1B2');
+  const zdar = { country: 'cz', area: 'vys', place: 'Žďár' };
+  assert.equal(nodeName(zdar), 'CZ-VYS-Zdar');
+  assert.equal(nodeName({ ...zdar, suffix: 'Strojírny' }), 'CZ-VYS-Zdar-Strojirny');
 });
 
-test('long names fit an advert and keep the key', () => {
-  const name = nodeName({ country: 'CZ', area: 'VYS-ZR', place: 'Velké Meziříčí', key: 'a1b2' });
-  assert.equal(name, 'CZ-VYS-ZR-Velke-Me-A1B2');
+test('long names fit an advert and keep the suffix', () => {
+  const name = nodeName({ country: 'CZ', area: 'VYS', place: 'Velké Meziříčí', suffix: 'Room' });
+  assert.equal(name, 'CZ-VYS-Velke-Mezir-Room');
   assert.equal(name.length, 23);
 });
 
