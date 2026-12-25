@@ -122,6 +122,8 @@ test('names that repeat in the area', () => {
   assert.deepEqual(names({ village: 'Vranov nad Dyjí' }, { code: 'JMK' }, [spot('castle', 'Vranov', 290)], { namesakes: { Vranov: 1 } }), ['Vranov']);
   const novaVes = { village: 'Nová Ves', district: 'okres Kolín' };
   assert.deepEqual(names(novaVes, { code: 'STC' }, [], { namesakes: { 'Nová Ves': 6 } }), ['Kolin-NovaVes']);
+  const jankovice = { village: 'Jankovice', district: 'okres Uherské Hradiště' };
+  assert.deepEqual(names(jankovice, { code: 'ZLK' }, [], { namesakes: { Jankovice: 1 } }), ['UH-Jankovice']);
   assert.deepEqual(names({ suburb: 'Letňany', city: 'Praha' }, { code: 'PHA', name: 'Praha' }, [spot('rock', 'Skalka', 90)], { namesakes: { Skalka: 1 } }),
     ['Letnany-Skalka', 'Letnany']);
 });

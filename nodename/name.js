@@ -105,7 +105,8 @@ function suggestNames(address, area, landmarks = [], { reserved = 0, short = {},
     if (!count(n)) return n;
     const front = n.osm !== home ? place : inWider ? '' : shortTown(region);
     const isNew = front && !slug(n.place).includes(slug(front));
-    return isNew && fits(front, n.place) ? { ...n, place: front, suffix: n.place, osm: undefined } : { ...n, namesakes: count(n) };
+    const fitting = isNew && [front, initials(front)].find(f => fits(f, n.place));
+    return fitting ? { ...n, place: fitting, suffix: n.place, osm: undefined } : { ...n, namesakes: count(n) };
   });
   return [...clear.filter(n => !n.namesakes), ...clear.filter(n => n.namesakes)]
     .filter((n, i, all) => all.findIndex(other => label(other) === label(n)) === i);
