@@ -33,6 +33,7 @@ const names = (...args) => suggestNames(...args).map(label);
 
 test('town', () => {
   assert.deepEqual(names(zdar, vysocina), ['Zdar']);
+  assert.deepEqual(names(zdar, vysocina, [spot('place', 'Klub Žďár nad Sázavou', 90)]), ['Zdar-Klub', 'Zdar']);
   assert.deepEqual(names({ town: 'Beroun', suburb: 'Zavadilka' }, { code: 'STC' }), ['Beroun-Zavadilka', 'Beroun']);
 });
 
@@ -51,14 +52,15 @@ test('village that belongs to a town', () => {
 
 test('city', () => {
   const brno = { road: 'Úvoz', suburb: 'Staré Brno', borough: 'Brno-střed', city: 'Brno' };
-  assert.deepEqual(names(brno, { code: 'JMK' }), ['StareBrno', 'Brno-Stred', 'Brno-Uvoz', 'Brno']);
+  assert.deepEqual(names(brno, { code: 'JMK' }), ['Brno-Stare', 'Brno-Stred', 'Brno-Uvoz', 'Brno']);
   assert.deepEqual(names({ road: '2031', village: 'Plzeň 5-Křimice', city: 'Plzeň' }, { code: 'PLZ' }), ['Plzen-Krimice', 'Plzen']);
 });
 
 test('city with a long name', () => {
   assert.deepEqual(names({ suburb: 'Kukleny', city: 'Hradec Králové' }, { code: 'HKK' }), ['HK-Kukleny', 'HradecKralove']);
-  assert.deepEqual(names({ road: 'Gen. Janka', suburb: 'Mariánské Hory', city: 'Ostrava' }, { code: 'MSK' }), ['MarianskeHory', 'Ostrava-GenJanka', 'Ostrava']);
-  assert.deepEqual(names({ suburb: 'Altstadt', city: 'Frankfurt am Main' }, { code: 'HE' }), ['Altstadt', 'Frankfurt']);
+  assert.deepEqual(names({ road: 'Gen. Janka', suburb: 'Mariánské Hory', city: 'Ostrava' }, { code: 'MSK' }), ['Ostrava-MarHory', 'Ostrava-GenJanka', 'Ostrava']);
+  assert.deepEqual(names({ suburb: 'Altstadt', city: 'Frankfurt am Main' }, { code: 'HE' }), ['Frankfur-Altstadt', 'Frankfurt']);
+  assert.deepEqual(names({ town: 'Pardubice' }, { code: 'PAK' }, [spot('place', 'Zámek', 90), spot('place', 'Aquapark', 200)]), ['Pardubic-Zamek', 'Pardubic-Aquapar', 'Pardubice']);
 });
 
 test('city that is its own area', () => {
@@ -67,6 +69,8 @@ test('city that is its own area', () => {
   assert.deepEqual(names(satalice, prague, [{ type: 'spot', name: 'Praha-Satalice', distance: 300 }]), ['Satalice']);
   assert.deepEqual(names({ road: 'Pod Hybšmankou', suburb: 'Smíchov', city: 'Praha' }, prague), ['Smichov']);
   assert.deepEqual(names({ suburb: 'Praha 9', city: 'Praha' }, prague), ['Praha']);
+  assert.deepEqual(names({ quarter: 'Spandauer Vorstadt', suburb: 'Mitte', city: 'Berlin' }, { code: 'BE', name: 'Berlin' }, [spot('place', 'DDR Museum', 46)]),
+    ['Mitte-DdrMuseum', 'Mitte-Vorstadt', 'Mitte']);
 });
 
 const spot = (type, name, distance, more) => ({
@@ -77,17 +81,17 @@ const short = { náměstí: 'Nám', 'vodní nádrž': 'Nádrž', 'sběrný dvůr
 test('interesting beats near', () => {
   const chodov = { suburb: 'Chodov', city: 'Praha' };
   const around = [spot('stop', 'Pod Chodovem', 90, { street: true }), spot('stop', 'Komerční zóna', 150), spot('castle', 'Chodovská tvrz', 300)];
-  assert.deepEqual(names(chodov, prague, around), ['ChodovskaTvrz', 'KomercniZona', 'Chodov', 'PodChodovem']);
+  assert.deepEqual(names(chodov, prague, around), ['Chodov-Tvrz', 'Chodov-KomerZona', 'Chodov']);
 });
 
 test('spots in a town', () => {
   const jmk = { code: 'JMK' };
-  assert.equal(names({ city: 'Praha', suburb: 'Chodov' }, { code: 'PHA', name: 'Praha' }, [spot('stop', 'Komerční zóna', 20), spot('castle', 'Chodovská tvrz', 600)])[0], 'ChodovskaTvrz');
+  assert.equal(names({ city: 'Praha', suburb: 'Chodov' }, { code: 'PHA', name: 'Praha' }, [spot('stop', 'Komerční zóna', 20), spot('castle', 'Chodovská tvrz', 600)])[0], 'Chodov-Tvrz');
   const vyskov = [spot('place', 'Pivovar Vyškov, a.s.', 210), spot('stop', 'Vyškov, Palánek', 100), spot('castle', 'Vyškov', 50)];
-  assert.deepEqual(names({ town: 'Vyškov' }, jmk, vyskov), ['PivovarVyskov', 'Vyskov-Palanek', 'Vyskov']);
-  assert.deepEqual(names({ town: 'Holešov' }, { code: 'ZLK' }, [spot('water', 'Holešovský rybník', 90)]), ['HolesovskyRybnik', 'Holesov']);
-  assert.deepEqual(names({ town: 'Lanškroun' }, { code: 'PAK' }, [spot('stop', 'Pivovar', 90)]), ['Lanskroun']);
-  assert.deepEqual(names({ town: 'Lanškroun' }, { code: 'PAK' }, [spot('castle', 'Hrad Lanšperk', 90)]), ['HradLansperk', 'Lanskroun']);
+  assert.deepEqual(names({ town: 'Vyškov' }, jmk, vyskov), ['Vyskov-Pivovar', 'Vyskov-Palanek', 'Vyskov']);
+  assert.deepEqual(names({ town: 'Holešov' }, { code: 'ZLK' }, [spot('water', 'Holešovský rybník', 90)]), ['Holesov-Rybnik', 'Holesov']);
+  assert.deepEqual(names({ town: 'Lanškroun' }, { code: 'PAK' }, [spot('stop', 'Pivovar', 90)]), ['Lanskr-Pivovar', 'Lanskroun']);
+  assert.deepEqual(names({ town: 'Lanškroun' }, { code: 'PAK' }, [spot('castle', 'Hrad Lanšperk', 90)]), ['Lanskr-Lansperk', 'Lanskroun']);
 });
 
 test('spots in a city', () => {
@@ -97,7 +101,7 @@ test('spots in a city', () => {
   assert.deepEqual(names({ city: 'Ostrava' }, { code: 'MSK' }, [spot('place', 'Sběrný dvůr', 30), spot('square', 'Ostrava, náměstí', 60)], { short }),
     ['Ostrava-Namesti', 'Ostrava']);
   const nearby = [spot('place', 'Dětská nemocnice', 400), spot('place', 'Vozovna Husovice', 560), spot('place', 'Vila Tugendhat', 440, { own: true }), spot('place', 'Phoenix Zeppelin', 10)];
-  assert.deepEqual(names(brno, { code: 'JMK' }, nearby), ['Brno-DetskaNem', 'Brno-VozHusovice', 'VilaTugendhat', 'Brno-Lisen', 'PhoenixZeppelin', 'Brno']);
+  assert.deepEqual(names(brno, { code: 'JMK' }, nearby), ['Brno-Zeppelin', 'Brno-DetskaNem', 'Brno-VozHusovice', 'Brno-Tugendhat', 'Brno-Lisen', 'Brno']);
 });
 
 test('on a lake', () => {
@@ -105,8 +109,8 @@ test('on a lake', () => {
   const lake = distance => [spot('water', 'vodní nádrž Vranov', distance)];
   assert.deepEqual(names(lancov, { code: 'JMK' }, lake(0), { short }), ['NadrzVranov', 'Lancov']);
   const village = { type: 'settlement', name: 'Lančov', distance: 400 };
-  assert.deepEqual(names(lancov, { code: 'JMK' }, [...lake(300), village], { short }), ['Lancov', 'NadrzVranov']);
-  assert.deepEqual(names({ city: 'Brno' }, { code: 'JMK' }, [spot('water', 'Brněnská přehrada', 0, { aliases: ['Prýgl'] })]), ['BrnenskaPrehrada', 'Brno-Prygl', 'Brno']);
+  assert.deepEqual(names(lancov, { code: 'JMK' }, [...lake(300), village], { short }), ['Lancov', 'Lancov-NadVranov']);
+  assert.deepEqual(names({ city: 'Brno' }, { code: 'JMK' }, [spot('water', 'Brněnská přehrada', 0, { aliases: ['Prýgl'] })]), ['Brno-Prehrada', 'Brno-Prygl', 'Brno']);
 });
 
 test('farther places are last', () => {
@@ -117,8 +121,8 @@ test('farther places are last', () => {
 test('outside the village', () => {
   const fields = [spot('locality', 'Dlouhý grúň', 200), spot('stop', 'Kohútka', 100)];
   const village = { type: 'settlement', name: 'Nový Hrozenkov', distance: 300 };
-  assert.deepEqual(names({ village: 'Nový Hrozenkov' }, { code: 'ZLK' }, fields), ['DlouhyGrun', 'NovyHrozenkov']);
-  assert.deepEqual(names({ village: 'Nový Hrozenkov' }, { code: 'ZLK' }, [...fields, village]), ['NovyHrozenkov', 'DlouhyGrun']);
+  assert.deepEqual(names({ village: 'Nový Hrozenkov' }, { code: 'ZLK' }, fields), ['NovHroz-Grun', 'NovHroz-Kohutka', 'NovyHrozenkov']);
+  assert.deepEqual(names({ village: 'Nový Hrozenkov' }, { code: 'ZLK' }, [...fields, village]), ['NovyHrozenkov', 'NovHroz-Grun', 'NovHroz-Kohutka']);
 });
 
 test('stations', () => {
@@ -128,24 +132,23 @@ test('stations', () => {
   assert.equal(first(zdar, { code: 'VYS' }, 'Žďár nad Sázavou'), 'Zdar-Nadrazi');
   assert.equal(first({ town: 'Vyškov' }, { code: 'JMK' }, 'Vyškov na Moravě'), 'Vyskov-Nadrazi');
   assert.equal(first({ city: 'Hradec Králové' }, { code: 'HKK' }, 'Hradec Králové hl.n.'), 'HK-HlNadrazi');
-  assert.equal(first({ city: 'Ostrava' }, { code: 'MSK' }, 'Ostrava-Svinov'), 'NadraziSvinov');
-  assert.equal(first({ city: 'Praha', suburb: 'Letňany' }, prague, 'Letňany', { subway: true }), 'MetroLetnany');
-  assert.equal(first({ city: 'Praha', suburb: 'Motol' }, prague, 'Nemocnice Motol', { subway: true }), 'NemocniceMotol');
+  assert.equal(first({ city: 'Ostrava' }, { code: 'MSK' }, 'Ostrava-Svinov'), 'Ostrava-Svinov');
+  assert.equal(first({ city: 'Praha', suburb: 'Letňany' }, prague, 'Letňany', { subway: true }), 'Letnany-Metro');
+  assert.equal(first({ city: 'Praha', suburb: 'Motol' }, prague, 'Nemocnice Motol', { subway: true }), 'Motol-Nemocnice');
 });
 
 test('inside a large place', () => {
   const inside = name => [spot('place', name, 0, { own: true, size: 1500 }), { type: 'settlement', name: 'Dukovany', distance: 400 }];
-  assert.deepEqual(names({ city: 'Jihlava', suburb: 'Henčov' }, { code: 'VYS' }, inside('Letiště Jihlava')), ['LetisteJihlava', 'Jihlava-Hencov', 'Jihlava']);
-  assert.deepEqual(names({ village: 'Dukovany' }, { code: 'VYS' }, inside('Jaderná elektrárna Dukovany')), ['JeDukovany', 'Dukovany']);
+  assert.deepEqual(names({ city: 'Jihlava', suburb: 'Henčov' }, { code: 'VYS' }, inside('Letiště Jihlava')), ['Jihlava-Letiste', 'Jihlava-Hencov', 'Jihlava']);
+  assert.equal(names({ city: 'Praha', suburb: 'Ruzyně' }, prague, inside('Letiště Václava Havla'))[0], 'Ruzyne-Letiste');
+  assert.deepEqual(names({ village: 'Dukovany' }, { code: 'VYS' }, inside('Jaderná elektrárna Dukovany')), ['Dukovany-JE', 'Dukovany']);
 });
 
 test('names that repeat in the area', () => {
   const plzen = { city: 'Plzeň', suburb: 'Křimice' };
   assert.equal(names(plzen, { code: 'PLZ' }, [spot('square', 'náměstí Republiky', 20)], { short })[0], 'Plzen-Republiky');
   const gate = [spot('square', 'náměstí Interbrigády', 20), spot('castle', 'Litická brána', 200)];
-  assert.deepEqual(names(plzen, { code: 'PLZ' }, gate, { short }).slice(0, 2), ['NamInterbrigady', 'LitickaBrana']);
-  assert.deepEqual(names(plzen, { code: 'PLZ' }, gate, { short, namesakes: { 'náměstí Interbrigády': 4 } }),
-    ['LitickaBrana', 'Plzen-Krimice', 'Plzen', 'NamInterbrigady']);
+  assert.deepEqual(names(plzen, { code: 'PLZ' }, gate, { short }).slice(0, 2), ['Plzen-LiticBrana', 'Plzen-Krimice']);
   assert.deepEqual(names({ village: 'Vranov nad Dyjí' }, { code: 'JMK' }, [spot('castle', 'Vranov', 290)], { namesakes: { Vranov: 1 } }), ['Vranov']);
   const novaVes = { village: 'Nová Ves', district: 'okres Kolín' };
   assert.deepEqual(names(novaVes, { code: 'STC' }, [], { namesakes: { 'Nová Ves': 6 } }), ['Kolin-NovaVes']);

@@ -2,19 +2,21 @@
 
 Draft of voluntary rules, mainly for new repeaters and room servers. The [name generator](https://mesh.prokopus.com/nodename/) follows them.
 
-    COUNTRY-AREA-Place            CZ-VYS-HarusuvKopec
-    COUNTRY-AREA-Place-Suffix     CZ-JMK-Brno-Prygl
+    COUNTRY-AREA-Town             CZ-VYS-Zdar
+    COUNTRY-AREA-Town-Place       CZ-VYS-Zdar-Nadrazi
 
 | Part | |
 |---|---|
 | Country | two letters of ISO 3166-1 |
 | Area | what nodes in that country already use, see [Areas](#areas) |
-| Place | the hill or lake the node is on, otherwise the village or town |
-| Suffix | a spot in the town, optional |
+| Town | town or village, in Prague the quarter. Out of cities a hill or a lake can replace it, `CZ-VYS-HarusuvKopec` |
+| Place | a spot in the town, optional in villages |
 
 Names use ASCII letters and digits. Hyphens separate the parts only, words of one place are joined, `NamSvobody`.
 
-A name has at most 23 bytes, the firmware cuts longer ones in adverts with a position. A long town is shortened, `Zdar` for Žďár nad Sázavou. If the name still does not fit, a common word in it is shortened, `CZ-JMK-Brno-DetskaNem`. The town is left out only when neither helps, `CZ-MSK-BoltTower`. In Prague the area code replaces the town.
+The town is never left out, `VilaTugendhat` alone does not say where the node is.
+
+A name has at most 23 bytes, the firmware cuts longer ones in adverts with a position. A town longer than 8 letters is always shortened in the same way, `HK` for Hradec Králové and `Pardubic` for Pardubice, and only the main part of the name is used, `Zdar` for Žďár nad Sázavou. The rest is for the place, `CZ-JMK-Brno-DetskaNem`, `CZ-JMK-Brno-Tugendhat`. A place that cannot be shortened sensibly is not used.
 
 ## Which place
 
@@ -22,7 +24,7 @@ A hill is used only for nodes on the summit, that is within 300 m and at most 20
 
 In a town the place is any well known landmark within about 600 m, such as a railway station, a castle, a square or a shopping centre, chosen by distance and by how well known it is. A Wikipedia article counts, and so does a bus stop named after the place. The stops themselves and streets come after them. Names of whole quarters are not specific enough. In a village the name of the village is used.
 
-If the area has more places of the same name, the town or the district goes in front, `CZ-OLK-Prostejov-Skalka`.
+If the area has more towns or hills of the same name, the district or the town goes in front, `CZ-STC-Kolin-NovaVes`.
 
 The weights are defined in [landmarks.js](nodename/landmarks.js).
 
@@ -52,6 +54,8 @@ There is no worldwide list. The code is the one already used in the country, oth
 The codes are in [countries](countries).
 
 ## Current use
+
+Three parts, `SK-KE-Zelezniky`, are the most common in Slovakia, Hungary and Austria. Four parts, `NL-GE-APD-Ugchelen`, are the most common in the Netherlands and Italy. Slovak and Austrian areas are districts, so the area itself says where the node is. Czech regions are larger, so the town is needed.
 
 Share of repeaters whose name starts with the country code (map.meshcore.io, December 2026, heard in the last 90 days):
 

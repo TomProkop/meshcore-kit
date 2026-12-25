@@ -219,8 +219,7 @@ function suggest() {
     input.type = 'radio';
     input.name = 'choice';
     input.value = code.textContent = label(name);
-    const noTown = name.noTown && !name.suffix && translate({ cs: 'město se nevejde', en: 'no room for the town' });
-    from.textContent = [origin(name.from), noTown, repeats(name)].filter(Boolean).join(', ');
+    from.textContent = [origin(name.from), repeats(name)].filter(Boolean).join(', ');
     option.append(input, code, from);
     input.oninput = () => {
       edited = true;

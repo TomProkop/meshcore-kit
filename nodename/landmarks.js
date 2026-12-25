@@ -100,7 +100,7 @@ function readLandmarks({ elements }, position) {
       Object.entries(KINDS[kind].tags).some(([key, values]) => values.includes(tags[key])))
       ?? (tags.place || tags.natural ? 'locality' : 'place');
     // A nature park or a military area around half of the district says nothing.
-    if (type !== 'water' && size > 10000 || tags.boundary && !tags.leisure) return [];
+    if (type !== 'water' && size > 10000 || tags.boundary && !tags.leisure || tags.historic === 'district') return [];
     if (distance > 1000 || tags.brand && !element.bounds) return [];
 
     // Stops are named after places that people there know, "Brněnská, Nákupní park".

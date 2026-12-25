@@ -33,7 +33,6 @@ function suggestNames(address, area, landmarks = [], { short = {}, stations = {}
   const home = city ?? village ?? hamlet ?? town ?? municipality ?? '';
   const wider = [town, municipality].find(w => w && w !== home);
   const small = !city && home === (village ?? hamlet);
-  const space = MAX_BYTES - `CZ-${area?.code}-`.length;
 
   // "Praha-Kbely" and "Plzeň 5-Křimice" repeat the city, "Praha 9" says little.
   const clean = names => names.filter(n => /\p{L}{4}/u.test(n ?? ''))
@@ -46,73 +45,85 @@ function suggestNames(address, area, landmarks = [], { short = {}, stations = {}
     .map(n => n.replaceAll('-', ' '));
   const parts = clean([quarter, suburb, city && village, borough, neighbourhood]);
 
-  // Prague and Vienna are areas of their own, no need to repeat them.
-  const isArea = home === area?.name;
-  const place = isArea ? parts.shift() ?? home : shortTown(home);
+  // Prague and Vienna are areas of their own, the quarter takes the place of the
+  // town there. In Vienna the area is a district already.
+  const isArea = home === area?.name || new RegExp(`^okres ${home} [IVX]+$`).test(area?.name);
+  const isDistrict = isArea && /\d/.test(area.code);
+  const [quarterName] = clean([suburb, quarter, city && village, borough]); // Mitte, not Spandauer Vorstadt
+  const place = isArea ? quarterName ?? home : shortTown(home);
+  const front = isDistrict ? '' : shortPlace(place, small);
   const plain = { place, suffix: '', osm: isArea ? undefined : home };
+  const space = MAX_BYTES - `CZ-${area?.code}-`.length;
+  const left = space - (front ? slug(front).length + 1 : 0);
   const fits = (place, suffix = '') => label({ place, suffix }).length <= space;
-  const withTown = detail => {
-    if (slug(detail).includes(slug(place))) return fits(detail) ? { place: detail, suffix: '' } : null;
-    const town = [place, small ? place : initials(place)].find(p => fits(p, detail));
-    return town ? { place: town, suffix: detail } : null;
-  };
-  const alone = detail => fits(detail) ? { place: detail, suffix: '' } : null;
 
-  // "Brno-NamSvobody" says more than "NamSvobody", every town has one. When it
-  // does not fit, "Plzen-Republiky" or "Brno-DetskaNem" does.
+  // The town is always there, "Brno-Tugendhat" says more than "VilaTugendhat".
+  const withTown = (detail, bare, inside) => {
+    const rest = dropTown(detail, home, place);
+    if (!rest) return null;
+    const options = [
+      [rest, 1],
+      [bare && dropTown(bare, home, place), 1],
+      [clip(rest), 1.5],
+      [inside && rest.match(/^\p{L}{4,}(?=(?: \p{Lu}\S*){2,}$)/u)?.[0], 1.5], // Letiště Václava Havla
+      ...squeeze(rest, left),
+      [rest !== detail && !/ \p{Lu}/u.test(rest) && initials(rest), 3], // JE
+    ];
+    const [name, penalty] = options.find(([n]) => n && slug(n).length <= left) ?? [];
+    return name ? { ...front ? { place: front, suffix: name } : { place: name, suffix: '' }, penalty } : null;
+  };
   // The station of a town has only the name of the town, "Žďár nad Sázavou" is
-  // "Zdar-Nadrazi" and "Ostrava-Svinov" is "NadraziSvinov".
+  // "Zdar-Nadrazi" and "Praha-Vysočany" is "Vysocany-Nadrazi".
   const nameStation = ({ subway }, osm) => {
     const word = subway ? stations.subway : stations.train ?? 'Station';
     const name = shorten(osm, short);
-    const rest = name.startsWith(home) ? name.slice(home.length).replace(/^[\s,-]+/, '') : name;
+    const rest = dropTown(name.startsWith(home) ? name.slice(home.length).replace(/^[\s,-]+/, '') : name, home, place);
     if (!word || rest.includes(word)) return rest;
-    if (/^\p{Ll}{1,3} /u.test(rest)) return word; // Vyškov na Moravě
-    const full = `${word} ${rest}`.trim();
-    return /^\p{Ll}/u.test(rest) || !fits(full) && rest ? osm : full;
+    if (!rest || /^\p{Ll}{1,3} /u.test(rest)) return word; // Vyškov na Moravě
+    const full = `${word} ${rest}`;
+    return slug(full).length <= left ? full : rest;
   };
-  const nameSpot = spot => {
-    return [spot.name, ...spot.aliases ?? []].flatMap((osm, i) => {
-      // A town has one Kaufland, a city more of them.
-      const cost = (spot.distance + 50) * spot.weight * (spot.chain && city ? 3 : 1) * (i ? 1.5 : 1);
-      let [name] = clean([spot.type === 'station' ? nameStation(spot, osm) : shorten(osm, short)]);
-      if (!name) return [];
-      if (!fits(name) && (spot.own || name.split(' ').length < 4)) name = abbreviate(name, [home, quarter, suburb]);
-      const [bare] = clean([shorten(osm, short, true)]);
-      const full = isArea || small && spot.own ? null
-        : withTown(name) ?? (spot.own || !bare || spot.type === 'station' ? null : withTown(bare)) ?? (small || name !== osm && spot.type !== 'station' ? null : withTown(clip(name)));
-      if (full) return { ...full, from: spot, cost };
-      if (!fits(name) || !(isArea || city || spot.own || spot.type === 'locality')) return [];
-      const noTown = !isArea && !small;
-      return { place: name, suffix: '', from: spot, osm, noTown, cost: noTown ? cost * 1.5 : cost, minor: noTown && !spot.own && !['square', 'station'].includes(spot.type) };
-    });
-  };
-  const all = landmarks.filter(l => l.weight).flatMap(nameSpot).sort((a, b) => a.cost - b.cost);
+  const inWater = landmarks.filter(l => l.type === 'water' && l.weight && l.distance === 0);
+  const isInside = spot => spot.distance === 0 && spot.own && spot.size > 200;
+  const nameSpot = spot => [spot.name, ...spot.aliases ?? []].flatMap((osm, i) => {
+    const isStation = spot.type === 'station';
+    const [name] = clean([isStation ? nameStation(spot, osm) : shorten(osm, short)]);
+    const [bare] = spot.own || isStation ? [] : clean([shorten(osm, short, true)]);
+    const full = name && withTown(name, bare, isInside(spot));
+    if (!full) return [];
+    // A town has one Kaufland, a city more of them.
+    const cost = (spot.distance + 50) * spot.weight * (spot.chain && city ? 3 : 1) * (i ? 1.5 : 1) * full.penalty;
+    return { ...full, from: spot, cost };
+  });
+  const all = landmarks.filter(l => l.weight && (city || !inWater.includes(l))).flatMap(nameSpot).sort((a, b) => a.cost - b.cost);
   const spots = all.filter(n => !n.from.far);
   const isStop = n => n.from.type === 'stop';
-  const isInside = ({ from }) => from.distance === 0 && (from.type === 'water' || from.own && from.size > 200);
-  const onHill = landmarks
-    .filter(l => l.type === 'peak' && l.distance <= (l.below === undefined ? 100 : 300) && !(l.below > 20))
-    .map(l => ({ place: l.name.split(' / ')[0], suffix: '', from: l, osm: l.name })); // Široký vrch / Płoniec
+  // Hills and lakes out of cities are as good as a town, "HarusuvKopec".
+  const alone = l => {
+    const name = shorten(l.name.split(' / ')[0], short); // Široký vrch / Płoniec
+    if (city) return withTown(name);
+    return [name, abbreviate(name, [home, place])].filter(n => fits(n)).map(place => ({ place, suffix: '', osm: l.name }))[0];
+  };
+  const onHill = landmarks.filter(l => l.type === 'peak' && l.distance <= (l.below === undefined ? 100 : 300) && !(l.below > 20));
 
   const inWider = wider && fits(shortTown(wider), place) ? { place: shortTown(wider), suffix: place } : null;
   // Out in the fields the village says little.
   const isOutside = small && landmarks.length > 0 && !landmarks.some(l => l.name === home && l.type !== 'peak' && !l.far);
-  const best = [...onHill, ...spots.filter(isInside)];
-  const good = [...spots.filter(n => !isStop(n) && !n.minor), ...spots.filter(n => isStop(n) && !n.minor && !n.from.street)];
-  const minor = spots.filter(n => n.minor && !n.from.street);
-  const quarters = parts.map(part => withTown(part) ?? (city ? alone(part) : null));
-  const streets = [...spots.filter(n => isStop(n) && n.from.street), ...clean([road]).map(withTown)];
+  const best = [
+    ...[...onHill, ...inWater].flatMap(l => { const name = alone(l); return name ? { ...name, from: l } : []; }),
+    ...spots.filter(n => isInside(n.from)),
+  ];
+  const good = [...spots.filter(n => !isStop(n)), ...spots.filter(n => isStop(n) && !n.from.street)];
+  const quarters = parts.filter(part => part !== place).map(part => withTown(part));
+  const streets = [...spots.filter(n => isStop(n) && n.from.street), ...clean([road]).map(road => withTown(road))];
 
   // Bus stops come after the other spots. There will be more repeaters in the
-  // quarter one day, so it comes after both, then places
-  // that say little without the town. Streets are last, only locals know them.
+  // quarter one day, so it comes after both. Streets are last, only locals know them.
   let names;
-  if (isArea) names = [...best, ...good, plain, ...quarters, ...minor, ...streets];
-  else if (city) names = [...best, ...good, ...quarters, ...minor, ...streets, plain];
-  else if (isOutside) names = [...best, ...good, inWider, ...quarters, plain, ...minor, ...streets];
-  else if (small) names = [...best, inWider, plain, ...good, ...quarters, ...minor, ...streets];
-  else names = [...best, ...good, ...quarters, plain, ...minor, ...streets];
+  if (city) names = [...best, ...good, ...quarters, ...streets, plain];
+  else if (isOutside) names = [...best, ...good, inWider, ...quarters, plain, ...streets];
+  else if (small) names = [...best, inWider, plain, ...good, ...quarters, ...streets];
+  else names = [...best, ...good, ...quarters, plain, ...streets];
   names.push(...all.filter(n => n.from.far));
 
   // A name that repeats in the area gets the town or district in front. If that
@@ -160,6 +171,47 @@ function clip(name) {
 function initials(town) {
   const words = town.split(/[^\p{L}]+/u);
   return words.length > 1 ? words.map(word => slug(word)[0]).join('') : town;
+}
+
+// A long town is always shortened in the same way, "HK" and "Pardubic", so that
+// at least seven characters are left for the place. Nobody knows the initials
+// of a village, Nový Hrozenkov is "NovHroz".
+function shortPlace(town, isVillage) {
+  if (slug(town).length <= 8) return town;
+  const words = town.split(/[\s-]+/);
+  if (words.length === 1) return stem(town, 8);
+  return isVillage ? words.map(word => stem(word, 4)).join(' ') : initials(town);
+}
+
+// The first letters of a word that end with a consonant, "Pardubic" of Pardubice.
+function stem(word, length) {
+  return slug(word).slice(0, length).replace(/[aeiouy]+$/i, '');
+}
+
+// "Letiště Jihlava" to "Letiště", "Kolínský klášter" to "klášter"
+function dropTown(name, ...towns) {
+  for (const town of towns.filter(Boolean)) {
+    name = name.replace(new RegExp(`(?<!\\p{L})${town}(?!\\p{L})`, 'u'), ' ');
+    if (town.includes(' ') || town.length < 4) continue;
+    const start = slug(town).slice(0, -1).replace(/[aeiouy]+$/i, '');
+    name = name.split(' ').filter(word => !slug(word).startsWith(start) || slug(word).length > town.length + 4).join(' ');
+  }
+  name = name.replace(/^[\s,-]+|[\s,-]+$/g, '').replace(/\s+/g, ' ');
+  return /^\p{Lu}\p{Ll}{0,2}$/u.test(name) ? '' : name; // Pod Chodovem
+}
+
+// The last resort, with a penalty: "Velké Nám" to "Velk Nám", "Vila Tugendhat" to
+// "Tugendhat" and "Holešovice" to "Holesov". Of more words only a proper name at
+// the end makes sense, "Kostel svatého Jiljí" to "Jiljí".
+function squeeze(name, length) {
+  const words = name.split(/[\s-]+/);
+  if (words.length === 1) return stem(name, length).length > 4 ? [[stem(name, length), 3]] : [];
+  const start = words.length === 2 ? stem(words[0], length - slug(words[1]).length) : '';
+  const tail = words.length === 2 ? words[1] : name.match(/(?:^\S+|\s\p{Ll}\S*) (\p{Lu}\S*(?: \p{Lu}\S*)*)$/u)?.[1];
+  return [
+    start.length > 2 && [`${start} ${words[1]}`, start.length > 3 ? 1.5 : 3],
+    tail?.length > 3 && [tail, 3],
+  ].filter(Boolean);
 }
 
 // "Chodovská tvrz" to "ChodovskaTvrz", hyphens are only between the levels.
