@@ -179,13 +179,13 @@ async function pick(picked) {
   suggest();
   if (!found) {
     $('above').textContent = translate({
-      cs: 'Kopce a zastávky se teď nepodařilo načíst. Klikni za chvíli znovu, nabídka bude lepší.',
-      en: 'Hills and stops could not be loaded now. Click again in a moment for better names.',
+      cs: 'Místa v okolí se nepodařilo načíst. Zkus to za chvíli znovu.',
+      en: 'Could not load the places around. Try again in a moment.',
     });
   } else if (!same) {
     $('above').textContent += translate({
-      cs: ' Jestli se jména v kraji neopakují, se teď nepodařilo ověřit.',
-      en: ' Could not check whether the names repeat in the area.',
+      cs: ' Nepodařilo se ověřit, jestli stejné jméno není v kraji víckrát.',
+      en: ' Could not check whether the area has more places of the same name.',
     });
   }
 }
@@ -231,7 +231,7 @@ function suggest() {
   }));
   const hill = landmarks.find(l => l.below > 20);
   $('above').textContent = hill ? translate({
-    cs: `Kopec ${hill.name} je o ${hill.below} m výš, proto ho nenabízím.`,
+    cs: `Kopec ${hill.name} je o ${hill.below} m výš, proto není v nabídce.`,
     en: `${hill.name} is ${hill.below} m higher, so it is not offered.`,
   }) : '';
   if (edited) render();

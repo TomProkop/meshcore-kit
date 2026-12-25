@@ -47,8 +47,8 @@
         "en": "Give it a page with photos"
       },
       "text": {
-        "cs": "Na wiki napiš, kde visí, z čeho je a kdo se o něj stará, a přidej fotky. Komunitní mapa údaje z wiki přebírá. Bude na adrese meshcore.cz/repeatery:{name}, a tu už neměň, ani kdybys repeater přejmenoval.",
-        "en": "Write on the wiki where it hangs, what it is made of and who looks after it, and add photos. The community map takes data from the wiki. The address will be meshcore.cz/repeatery:{name}, keep it even if you rename the repeater."
+        "cs": "Na wiki napiš, kde repeater je, z čeho je postavený a kdo se o něj stará, a přidej fotky. Údaje z wiki se zobrazují i v komunitní mapě. Stránka bude na meshcore.cz/repeatery:{name}. Adresu nech stejnou, i když repeater později přejmenuješ.",
+        "en": "Write on the wiki where the repeater is, what it is built from and who looks after it, and add photos. The community map shows data from the wiki too. The page will be at meshcore.cz/repeatery:{name}. Keep the address even if you rename the repeater later."
       },
       "links": [
         {
