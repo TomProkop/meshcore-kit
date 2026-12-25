@@ -1,10 +1,10 @@
 # Countries
 
-Naming rules by country. They are decided by the local communities and recorded here.
+Naming rules by country, as the local communities use them or as proposed here.
 
 Corrections and new countries: a [form](https://github.com/TomProkop/meshcore-kit/issues/new?template=country.yml) or a pull request, with a link to where the rules were agreed. Without a link they are recorded as `common` or `proposed`.
 
-[default.json](default.json) applies everywhere. A country file contains only what is different, and `overrides` in it only what is different in a part of the country. Lists such as `short` are joined, other values are replaced.
+[default.json](default.json) applies everywhere. A country file contains only what is different, and `overrides` in it only what is different in a part of the country. Tables such as `short` are joined, other values are replaced.
 
 A new file also needs its code in `index.json`.
 
@@ -26,7 +26,7 @@ These four are required, the rest is optional.
 | `towns` | codes of towns that people already use, `{ "Apeldoorn": "APD" }` |
 | `overrides` | the same keys for a part of the country. It is found like `areas`, [at.json](at.json) uses it for Vienna. |
 | `short` | words to shorten, `náměstí` to `Nám`. An empty string leaves the word out. |
-| `words` | words for things that the map often has without a name, such as a mast or a church, by their OpenStreetMap tag. A new tag has to be in [default.json](default.json) first, empty if the word is not the same everywhere. |
+| `words` | words for things that the map often has without a name, such as a mast or a church, by their OpenStreetMap tag. The words for stations are added to their names. An empty word switches the tag off. A new tag has to be in [default.json](default.json) first, empty if the word is not the same everywhere. |
 | `example` | a name in a format this tool cannot make. It shows the example and the source instead. |
 | `lang` | language of the page, `cs` or `en` |
 | `analyzer` | a CoreScope analyzer to check whether a name is taken |
@@ -34,4 +34,4 @@ These four are required, the rest is optional.
 | `regions` | each item becomes a `region put` command, `{area}` is the code from `areas` |
 | `steps` | further steps for the country, texts by language. `{name}` is the name in lower case. |
 
-[cz.json](cz.json) uses most of the keys. OpenStreetMap data for a place: `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat=48.34&lon=16.72`.
+[cz.json](cz.json) uses most of the keys. OpenStreetMap data for a place: `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=und&lat=48.34&lon=16.72`.

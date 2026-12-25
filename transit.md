@@ -8,7 +8,7 @@ Sources: firmware, GitHub, Telegram. As of 2026-12-25.
 - A path has 64 bytes, so 32 hops with 2-byte hashes. Repeaters drop adverts after 8 hops by default.
 - Regions limit floods only. Packets sent along a known path and traces pass.
 - A packet has room for a second region code, the firmware [sends zero](https://github.com/meshcore-dev/MeshCore/blob/main/examples/simple_repeater/MyMesh.cpp).
-- Networks with different radio settings cannot receive each other. Czechia is on 869.432 MHz SF7, Slovakia on 869.618 MHz SF7, most of Europe on 869.618 MHz SF8.
+- Networks with different radio settings cannot receive each other. Slovakia is on 869.618 MHz SF7, most of Europe on 869.618 MHz SF8, Czechia on [its own frequency](community.md#agreed).
 
 ## Projects and proposals
 

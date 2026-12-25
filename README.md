@@ -4,7 +4,7 @@
 
 **[Name generator](https://mesh.prokopus.com/nodename/)**. The result is a name such as `CZ-PHA-Chodov-Tvrz` and the configuration commands. The rules are the same everywhere, a country can override parts of them.
 
-The rules are in [naming.md](naming.md), country data in [countries](countries). Corrections and new countries can be sent with a [form](https://github.com/TomProkop/meshcore-kit/issues/new?template=country.yml).
+The rules are in [naming.md](naming.md), country data and how to correct them in [countries](countries).
 
 Notes: [routing between countries](transit.md), [the Czech community](community.md).
 
@@ -15,7 +15,7 @@ Notes: [routing between countries](transit.md), [the Czech community](community.
 ```js
 const address = joinAddress(border, detail);
 const rules = applyRules(defaults, country, address);
-const area = findArea(address, rules.areas) ?? isoArea(address); // null if there is no code
+const area = getArea(address, rules); // null if the user has to enter the code
 const landmarks = await findLandmarks({ lat, lon }, Object.keys(defaults.words)); // null if Overpass is unavailable
 const [best] = suggestNames(address, area, landmarks ?? [], rules);
 nodeName({ country: 'CZ', area: area.code, ...best }); // CZ-PHA-Chodov-Tvrz

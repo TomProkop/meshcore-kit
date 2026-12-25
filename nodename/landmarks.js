@@ -13,7 +13,7 @@ const KINDS = {
   view: { weight: .5, tags: { tourism: ['viewpoint'], 'tower:type': ['observation'] } },
   tower: { weight: .5, tags: { man_made: ['tower', 'water_tower', 'communications_tower', 'mast', 'observatory', 'windmill'] } },
   square: { weight: .5, tags: { place: ['square'] } },
-  artwork: { weight: 3, tags: { tourism: ['artwork'], historic: ['memorial'] } },
+  artwork: { weight: 6, tags: { tourism: ['artwork'], historic: ['memorial'] } },
   school: { weight: 2, tags: { amenity: ['school', 'kindergarten'] } },
   station: { weight: .5, tags: { railway: ['station', 'halt'] } },
   stop: { tags: { highway: ['bus_stop'], railway: ['tram_stop'] } },
@@ -104,12 +104,14 @@ function readLandmarks({ elements }, position, kinds = []) {
     if (title && (tags.natural || tags.historic || tags.tourism === 'attraction')) landmark.knownAs = tags.name?.endsWith(title) ? title : tags.name;
     // Borders of the quarter, the most detailed ones have the highest level.
     if (/^(administrative|cadastral)$/.test(tags.boundary)) return { type: 'quarter', name: tags.name, level: Number(tags.admin_level ?? 99) };
-    if (tags.natural === 'peak') return { ...landmark, elevation: parseInt(tags.ele) || null };
+    if (tags.natural === 'peak' && tags.name) return { ...landmark, elevation: parseInt(tags.ele) || null };
     if (SETTLEMENT.test(tags.place)) return { ...landmark, type: 'settlement', isVillage: tags.place === 'village' };
 
-    const type = Object.keys(KINDS).find(kind =>
+    // A river runs through many towns, its name does not say where.
+    const isRiver = /^(river|stream|canal)$/.test(tags.water);
+    const type = !isRiver && Object.keys(KINDS).find(kind =>
       Object.entries(KINDS[kind].tags).some(([key, values]) => values.includes(tags[key])))
-      ?? (tags.place || tags.natural ? 'locality' : 'place');
+      || 'place';
     // A nature park or a military area around half of the district says nothing.
     if (type !== 'water' && size > 10000 || tags.boundary && !tags.leisure || tags.historic === 'district') return [];
     if (distance > 1000 || tags.brand && !element.bounds) return [];
@@ -162,7 +164,8 @@ async function overpass(query) {
   for (const server of [...OVERPASS, OVERPASS[0]]) {
     try {
       const res = await fetch(server, { method: 'POST', body, signal: AbortSignal.timeout(8000) });
-      if (res.ok) return await res.json();
+      const found = res.ok && await res.json();
+      if (found && !found.remark) return found; // an error also comes as a remark
     } catch (err) {
       console.warn(server, err.message);
     }

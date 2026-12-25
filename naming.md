@@ -14,14 +14,16 @@ Draft of voluntary rules, mainly for new repeaters and room servers. The [name g
 
 1. A name has at most 23 bytes, the firmware cuts longer ones in adverts with a position. It uses ASCII letters and digits. Hyphens separate the parts only, words of one part are joined, `NamSvobody`.
 2. Country, area and town have only one form, so that a list can be filtered by the beginning of the name. `CZ-JMK-Brno-` finds the nodes in Brno.
-3. The town ends before the first word in lower case, `Zdar` for Žďár nad Sázavou. Up to 10 letters it is written whole, `Chvalatice`, a longer one has the first 8, `HradecKr` for Hradec Králové. Where the area is a city, the quarter takes its place by its official borders, `CZ-PHA-Vysocany`.
-4. Outside settlements the name of a hill, a reservoir or a known landmark replaces the town, `CZ-MSK-Praded`, `CZ-LBK-Trosky`. Outside means more than 500 m from the middle of a village and 1 km from the middle of a town or a quarter. The node stands on the summit, within 300 m and at most 20 m below it, on the reservoir or within 100 m of the landmark. A known landmark is a natural or historic place or a tourist attraction with a Wikipedia article. It does not replace a city or a municipality of the same name, `CZ-JMK-Brno-Veveri`.
+3. The town ends before the first word in lower case or a bracket, `Zdar` for Žďár nad Sázavou. Up to 10 letters it is written whole, `Chvalatice`, a longer one has the first 8, `HradecKr` for Hradec Králové. Where the area is a city, the quarter takes its place by its official borders, `CZ-PHA-Vysocany`.
+4. Outside settlements the name of a hill, a lake or a known landmark replaces the town, `CZ-MSK-Praded`, `CZ-LBK-Trosky`. The node stands on the summit, on the lake or within 100 m of the landmark, and more than 1 km from the middle of the nearest settlement. If the place has a Wikipedia article, 500 m from a village is enough. The name must be the only one in the area, otherwise the town stays, `CZ-ULK-Vysluni-LysaHora`.
 5. The place can be left out only in a village. Elsewhere the town alone does not say where the node is. The place can be shortened freely, but it never stands without the town, `CZ-JMK-Brno-Tugendhat`.
-6. If the area has more towns or hills of the same name, the place starts with the nearest known town, `CZ-STC-NovaVes-Kolin`.
+6. If the area has more municipalities of the same name, the place starts with the district, `CZ-STC-NovaVes-Kolin`.
+
+In rule 4 the summit means within 300 m of it and at most 20 m below. A known landmark is a natural or historic place or a tourist attraction with a Wikipedia article. It does not replace a city, `CZ-JMK-Brno-Veveri`, or a municipality of the same name.
 
 A country can change rule 3: use the codes of towns that people there already use, or leave the town out where the areas are small.
 
-The generator offers landmarks within about 600 m by distance and by how well known they are, such as a railway station, a castle, a square or a shopping centre. A mast, a water tower or a church does not need a name on the map if it is the only one around, `CZ-VYS-Zdar-Vysilac`. A Wikipedia article counts, and so does a bus stop named after the place. The stops themselves and streets come last. Whole words have priority over cut ones. The weights are defined in [landmarks.js](nodename/landmarks.js).
+The generator offers landmarks within about 600 m by distance and by how well known they are, such as a railway station, a castle, a square or a shopping centre. A Wikipedia article counts, and so does a bus stop named after the place. The stops themselves and streets come last. A cut name counts for less than a whole one. Of a long famous name the first word can be used, `US-NY-Manhattan-Empire`. A transmitter, a water tower or a church does not need a name on the map if it is within 100 m or the only one around, `CZ-VYS-Zdar-Vysilac`, in countries that have listed the words. The town alone is offered as one of the last choices. The weights are in [landmarks.js](nodename/landmarks.js), the order in [name.js](nodename/name.js).
 
 ## Other nodes
 
@@ -46,7 +48,7 @@ There is no worldwide list, countries use what they already have.
 | shortened region | IT, not in this repository yet | `IT-LOM-` |
 | own format | [PT](https://www.meshcore.pt/en/docs/help/nomenclature) | `LI.LSB Olaias R4` |
 
-The codes are in [countries](countries).
+The codes listed so far are in [countries](countries).
 
 ## Current use
 
@@ -68,4 +70,4 @@ The name does not affect routing.
 - `RPT`, `Repeater` and `Room`. The advert contains the node type.
 - A code of the position. The advert contains the position.
 
-One in five Czech repeaters is named `something.meshcore.cz`, which is also the address of its wiki page. Names by these rules cannot be used as an address.
+One in five Czech repeaters is named `something.meshcore.cz`, which is also the address of its wiki page. Names by these rules are not addresses.

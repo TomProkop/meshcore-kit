@@ -29,7 +29,8 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 const hills = L.layerGroup().addTo(map);
 let position, shifted, address, area, landmarks, namesakes, shown, edited;
-let defaults, country = {}, rules = {}, names = [];
+let defaults, country = {}, rules = {}, names = [], warning;
+let turn = 0; // of the last search, a late answer to an older one is ignored
 
 const translate = texts => texts[page.lang] ?? texts.en ?? Object.values(texts)[0];
 
@@ -62,7 +63,7 @@ async function start() {
   defaults = await read('default');
   $('country').append(...['', ...codes].map(code => new Option(code, code)));
   await selectCountry(params.get('country') ?? new Intl.Locale(navigator.language).maximize().region.toLowerCase());
-  setLanguage(params.get('lang') ?? rules.lang);
+  setLanguage(/^(cs|en)$/.test(params.get('lang')) ? params.get('lang') : rules.lang);
   showCountry();
 }
 
@@ -111,11 +112,6 @@ async function findAddress(position) {
   return joinAddress(border, await getAddress(position, 17));
 }
 
-function getArea() {
-  if (rules.area === 'postcode' && address.postcode) return { code: address.postcode };
-  return findArea(address, rules.areas) ?? (rules.area === 'iso' ? isoArea(address) : null);
-}
-
 async function findPlace(text) {
   const country = $('country').value && `&countrycodes=${$('country').value}`;
   const res = await fetch(`${NOMINATIM}/search?format=jsonv2&limit=1${country}&q=${encodeURIComponent(text)}`);
@@ -154,6 +150,7 @@ function showError(id) {
 }
 
 async function pick(picked) {
+  turn++;
   position = picked;
   shifted = shift(picked);
   marker.setLatLng(picked).addTo(map);
@@ -174,7 +171,7 @@ async function pick(picked) {
     return;
   }
 
-  area = getArea();
+  area = getArea(address, rules);
   $('area').value = area?.code ?? '';
   $('ask-area').hidden = area !== null;
   $('edit').open = area === null;
@@ -195,18 +192,10 @@ async function pick(picked) {
   namesakes = same ?? {};
   $('loading').hidden = true;
   $('result').hidden = false;
+  warning = !found
+    ? { cs: 'Místa v okolí se nepodařilo načíst.', en: 'Nearby places could not be loaded.' }
+    : !same && { cs: 'Jedinečnost jména v oblasti se nepodařilo ověřit.', en: 'Could not verify that the name is unique in the area.' };
   suggest();
-  if (!found) {
-    $('above').textContent = translate({
-      cs: 'Místa v okolí se nepodařilo načíst.',
-      en: 'Nearby places could not be loaded.',
-    });
-  } else if (!same) {
-    $('above').textContent += translate({
-      cs: ' Jedinečnost jména v oblasti se nepodařilo ověřit.',
-      en: ' Could not verify that the name is unique in the area.',
-    });
-  }
 }
 
 const inTime = (promise, seconds) => Promise.race([promise, new Promise(done => setTimeout(done, seconds * 1000))]);
@@ -220,8 +209,7 @@ function getNames() {
 // The municipality and the hill can have the same name as another one.
 function getNamed() {
   if (!rules.town) return [];
-  const { town, from } = getNames().find(n => !n.suffix) ?? {};
-  return town ? [from ? { ...from, name: from.name } : { ...position, name: town, type: 'settlement' }] : [];
+  return getNames().filter(n => !n.suffix).map(({ town, from }) => from ?? { ...position, name: town, type: 'settlement' });
 }
 
 // Offers names, but keeps the one that somebody has already chosen.
@@ -250,10 +238,10 @@ function suggest() {
     return option;
   }));
   const hill = landmarks.find(l => l.below > 20);
-  $('above').textContent = hill ? translate({
+  $('above').textContent = [hill && {
     cs: `Kopec ${hill.name} je o ${hill.below} m výše, proto není v nabídce.`,
     en: `${hill.name} is ${hill.below} m higher, so it is not offered.`,
-  }) : '';
+  }, warning].filter(Boolean).map(translate).join(' ');
   if (edited) render();
   else use(roomName() ?? names[0] ?? { place: '', suffix: '' });
 }
@@ -389,11 +377,12 @@ map.on('click', event => {
 });
 
 $('country').onchange = async () => {
-  position = null; // stops a search that is still running
+  turn++; // stops a search that is still running
+  position = null;
   $('loading').hidden = $('result').hidden = $('setup').hidden = true;
   marker.remove();
   await selectCountry($('country').value);
-  setLanguage(rules.lang ?? 'en');
+  setLanguage(rules.lang);
   updateLink();
   showCountry();
 };
@@ -431,28 +420,30 @@ $('where').ontoggle = () => {
 };
 
 $('locate').onclick = () => {
+  const mine = ++turn;
   position = null;
   showLoading('here');
   navigator.geolocation.getCurrentPosition(({ coords }) => {
-    if (!position) goTo({ lat: coords.latitude, lon: coords.longitude });
+    if (mine === turn) goTo({ lat: coords.latitude, lon: coords.longitude });
   }, error => {
-    if (!position) showError(error.code === error.PERMISSION_DENIED ? 'denied' : 'unlocated');
+    if (mine === turn) showError(error.code === error.PERMISSION_DENIED ? 'denied' : 'unlocated');
   }, { timeout: 15000, maximumAge: 60000 });
 };
 
 $('search').onsubmit = async event => {
   event.preventDefault();
   const text = $('position').value;
+  const mine = ++turn;
   position = null;
   showLoading('place');
   try {
     const there = parsePosition(text) ?? await findPlace(text);
-    if (position) return; // clicked the map meanwhile
+    if (mine !== turn) return;
     if (there) goTo(there);
     else showError('failed');
   } catch (err) {
     console.error(err);
-    if (!position) showError('offline');
+    if (mine === turn) showError('offline');
   }
 };
 

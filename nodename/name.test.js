@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { applyRules, findArea, isoArea, joinAddress, suggestNames, slug, label, nodeName, parsePosition } = require('./name.js');
+const { applyRules, getArea, findArea, isoArea, joinAddress, suggestNames, slug, label, nodeName, parsePosition } = require('./name.js');
 const { KINDS, readLandmarks, countNamesakes } = require('./landmarks.js');
 
 const zdar = {
@@ -25,6 +25,15 @@ test('area by default', () => {
   assert.deepEqual(isoArea({ state: 'Hessen', 'ISO3166-2-lvl4': 'DE-HE' }), { code: 'HE', name: 'Hessen' });
   const milan = { county: 'Milano', 'ISO3166-2-lvl6': 'IT-MI', state: 'Lombardia', 'ISO3166-2-lvl4': 'IT-25' };
   assert.deepEqual(isoArea(milan), { code: 'MI', name: 'Milano' });
+});
+
+test('area by the rules of the country', () => {
+  const address = { city: 'Halden', postcode: '1040', state: 'Hessen', 'ISO3166-2-lvl4': 'DE-HE' };
+  assert.equal(getArea(address, { area: 'iso', areas: { 1040: 'W04' } }).code, 'W04');
+  assert.equal(getArea(address, { area: 'postcode' }).code, '1040');
+  assert.equal(getArea(address, { area: 'iso' }).code, 'HE');
+  assert.equal(getArea(address, { area: 'ask' }), null);
+  assert.equal(getArea({}, { area: 'postcode' }), null);
 });
 
 const vysocina = { code: 'VYS', name: 'Kraj Vysočina' };
@@ -131,9 +140,9 @@ test('hill', () => {
   assert.deepEqual(names(zdar, vysocina, [hill(90, 12), settlement('Radňovice')]), ['Zdar-HarusuvKope', 'Zdar']);
   assert.deepEqual(names(zdar, vysocina, [hill(90, 35)]), ['Zdar']);
   assert.deepEqual(names(zdar, vysocina, [{ ...hill(9), name: 'Žďár' }, settlement('Žďár')]), ['Zdar']);
-  assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, [hill(400, 5)]), ['Blucina']);
+  assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, [hill(400)]), ['Blucina']);
   assert.deepEqual(names(zdar, vysocina, [hill(3000)]), ['Zdar']);
-  assert.deepEqual(names(zdar, vysocina, [{ ...hill(9), name: 'Skalka' }], { namesakes: { Skalka: 2 } }), ['Skalka-Zdar', 'Zdar']);
+  assert.deepEqual(names(zdar, vysocina, [{ ...hill(9), name: 'Skalka' }], { namesakes: { Skalka: 2 } }), ['Zdar-Skalka', 'Zdar']);
 });
 
 test('known landmark outside settlements', () => {
@@ -151,6 +160,30 @@ test('known landmark outside settlements', () => {
   const rock = { type: 'peak', name: 'Malá skála', distance: 80 };
   assert.equal(first({ village: 'Troskovice' }, rock, trosky), 'Trosky');
   assert.equal(first({ village: 'Troskovice' }, trosky, { ...rock, name: 'Kozákov', knownAs: 'Kozákov' }), 'Kozakov');
+});
+
+test('unknown hill replaces the town only where nothing else is', () => {
+  const hill = { type: 'peak', name: 'Kostelík', distance: 80 };
+  const village = distance => ({ ...settlement('Kladruby'), isVillage: true, distance });
+  const list = (...landmarks) => names({ village: 'Kladruby' }, { code: 'STC' }, landmarks);
+  assert.equal(list(hill, village(1100))[0], 'Kostelik');
+  assert.equal(list(hill, village(700), spot('water', 'Broďák', 300))[0], 'Kladruby-Brodak');
+  assert.equal(list({ ...hill, knownAs: 'Kostelík' }, village(700))[0], 'Kostelik');
+  const more = names({ village: 'Kladruby' }, { code: 'STC' }, [hill], { namesakes: { Kostelík: 2 } });
+  assert.ok(more.every(name => name.startsWith('Kladruby')), more.join());
+  assert.equal(names({ village: 'Kladruby' }, { code: 'STC' }, [{ ...hill, knownAs: 'Kostelík', below: 35 }])[0], 'Kladruby');
+});
+
+test('the town is not repeated in the place', () => {
+  const list = (town, ...landmarks) => names({ city: town }, { code: 'XXX' }, landmarks);
+  const border = name => ({ type: 'quarter', name, level: 10 });
+  assert.deepEqual(list('Brno', border('Město Brno')), ['Brno']);
+  assert.deepEqual(names({ city: 'Brno', suburb: 'Staré Brno' }, { code: 'JMK' }, [border('Staré Brno')]), ['Brno-StareBrno', 'Brno']);
+  assert.deepEqual(list('Plzeň', spot('place', 'Magistrát města Plzně', 90)), ['Plzen-Magistrat', 'Plzen']);
+  assert.deepEqual(list('Ostrava', spot('place', 'TJ Ostrava', 90)), ['Ostrava']);
+  assert.equal(list('Halle (Saale)', spot('place', 'Stadtpark Halle (Saale)', 90))[0], 'Halle-Stadtpark');
+  assert.doesNotThrow(() => list('Lhota (', spot('place', 'Park Lhota (', 90)));
+  assert.doesNotThrow(() => list('Frýdek-Místek', spot('place', 'Park Frýdek-Místek', 90)));
 });
 
 test('lake', () => {
@@ -249,6 +282,8 @@ test('landmarks from OpenStreetMap', () => {
   const here = { lat: 50, lon: 14 };
   const area = (id, lat, size, tags) => ({ type: 'way', id, tags, bounds: { minlat: lat, minlon: 14, maxlat: lat + size, maxlon: 14 } });
   const read = elements => readLandmarks({ elements }, here, ['man_made=mast']);
+  assert.notEqual(read([{ type: 'node', id: 1, ...here, tags: { natural: 'peak', man_made: 'mast' } }])[0]?.type, 'peak');
+  assert.notEqual(read([{ type: 'node', id: 1, ...here, tags: { natural: 'water', water: 'river', name: 'Labe', wikidata: 'Q1' } }])[0]?.type, 'water');
   const elements = [
     { type: 'way', id: 1 },
     area(1, 49.99, .02, { aeroway: 'aerodrome', name: 'Letiště Jihlava', wikipedia: 'cs:Letiště Jihlava' }),
@@ -313,6 +348,7 @@ test('countries', () => {
 });
 
 test('slug', () => {
+  assert.equal(slug('Þórshöfn Seyðisfjörður Schœneck Iğdır'), 'ThorshofnSeydisfjordurSchoeneckIgdir');
   assert.equal(slug('Žďár nad Sázavou'), 'ZdarNadSazavou');
   assert.equal(slug('Łódź / Süd 🐓'), 'LodzSud');
   assert.equal(slug('BLUCINA'), slug('blucina'));
@@ -329,6 +365,7 @@ test('name', () => {
 });
 
 test('long names fit an advert and keep the suffix', () => {
+  assert.equal(nodeName({ country: 'CZ', area: 'JMK', place: 'Brno', suffix: 'Abcdefghijklmnop' }), 'CZ-JMK-Brno-Abcdefghijk');
   const name = nodeName({ country: 'CZ', area: 'VYS', place: 'Velké Meziříčí', suffix: 'West' });
   assert.equal(name, 'CZ-VYS-VelkeMeziri-West');
   assert.equal(name.length, 23);

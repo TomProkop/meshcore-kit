@@ -9,11 +9,11 @@ As of 2026-12-25. Sources: [wiki](https://meshcore.cz), [Telegram](https://t.me/
 | [mesh-cz/MeshCore-Czech](https://github.com/mesh-cz/MeshCore-Czech) | repeater firmware with health reports and flood protection, replaced MeshCore-WaMi |
 | [mesh-cz/LDFU](https://github.com/mesh-cz/LDFU) | firmware updates over LoRa |
 | [TeTeHacko/MeshCore-TTH](https://github.com/TeTeHacko/MeshCore-TTH) | firmware fork: antispam, OTA, power saving |
-| [recrof/meshcore-forwarder](https://github.com/recrof/meshcore-forwarder) | bridge between two radio settings, links CZ and SK |
+| [recrof/meshcore-forwarder](https://github.com/recrof/meshcore-forwarder) | bridge between two radio settings, see [transit.md](transit.md#projects-and-proposals) |
 | [recrof/drone_meshcore_updater](https://github.com/recrof/drone_meshcore_updater) | flashes repeaters from a drone |
 | [meshcore-cz/meshcore-go](https://github.com/meshcore-cz/meshcore-go), [meshpkt](https://github.com/meshcore-cz/meshpkt) | Go toolkit and packet codec |
 | [meshcore-cz/hopback](https://github.com/meshcore-cz/hopback) | tests whether a node is reachable in both directions |
-| [meshcore-cz/meshcore-regions-dev](https://github.com/meshcore-cz/meshcore-regions-dev) | corridors across several regions, an experiment |
+| [meshcore-cz/meshcore-regions-dev](https://github.com/meshcore-cz/meshcore-regions-dev) | experiment, see [transit.md](transit.md#projects-and-proposals) |
 | [sesivany/meshy](https://codeberg.org/sesivany/meshy) | client for Linux, ported to macOS, Windows and Android |
 | [kybl/meshcore-signal-tester](https://github.com/kybl/meshcore-signal-tester) | signal testing on web and Android |
 | [Mattes22/MeshCoreServicer](https://github.com/Mattes22/MeshCoreServicer) | desktop repeater management |
