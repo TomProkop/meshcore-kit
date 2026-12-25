@@ -71,26 +71,6 @@
 
   <div id="result" hidden>
     <h2 class="step"><span lang="cs">Jak se bude jmenovat?</span><span lang="en">What will it be called?</span></h2>
-    <label id="ask-area">
-      <span lang="cs">Kód oblasti, který mají v názvu repeatery v okolí</span>
-      <span lang="en">Area code that repeaters around you have in their names</span>
-      <input id="area" maxlength="8" autocomplete="off">
-    </label>
-    <label>
-      <span lang="cs">Obec nebo kopec, stačí zkráceně</span>
-      <span lang="en">Town or hill, a short form will do</span>
-      <input id="place" autocomplete="off">
-    </label>
-    <label>
-      <span lang="cs">Přípona, nepovinná. Rozliší víc uzlů v jedné obci: čtvrť, budova, Room u room serveru nebo začátek veřejného klíče.</span>
-      <span lang="en">Suffix, optional. Tells apart more nodes in one town: quarter, building, Room for a room server or the start of the public key.</span>
-      <input id="suffix" maxlength="12" autocomplete="off">
-    </label>
-    <p id="unnamed">
-      <span lang="cs">Vyplň to a dostaneš jméno i příkazy.</span>
-      <span lang="en">Fill this in to get the name and the commands.</span>
-    </p>
-
     <div id="named">
       <output id="name"></output>
       <p id="meaning"></p>
@@ -104,9 +84,35 @@
       </p>
       <p class="check">
         <a target="_blank"><span lang="cs">Podívej se, jestli už takové jméno někdo nemá.</span><span lang="en">Check that nobody uses the name yet.</span></a>
-        <span lang="cs">Kdyby ano, přidej příponu.</span><span lang="en">If somebody does, add a suffix.</span>
+        <span lang="cs">Kdyby ano, vyber jiné.</span><span lang="en">If somebody does, pick another.</span>
       </p>
+    </div>
 
+    <p id="choices"></p>
+    <p id="unnamed">
+      <span lang="cs">Tady neznám kód oblasti. Doplň ho a dostaneš jméno i příkazy.</span>
+      <span lang="en">I do not know the area code here. Fill it in to get the name and the commands.</span>
+    </p>
+    <details id="edit">
+      <summary><span lang="cs">Napsat ručně</span><span lang="en">Type it yourself</span></summary>
+      <label id="ask-area">
+        <span lang="cs">Kód oblasti, který mají v názvu repeatery v okolí</span>
+        <span lang="en">Area code that repeaters around you have in their names</span>
+        <input id="area" maxlength="8" autocomplete="off">
+      </label>
+      <label>
+        <span lang="cs">Obec nebo kopec, stačí zkráceně</span>
+        <span lang="en">Town or hill, a short form will do</span>
+        <input id="place" autocomplete="off">
+      </label>
+      <label>
+        <span lang="cs">Přípona, nepovinná. Rozliší víc uzlů v jedné obci: čtvrť, budova, Room u room serveru nebo začátek veřejného klíče.</span>
+        <span lang="en">Suffix, optional. Tells apart more nodes in one town: quarter, building, Room for a room server or the start of the public key.</span>
+        <input id="suffix" maxlength="12" autocomplete="off">
+      </label>
+    </details>
+
+    <div id="setup">
       <h2 class="step"><span lang="cs">Zkopíruj do něj příkazy</span><span lang="en">Copy the commands into it</span></h2>
       <p lang="cs">Zadávej je po jednom. Přes USB na <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> v&nbsp;části Console, na dálku v&nbsp;aplikaci přes Manage a Command Line.</p>
       <p lang="en">Enter them one by one. Over USB at <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> in the Console, remotely in the app under Manage, Command Line.</p>
@@ -161,5 +167,6 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
   integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin></script>
 <script src="name.js"></script>
+<script src="landmarks.js"></script>
 <script src="app.js"></script>
 </html>

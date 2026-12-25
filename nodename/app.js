@@ -1,4 +1,4 @@
-const GEOCODER = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=und';
+const GEOCODER = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=und';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -11,7 +11,8 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
 }).addTo(map);
 
-let position, address, area;
+const hills = L.layerGroup().addTo(map);
+let position, address, area, landmarks, edited;
 let rules = {}; // of the selected country
 
 const translate = texts => texts[page.lang] ?? texts.en ?? Object.values(texts)[0];
@@ -69,6 +70,8 @@ async function pick(picked) {
   position = picked;
   marker.setLatLng(picked).addTo(map);
   $('result').hidden = $('failed').hidden = true;
+  hills.clearLayers();
+  const nearby = findLandmarks(picked);
   try {
     const found = await getAddress(picked);
     if (position !== picked) return; // clicked elsewhere meanwhile
@@ -83,10 +86,47 @@ async function pick(picked) {
   area = findArea(address, rules.areas) ?? isoArea(address);
   $('area').value = area?.code ?? '';
   $('ask-area').hidden = area !== null;
-  $('place').value = suggestPlace(address, area);
-  $('suffix').value = kind() === 'room' ? 'Room' : '';
+  $('edit').open = area === null;
+  landmarks = [];
+  edited = false;
+  suggest();
   $('result').hidden = false;
+
+  const found = await nearby;
+  if (position !== picked) return;
+  landmarks = found;
+  showHills();
+  suggest();
+}
+
+// Offers names, but keeps the one that somebody has already chosen.
+function suggest() {
+  const names = suggestNames(address, area, landmarks);
+  $('choices').replaceChildren(...names.slice(0, 7).map(name => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = (name.hill ? '⛰ ' : '') + slug(`${name.place} ${name.suffix}`);
+    button.onclick = () => {
+      edited = true;
+      use(name);
+    };
+    return button;
+  }));
+  if (edited) render();
+  else use(names[0] ?? { place: '', suffix: '' });
+}
+
+function use({ place, suffix }) {
+  $('place').value = place;
+  $('suffix').value = kind() === 'room' ? `${suffix} Room`.trim() : suffix;
   render();
+}
+
+function showHills() {
+  for (const { name, elevation, lat, lon } of landmarks.filter(l => l.type === 'peak').slice(0, 8)) {
+    L.circleMarker([lat, lon], { radius: 4, interactive: false }).addTo(hills)
+      .bindTooltip(document.createTextNode(elevation ? `${name} ${elevation} m` : name), { permanent: true, direction: 'top' });
+  }
 }
 
 function render() {
@@ -95,6 +135,7 @@ function render() {
   const suffix = $('suffix').value;
   $('named').hidden = !code || !slug(place);
   $('unnamed').hidden = !$('named').hidden;
+  $('setup').hidden = $('named').hidden;
   if ($('named').hidden) return;
 
   const name = nodeName({ country: address.country_code, area: code, place, suffix });
@@ -102,6 +143,7 @@ function render() {
   $('meaning').textContent = [address.country, area?.name, place, suffix].filter(Boolean).join(' · ');
   $('length').textContent = `${name.length}/${MAX_BYTES}`;
   $('cut').hidden = name.includes(slug(place));
+  for (const button of $('choices').children) button.ariaPressed = name.endsWith(`-${button.textContent.replace('⛰ ', '')}`);
   document.querySelector('.check').hidden = !rules.analyzer;
   document.querySelector('.check a').href = `${rules.analyzer}/#/nodes?search=${name}`;
   $('commands').replaceChildren(...commands(name));
@@ -188,8 +230,8 @@ for (const radio of document.querySelectorAll('[name=kind]')) {
   radio.onchange = () => {
     $('fixed').hidden = kind() === 'companion';
     $('companion').hidden = !$('fixed').hidden;
-    $('suffix').value = kind() === 'room' ? 'Room' : '';
-    if (!$('result').hidden) render();
+    edited = false;
+    if (!$('result').hidden) suggest();
     map.invalidateSize();
     if (!position) showCountry();
   };
@@ -206,5 +248,6 @@ $('search').onsubmit = event => {
   else $('failed').hidden = false;
 };
 
+$('edit').oninput = () => edited = true;
 $('result').oninput = render;
 start();

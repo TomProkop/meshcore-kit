@@ -21,6 +21,9 @@ label { display: block; margin: .75rem 0 }
 #name { display: block; margin-top: 1rem; font: 600 1.6rem ui-monospace, monospace; overflow-wrap: anywhere }
 #meaning { margin: 0; opacity: .75 }
 #meaning + .note { margin-top: .25rem }
+#choices button { margin: 0 .25rem .4rem 0 }
+#choices [aria-pressed=true] { border-color: currentColor }
+summary { cursor: pointer }
 #steps a { display: inline-block; margin-right: 1rem }
 
 #commands { padding: 0; list-style: none }

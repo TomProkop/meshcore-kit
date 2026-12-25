@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { findArea, isoArea, suggestPlace, slug, nodeName, parsePosition } = require('./name.js');
+const { findArea, isoArea, suggestNames, slug, nodeName, parsePosition } = require('./name.js');
 
 const zdar = {
   suburb: 'Žďár nad Sázavou 6', town: 'Žďár nad Sázavou',
@@ -24,17 +24,43 @@ test('area by default', () => {
   assert.deepEqual(isoArea(milan), { code: 'MI', name: 'Milano' });
 });
 
-test('place', () => {
-  const region = { code: 'VYS', name: 'Kraj Vysočina' };
-  assert.equal(suggestPlace(zdar, region), 'Žďár');
-  assert.equal(suggestPlace({ town: 'Velké Meziříčí' }, region), 'Velké Meziříčí');
-  assert.equal(suggestPlace({ suburb: 'Altstadt', city: 'Frankfurt am Main' }, null), 'Frankfurt');
+const vysocina = { code: 'VYS', name: 'Kraj Vysočina' };
+const prague = { code: 'PHA', name: 'Praha' };
+const names = (...args) => suggestNames(...args).map(n => slug(`${n.place} ${n.suffix}`));
+
+test('town', () => {
+  assert.deepEqual(names(zdar, vysocina), ['Zdar']);
+  assert.deepEqual(names({ town: 'Beroun', suburb: 'Zavadilka' }, { code: 'STC' }), ['Beroun', 'Beroun-Zavadilka']);
 });
 
-test('place in a city that is its own area', () => {
-  const prague = { code: 'PHA', name: 'Praha' };
-  assert.equal(suggestPlace({ quarter: 'Klíčov', suburb: 'Praha 9', city: 'Praha' }, prague), 'Klíčov');
-  assert.equal(suggestPlace({ suburb: 'Praha 9', city: 'Praha' }, prague), 'Praha');
+test('hill', () => {
+  const hill = distance => [{ type: 'peak', name: 'Harusův kopec', distance }];
+  assert.deepEqual(names(zdar, vysocina, hill(90)), ['Harusuv-Kopec', 'Zdar']);
+  assert.deepEqual(names(zdar, vysocina, hill(900)), ['Zdar', 'Harusuv-Kopec']);
+  assert.deepEqual(names(zdar, vysocina, hill(3000)), ['Zdar']);
+});
+
+test('village that belongs to a town', () => {
+  assert.deepEqual(names({ neighbourhood: 'Sychotín', village: 'Rudka', town: 'Kunštát' }, { code: 'JMK' }),
+    ['Rudka', 'Kunstat-Rudka', 'Rudka-Sychotin']);
+});
+
+test('city', () => {
+  const brno = { road: 'Úvoz', suburb: 'Staré Brno', borough: 'Brno-střed', city: 'Brno' };
+  assert.deepEqual(names(brno, { code: 'JMK' }), ['Stare-Brno', 'Brno-Stred', 'Brno-Uvoz', 'Brno']);
+  assert.deepEqual(names({ road: '2031', village: 'Plzeň 5-Křimice', city: 'Plzeň' }, { code: 'PLZ' }), ['Plzen-Krimice', 'Plzen']);
+});
+
+test('city with a long name', () => {
+  assert.deepEqual(names({ suburb: 'Kukleny', city: 'Hradec Králové' }, { code: 'HKK' }), ['HK-Kukleny', 'Hradec-Kralove']);
+  assert.deepEqual(names({ road: 'Gen. Janka', suburb: 'Mariánské Hory', city: 'Ostrava' }, { code: 'MSK' }), ['Marianske-Hory', 'Ostrava']);
+});
+
+test('city that is its own area', () => {
+  const stations = [{ type: 'station', name: 'Praha-Satalice', distance: 300 }, { type: 'station', name: 'Letňany', distance: 600 }];
+  const satalice = { road: 'Za Kapličkou', suburb: 'Praha-Satalice', city_district: 'obvod Praha 9', city: 'Praha' };
+  assert.deepEqual(names(satalice, prague, stations), ['Satalice', 'Satalice-Letnany']);
+  assert.deepEqual(names({ suburb: 'Praha 9', city: 'Praha' }, prague), ['Praha']);
 });
 
 test('countries', () => {
@@ -57,14 +83,18 @@ test('countries', () => {
 });
 
 test('slug', () => {
-  assert.equal(slug('Žďár nad Sázavou'), 'Zdar-nad-Sazavou');
+  assert.equal(slug('Žďár nad Sázavou'), 'Zdar-Nad-Sazavou');
   assert.equal(slug('Łódź / Süd 🐓'), 'Lodz-Sud');
+  assert.equal(slug('BLUCINA'), slug('blucina'));
+  assert.equal(slug('VUT fsi 2'), 'VUT-Fsi-2');
 });
 
 test('name', () => {
   const zdar = { country: 'cz', area: 'vys', place: 'Žďár' };
   assert.equal(nodeName(zdar), 'CZ-VYS-Zdar');
   assert.equal(nodeName({ ...zdar, suffix: 'Strojírny' }), 'CZ-VYS-Zdar-Strojirny');
+  assert.equal(nodeName({ ...zdar, place: 'VELKÉ meziříčí', suffix: 'a1b2' }), 'CZ-VYS-Velke-Mezir-A1B2');
+  assert.equal(nodeName({ ...zdar, place: 'Vrch svatého Kříže' }), 'CZ-VYS-Vrch-Svateho');
 });
 
 test('long names fit an advert and keep the suffix', () => {

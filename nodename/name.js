@@ -26,28 +26,72 @@ function shortTown(town) {
   return town.split(/ (?=\p{Ll})/u)[0];
 }
 
-// Where the area is the town itself, as in Prague or Vienna, a part of it says more.
-function suggestPlace(address, area) {
-  const town = address.village ?? address.town ?? address.city ?? address.municipality ?? '';
-  if (town && town !== area?.name) return shortTown(town);
-  const parts = [address.quarter, address.borough, address.suburb, address.neighbourhood];
-  return parts.find(p => p && !p.includes(town)) ?? town;
+// Names from the best one, take the first that is free. Repeaters right on
+// a hill go by the hill, others by the town, in a city by a part of it.
+function suggestNames(address, area, landmarks = []) {
+  const near = (distance, type) => landmarks.filter(l => l.distance <= distance && (l.type === 'peak') === (type === 'peak'));
+  const { city, town, municipality, village, hamlet, quarter, suburb, borough, neighbourhood, road } = address;
+  const home = city ?? village ?? hamlet ?? town ?? municipality ?? '';
+  const wider = [town, municipality].find(w => w && w !== home);
+
+  // "Praha-Kbely" and "Plzeň 5-Křimice" repeat the city, "Praha 9" says little.
+  const clean = names => names.filter(Boolean)
+    .map(n => n.startsWith(home) ? n.slice(home.length).replace(/^( \d+)?-/, '') : n)
+    .filter(n => n && !/\d/.test(n));
+  const parts = clean([quarter, suburb, city && village, borough, neighbourhood]);
+  const spots = clean([...near(700).map(l => l.name), /\p{L}{4}/u.test(road ?? '') && road]);
+
+  const space = MAX_BYTES - `CZ-${area?.code}-`.length;
+  const join = (place, detail) => {
+    if (slug(detail).includes(slug(place))) return { place: detail, suffix: '' };
+    const short = [place, city ? initials(place) : place].find(p => slug(`${p} ${detail}`).length <= space);
+    if (short) return { place: short, suffix: detail };
+    return parts.includes(detail) && slug(detail).length <= space ? { place: detail, suffix: '' } : [];
+  };
+
+  // Prague and Vienna are areas of their own, no need to repeat them.
+  const isArea = home === area?.name;
+  const place = isArea ? parts.shift() ?? home : shortTown(home);
+  const plain = { place, suffix: '' };
+  const detailed = [...parts, ...spots].flatMap(detail => join(place, detail));
+  const byTown = city && !isArea ? [...detailed, plain] : [plain, ...(wider ? [join(shortTown(wider), place)].flat() : []), ...detailed];
+
+  const hills = near(1500, 'peak').map(({ name }) => ({ place: name, suffix: '', hill: true }));
+  const onHill = hills.splice(0, near(300, 'peak').length);
+
+  const text = n => slug(`${n.place} ${n.suffix}`);
+  const names = [...onHill, ...byTown, ...hills];
+  return names.filter((n, i) => text(n) && names.findIndex(other => text(other) === text(n)) === i);
 }
 
+// Hradec Králové is HK to everybody there.
+function initials(town) {
+  const words = slug(town).split('-');
+  return words.length > 1 ? words.map(word => word[0]).join('') : town;
+}
+
+// ASCII words with a capital letter. Codes such as VUT or A1B2 stay in capitals.
 function slug(text) {
   return text
     .replace(/[ßøØłŁđĐæÆ]/g, c => LETTERS[c])
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
-    .replace(/[^A-Za-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+    .split(/[^A-Za-z0-9]+/)
+    .filter(Boolean)
+    .map(word => /\d|^[A-Z]{1,3}$/.test(word) ? word.toUpperCase() : word[0].toUpperCase() + word.slice(1).toLowerCase())
+    .join('-');
 }
 
 function nodeName({ country, area, place, suffix = '' }) {
   const head = `${country}-${area}-`.toUpperCase();
   const tail = slug(suffix) && `-${slug(suffix)}`;
-  const room = Math.max(0, MAX_BYTES - head.length - tail.length);
-  return head + slug(place).slice(0, room).replace(/-$/, '') + tail;
+  return head + cut(slug(place), MAX_BYTES - head.length - tail.length) + tail;
+}
+
+// Drops the last word when less than four letters of it would be left.
+function cut(text, length) {
+  if (text.length <= length) return text;
+  return text.slice(0, Math.max(0, length)).replace(/-[^-]{0,3}$/, '');
 }
 
 // Accepts "49.08, 16.64" as well as "49.08N, 16.64E" from Mapy.com.
@@ -59,4 +103,4 @@ function parsePosition(text) {
   return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
 }
 
-if (typeof module !== 'undefined') module.exports = { findArea, isoArea, suggestPlace, slug, nodeName, parsePosition };
+if (typeof module !== 'undefined') module.exports = { findArea, isoArea, suggestNames, slug, nodeName, parsePosition };
