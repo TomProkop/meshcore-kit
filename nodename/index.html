@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>MeshCore node name</title>
+<style>
+  :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif }
+  body { max-width: 30rem; margin: 2rem auto; padding: 0 1rem }
+  label { display: block; margin-top: 1rem }
+  input, button { font: inherit; padding: .4rem; box-sizing: border-box }
+  input { width: 100% }
+  button { margin-top: .5rem }
+  pre { padding: 1rem; border: 1px solid; overflow-x: auto; user-select: all }
+  small { opacity: .75 }
+</style>
+
+<h1>MeshCore node name</h1>
+<form id="lookup">
+  <label>Position
+    <input id="position" placeholder="49.0553, 16.6445" required>
+  </label>
+  <button>Look up</button>
+  <button type="button" id="locate">Use my position</button>
+</form>
+<p id="status" role="status"></p>
+
+<form id="parts" hidden>
+  <label>Area
+    <input id="area" list="areas" autocomplete="off">
+    <datalist id="areas"></datalist>
+  </label>
+  <label>Place, hill or building
+    <input id="place">
+  </label>
+  <label>Public key, only if the name is taken
+    <input id="key" pattern="[0-9a-fA-F]{4,}" autocomplete="off">
+  </label>
+  <pre id="commands"></pre>
+  <a id="check" hidden>Is the name free? Check the Czech analyzer.</a>
+</form>
+<small>
+  The position is sent to OpenStreetMap to find the area. Place names ©
+  <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, area codes from
+  <a href="https://github.com/marcelverdult/meshcore-regions">meshcore-regions</a>.
+</small>
+
+<script src="name.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const CATALOG = 'https://raw.githubusercontent.com/marcelverdult/meshcore-regions/main/regions';
+let country = '';
+let regions = [];
+
+async function getJson(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${new URL(url).host} returned ${res.status}`);
+  return res.json();
+}
+
+async function lookup({ lat, lon }) {
+  const { address, error } = await getJson(
+    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=und&lat=${lat}&lon=${lon}`);
+  if (error) throw new Error('No country at this position');
+
+  country = address.country_code;
+  regions = (await getJson(`${CATALOG}/${country}.json`)).regions ?? [];
+  $('areas').replaceChildren(...regions.map(r => new Option(r.name, r.code.slice(3).toUpperCase())));
+
+  const iso = areaFromIso(address['ISO3166-2-lvl4'] ?? '');
+  $('area').value = isListed(iso) ? iso : '';
+  $('area').placeholder = iso;
+  $('place').value = address.village ?? address.suburb ?? address.town ?? address.city ?? address.municipality ?? '';
+}
+
+const isListed = area => regions.some(r => r.code === `${country}-${area.toLowerCase()}`);
+
+function render() {
+  const area = $('area').value.trim();
+  const place = $('place').value;
+  const ready = area && slug(place) && $('key').validity.valid;
+  $('status').textContent = area ? '' : `Pick the area code repeaters around you use in ${country.toUpperCase()}.`;
+  $('commands').hidden = !ready;
+  $('check').hidden = !ready || country !== 'cz';
+  if (!ready) return;
+
+  const name = nodeName({ country, area, place, key: $('key').value });
+  $('check').href = `https://analyzer.meshcore.cz/#/nodes?search=${name}`;
+  const lines = [`set name ${name}`];
+  if (isListed(area)) {
+    lines.push(`region put ${country}`, `region put ${country}-${area.toLowerCase()} ${country}`, 'region save');
+  }
+  $('commands').textContent = lines.join('\n');
+}
+
+$('lookup').onsubmit = async event => {
+  event.preventDefault();
+  $('parts').hidden = true;
+  const position = parsePosition($('position').value);
+  if (!position) return $('status').textContent = 'Enter latitude and longitude.';
+  $('status').textContent = 'Looking up…';
+  try {
+    await lookup(position);
+    $('parts').hidden = false;
+    render();
+  } catch (err) {
+    $('status').textContent = err.message;
+  }
+};
+
+$('locate').onclick = () => navigator.geolocation.getCurrentPosition(
+  ({ coords }) => {
+    $('position').value = `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`;
+    $('lookup').requestSubmit();
+  },
+  err => $('status').textContent = err.message);
+
+$('parts').oninput = render;
+$('parts').onsubmit = event => event.preventDefault();
+</script>
+</html>
