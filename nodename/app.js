@@ -30,6 +30,15 @@ const ORIGIN = {
   building: { cs: 'budova', en: 'building' },
 };
 
+// Networks in Europe that do not hear each other, from the presets in the app.
+const NETWORKS = {
+  EU: '869.618,62.5,8,8',
+  CZ: '869.432,62.5,7,5',
+  SK: '869.618,62.5,7,5',
+  HU: '869.618,62.5,7,5',
+  NL: '869.618,62.5,7,5',
+};
+
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const page = document.documentElement;
@@ -42,7 +51,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 }).addTo(map);
 
 const hills = L.layerGroup().addTo(map);
-let position, shifted, address, area, landmarks, namesakes, showAll, edited;
+let position, shifted, address, area, landmarks, namesakes, showAll, edited, home;
 let rules = {}; // of the selected country
 
 const translate = texts => texts[page.lang] ?? texts.en ?? Object.values(texts)[0];
@@ -86,12 +95,27 @@ async function selectCountry(code) {
   $('default-rules').hidden = !$('own-rules').hidden;
   $('file').textContent = `countries/${code}.json`;
   $('file').href = `https://github.com/TomProkop/meshcore-kit/blob/master/countries/${code}.json`;
+  showHome(NETWORKS[code.toUpperCase()] ? code.toUpperCase() : 'EU');
   showStatus();
   showKind();
   for (const link of document.querySelectorAll('[data-guide]')) {
     link.href = rules.guides?.[link.dataset.guide] ?? '';
     link.closest('p').hidden = !rules.guides?.[link.dataset.guide];
   }
+}
+
+// Side A is the network of the country, unless somebody picks another one.
+function showHome(network) {
+  if (network === home) return;
+  home = network;
+  $('side-a').value = home;
+  $('side-b').value = home === 'EU' ? 'CZ' : 'EU';
+  showSides();
+}
+
+function showSides() {
+  for (const option of $('side-a').options) option.disabled = option.value === $('side-b').value;
+  for (const option of $('side-b').options) option.disabled = option.value === $('side-a').value;
 }
 
 // A forwarded link opens with the same country and language. The position
@@ -196,6 +220,7 @@ function getNames() {
   // Whoever shifts the position does not want the street in the name either.
   const known = isExact() ? address : { ...address, road: undefined };
   return suggestNames(known, area, landmarks, {
+    reserved: kind() === 'forwarder' ? '-EU'.length : 0,
     short: rules.short,
     namesakes,
   });
@@ -283,17 +308,21 @@ function render() {
   document.querySelector('#where output').textContent = '';
   if ($('named').hidden) return;
 
-  const name = nodeName({ country: address.country_code, area: code, place, suffix });
-  $('name').textContent = document.querySelector('#where output').textContent = name;
+  const parts = { country: address.country_code, area: code, place, suffix };
+  const name = nodeName(parts);
+  const names = kind() !== 'forwarder' ? [name] : sides().map(side =>
+    nodeName({ ...parts, suffix: [suffix, side].filter(Boolean).join('-') }));
+  $('name').textContent = names.join('\n');
+  document.querySelector('#where output').textContent = names.join(', ');
   $('meaning').textContent = [address.country, area?.name, place, suffix].filter(Boolean).join(' · ');
-  $('length').textContent = `${name.length}/${MAX_BYTES}`;
-  $('cut').hidden = name.includes(slug(place));
+  $('length').textContent = `${names[0].length}/${MAX_BYTES}`;
+  $('cut').hidden = names[0].includes(slug(place));
   for (const button of $('choices').children) {
     button.ariaPressed = label({ place, suffix }) === button.value;
   }
   document.querySelector('.check').hidden = !rules.analyzer;
   document.querySelector('.check a').href = `${rules.analyzer}/#/nodes?search=${encodeURIComponent(name)}`;
-  $('commands').replaceChildren(...commands(name));
+  $('commands').replaceChildren(...commands(names));
   $('old-firmware').hidden = !regions().length;
   $('steps').replaceChildren(...(rules.steps ?? []).map(step => showStep(step, name)));
 }
@@ -304,6 +333,7 @@ function showKind() {
 }
 
 const kind = () => document.querySelector('[name=kind]:checked').value;
+const sides = () => [$('side-a').value, $('side-b').value];
 
 // Room servers do not relay unless told to, so regions are for repeaters.
 function regions() {
@@ -311,23 +341,27 @@ function regions() {
   return (rules.regions ?? []).map(region => region.replace('{area}', area.code.toLowerCase()));
 }
 
-function commands(name) {
+function commands(names) {
   const { lat, lon } = isExact() ? position : shifted;
-  const rows = [
-    row('name', `set name ${name}`),
+  const rows = kind() === 'forwarder' ? sides().flatMap((network, i) => [
+    row('side', `set name.${'ab'[i]} ${names[i]}`, 'AB'[i]),
+    row('radio', `set radio.${'ab'[i]} ${NETWORKS[network]}`, network),
+  ]) : [row('name', `set name ${names[0]}`)];
+  rows.push(
     row('lat', `set lat ${lat.toFixed(4)}`),
     row('lon', `set lon ${lon.toFixed(4)}`),
-  ];
+  );
   for (const region of regions()) rows.push(row('region', `region put ${region}`, region.split(' ')[0]));
   if (regions().length) rows.push(row('save', 'region save'));
+  if (kind() === 'forwarder') rows.push(row('reboot', 'reboot'));
   return rows;
 }
 
-function row(kind, command, region) {
+function row(kind, command, detail) {
   const code = document.createElement('code');
   code.textContent = command;
   const help = $('help').content.querySelector(`[data-for=${kind}]`).cloneNode(true);
-  if (region) help.querySelector('b').textContent = region;
+  if (detail) help.querySelector('b').textContent = detail;
   const copy = $('help').content.querySelector('button').cloneNode(true);
   copy.onclick = async () => {
     await navigator.clipboard.writeText(command);
@@ -389,8 +423,21 @@ for (const radio of document.querySelectorAll('[name=kind]')) {
   radio.onchange = () => {
     $('fixed').hidden = document.querySelector('#what .next').hidden = kind() === 'companion';
     $('companion').hidden = !$('fixed').hidden;
+    $('forwarder').hidden = $('zephcore').hidden = kind() !== 'forwarder';
+    $('guides').hidden = !$('forwarder').hidden;
     edited = false;
     showKind();
+    if (!$('result').hidden) suggest();
+  };
+}
+
+for (const select of [$('side-a'), $('side-b')]) {
+  select.append(...Object.entries(NETWORKS).map(([network, settings]) => {
+    const [frequency, , sf] = settings.split(',');
+    return new Option(`${network}, ${frequency} MHz, SF${sf}`, network);
+  }));
+  select.onchange = () => {
+    showSides();
     if (!$('result').hidden) suggest();
   };
 }

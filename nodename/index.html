@@ -47,11 +47,20 @@
   <span lang="en"><b>Room server</b>, stays in one place and stores messages</span>
 </label>
 <label class="option">
+  <input type="radio" name="kind" value="forwarder">
+  <span lang="cs"><b>Forwarder</b>, propojuje dvě sítě s různým nastavením</span>
+  <span lang="en"><b>Forwarder</b>, joins two networks with different settings</span>
+</label>
+<label class="option">
   <input type="radio" name="kind" value="companion">
   <span lang="cs"><b>Companion</b>, nosím ho s sebou</span>
   <span lang="en"><b>Companion</b>, I carry it with me</span>
 </label>
 
+<div id="forwarder" hidden>
+  <label><span lang="cs">Strana A</span><span lang="en">Side A</span> <select id="side-a"></select></label>
+  <label><span lang="cs">Strana B</span><span lang="en">Side B</span> <select id="side-b"></select></label>
+</div>
 <div id="companion" hidden>
   <p lang="cs">Pojmenuj ho přezdívkou nebo volačkou. Místo do jména nedávej, zítra budeš jinde. Když jich máš víc, rozliš je, jak chceš, třeba <code>OK1ABC-2</code>.</p>
   <p lang="en">Use your nickname or callsign. Leave the place out, tomorrow you will be elsewhere. If you have more of them, tell them apart any way you like, for example <code>OK1ABC-2</code>.</p>
@@ -146,11 +155,17 @@
       <summary><span lang="cs">Zkopíruj příkazy do uzlu</span><span lang="en">Copy the commands into the node</span></summary>
       <p lang="cs">Zadávej je po jednom. Přes USB na <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> v&nbsp;části Console, na dálku v&nbsp;aplikaci přes Manage a Command Line.</p>
       <p lang="en">Enter them one by one. Over USB at <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> in the Console, remotely in the app under Manage, Command Line.</p>
+      <p id="zephcore" hidden>
+        <span lang="cs">Příkazy jsou pro <a href="https://github.com/recrof/ZephCore/blob/forwarder/docs/FORWARDER.md">ZephCore</a>, který má obě rádia v jednom uzlu, A je to vestavěné. Dokud podle návodu nepřidáš regiony a pravidla <code>fwd</code>, nic nepřenáší. Co má přenášet, domluv s oběma sítěmi. Firmware zatím není ke stažení, musíš si ho sestavit.</span>
+        <span lang="en">The commands are for <a href="https://github.com/recrof/ZephCore/blob/forwarder/docs/FORWARDER.md">ZephCore</a>, which has both radios in one node, A is the built-in one. It carries nothing until you add regions and <code>fwd</code> rules by the guide. Agree with both networks what should cross. The firmware cannot be downloaded yet, you have to build it.</span>
+      </p>
+      <div id="guides">
       <p>
         <span lang="cs">U repeateru to za tebe zvládne <a data-guide="flasher">komunitní flasher</a>, stačí mu dát jméno a polohu.</span>
         <span lang="en">For a repeater the <a data-guide="flasher">community flasher</a> can do it for you, just give it the name and position.</span>
       </p>
       <p class="guide"><a data-guide="repeater"><span lang="cs">Celý návod na repeater</span><span lang="en">Full repeater guide</span></a></p>
+      </div>
       <label class="option">
         <input type="radio" name="exact" value="yes" checked>
         <span lang="cs">Na mapě ukázat přesné místo</span>
@@ -168,6 +183,9 @@
       </p>
       <template id="help">
         <p data-for="name"><span lang="cs">jméno</span><span lang="en">name</span></p>
+        <p data-for="side"><span lang="cs">jméno strany</span><span lang="en">name of side</span> <b></b></p>
+        <p data-for="radio"><span lang="cs">nastavení sítě</span><span lang="en">settings of the network</span> <b></b></p>
+        <p data-for="reboot"><span lang="cs">restart, teprve pak se rádia přeladí</span><span lang="en">restart, the radios change only after that</span></p>
         <p data-for="lat"><span lang="cs">zeměpisná šířka</span><span lang="en">latitude</span></p>
         <p data-for="lon"><span lang="cs">zeměpisná délka</span><span lang="en">longitude</span></p>
         <p data-for="region"><span lang="cs">bude předávat zprávy určené pro</span><span lang="en">relays messages meant for</span> <b></b></p>
