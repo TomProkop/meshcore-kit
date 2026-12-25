@@ -29,7 +29,7 @@ const RADIUS = 600;
 const SETTLEMENT = /^(city|town|village|suburb|quarter)$/;
 
 // "Kinds" are tags of things that say enough even without a name, "man_made=mast".
-function landmarkQuery({ lat, lon }, kinds) {
+function landmarkQuery({ lat, lon }, kinds = []) {
   const around = metres => `(around:${metres},${lat},${lon})[name]`;
   const notable = '(length() > 300 || is_tag("wikidata") || is_tag("shop") && length() > 200)';
   return `[out:json][timeout:8];is_in(${lat},${lon})->.here;(
