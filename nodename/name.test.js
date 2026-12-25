@@ -214,7 +214,7 @@ test('city that is its own area', () => {
 
 test('interesting beats near', () => {
   const chodov = { suburb: 'Chodov', city: 'Praha' };
-  const around = [spot('stop', 'Pod Chodovem', 90, { street: true }), spot('stop', 'Komerční zóna', 150), spot('castle', 'Chodovská tvrz', 300)];
+  const around = [spot('stop', 'Pod Chodovem', 90), spot('stop', 'Komerční zóna', 150), spot('castle', 'Chodovská tvrz', 300)];
   assert.deepEqual(names(chodov, prague, around), ['Chodov-Tvrz', 'Chodov-Zona', 'Chodov']);
 });
 
@@ -294,8 +294,8 @@ test('landmarks from OpenStreetMap', () => {
     { type: 'node', id: 1, tags: { highway: 'bus_stop', name: 'Brno, Jírova' }, lat: 50.001, lon: 14 },
     { type: 'node', id: 2, tags: { natural: 'peak', name: 'Letná', ele: '231' }, lat: 50.002, lon: 14 },
   ];
-  assert.deepEqual(read(elements).map(l => [l.type, l.name, l.distance, l.street ?? null]),
-    [['place', 'Letiště Jihlava', 0, false], ['stop', 'Brno, Jírova', 111, true], ['peak', 'Letná', 223, null]]);
+  assert.deepEqual(read(elements).map(l => [l.type, l.name, l.distance]),
+    [['place', 'Letiště Jihlava', 0], ['stop', 'Brno, Jírova', 111], ['peak', 'Letná', 223]]);
 
   // Things without a name are used only when their kind says enough.
   const things = [{ man_made: 'mast' }, { man_made: 'manhole' }].map((tags, id) => ({ type: 'node', id, tags, lat: 50.001, lon: 14 }));

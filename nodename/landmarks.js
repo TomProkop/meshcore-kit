@@ -86,7 +86,6 @@ function readLandmarks({ elements }, position, kinds = []) {
   const isStreet = ({ type, tags }) => type === 'way' && tags.highway && tags.highway !== 'raceway' && tags.place !== 'square';
   const named = elements.filter(e => e.tags?.name);
   const nameless = elements.filter(e => e.tags && !e.tags.name && kindOf(e.tags));
-  const streets = new Set(named.filter(isStreet).map(e => e.tags.name));
   const plain = name => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   const stops = named.filter(e => KINDS.stop.tags.highway.includes(e.tags.highway) || KINDS.stop.tags.railway.includes(e.tags.railway)).map(e => plain(e.tags.name));
   return [...named, ...nameless].filter(e => !isStreet(e) && !UNWANTED.test(e.tags.name)).flatMap(element => {
@@ -129,7 +128,6 @@ function readLandmarks({ elements }, position, kinds = []) {
       chain: Boolean(tags.brand),
       subway: tags.station === 'subway',
       own: Boolean(tags.wikidata) && !['square', 'station'].includes(type),
-      street: type === 'stop' && streets.has(tags.name.split(/, ?/).pop()),
     };
   }).sort((a, b) => a.distance - b.distance);
 }

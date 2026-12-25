@@ -1,6 +1,22 @@
 // A 32-byte advert minus flags and position.
 const MAX_BYTES = 23;
 
+// Metres from the middle of a settlement and from a landmark, metres below a summit.
+const IN_VILLAGE = 500;
+const IN_TOWN = 1000;
+const AT_LANDMARK = 100;
+const BELOW_SUMMIT = 20;
+
+// Far and little known spots come later in the list, see "weight" in landmarks.js.
+// Their cost is multiplied by these if the name is not the whole and best one.
+const ALIAS = 1.5; // another name from the map
+const COMMON = 3; // a city has more churches and Kauflands
+const LAST_WORD = 1.5; // "Schönbrunn" of "Schlosspark Schönbrunn"
+const SURNAME = 2; // "Palacha" of "náměstí Jana Palacha"
+const LAST_NAME = 2.5; // "Jiljí" of "Kostel svatého Jiljí"
+const LAST_NOUN = 3.5; // "nemocnice" of "Dětská nemocnice"
+const CUT = 4.5; // "Elektrar" of "Jaderná elektrárna"
+
 // Letters that Unicode does not decompose into a base letter and an accent.
 const LETTERS = { ß: 'ss', ø: 'o', Ø: 'O', ł: 'l', Ł: 'L', đ: 'd', Đ: 'D', ð: 'd', Ð: 'D', þ: 'th', Þ: 'Th', æ: 'ae', Æ: 'Ae', œ: 'oe', Œ: 'Oe', ı: 'i', ħ: 'h', Ħ: 'H' };
 
@@ -58,144 +74,183 @@ function joinAddress(border, detail) {
   return { ...border, ...Object.fromEntries(keys.map(key => [key, detail[key]])), locality };
 }
 
-// "Žďár" says enough inside one area, no need for "Žďár nad Sázavou".
-const mainPart = town => strip(town).split(/[\s-]+(?=\p{Ll})/u)[0];
-
-// Names from the best one. "Namesakes" says how many other places of the area
-// have the same name as the municipality or the hill, { 'Nová Ves': 6 }.
+// Names from the best one. The rules are in naming.md. "Namesakes" says how many
+// other places of the area have the same name, { 'Nová Ves': 6 }.
 function suggestNames(address, area, landmarks = [], rules = {}) {
-  const { town, townLength, townCut, towns = {}, short = {}, words = {}, namesakes = {} } = rules;
-  const { locality, road, district, county } = address;
-  const home = townOf(address);
-  const isVillage = !address.city && (locality || !address.town) || landmarks.some(l => l.isVillage && l.name === home); // Nominatim calls Hallstatt a city
-  const city = !isVillage && address.city;
+  const here = findTown(address, area, landmarks, rules);
+  const { plain, near } = here;
+  const all = landmarks.filter(l => l.weight).flatMap(spot => spotNames(here, spot)).sort((a, b) => a.cost - b.cost);
+  const spots = all.filter(n => !n.from.far);
+  const isStop = ({ from }) => from.type === 'stop';
+  const summits = summitNames(here);
+  const isMinor = name => name.isCut && !name.from.knownAs;
 
-  // "Praha-Kbely" and "Plzeň 5-Křimice" repeat the city, "Praha 9" says little.
-  const clean = names => names.map(n => strip(n ?? '')).filter(n => /\p{L}{4}|^\p{Lu}\p{Ll}{2}$/u.test(n))
-    .map(n => {
-      const rest = n.startsWith(home) && n.slice(home.length).match(/^(?: (?:\d+|[IVX]+))?(?: ?- ?|, ?|$)(.*)/);
-      return shorten(rest ? rest[1] : n, short).replace(/(?<=\p{L}{4}.*) [-–] .*/u, '');
-    })
-    .filter(n => n && !/[\d,]/.test(n))
-    .map(n => n.replaceAll('-', ' '));
+  // The village of Pernštejn belongs to Nedvědice.
+  const [village] = clean(here, [address.locality ?? (here.isVillage ? near[0]?.name : '')]).map(name => inTown(here, name));
+  const isHome = !village || near.some(l => l.name === here.home);
+  // In a village its name is enough. Out in the fields it says little.
+  const isEnough = here.isVillage && (near.length || !landmarks.length);
+
+  // There will be more repeaters in the quarter one day, so it comes after the
+  // spots. Streets are after it, only locals know them.
+  return unique([
+    ...summits.filter(n => !isMinor(n)),
+    ...spots.filter(n => isInside(n.from)),
+    ...isEnough && plain.namesakes ? districtNames(here) : [],
+    isEnough && (isHome ? plain : !village.isCut && village),
+    ...spots.filter(n => !isStop(n)),
+    ...spots.filter(isStop),
+    village,
+    ...summits.filter(isMinor),
+    ...here.quarters.map(name => quarterName(here, name)),
+    ...clean(here, [address.road]).map(name => inTown(here, name)),
+    plain,
+    ...all.filter(n => n.from.far),
+  ].filter(n => n && label(n) && slug(n.suffix) !== n.place));
+}
+
+// The town by the rules of the country and the room that is left for the place.
+function findTown(address, area, landmarks, rules) {
+  const { town, townLength, townCut, towns = {}, namesakes = {} } = rules;
+  const { locality, suburb, quarter, borough, neighbourhood } = address;
+  const home = townOf(address);
+  const here = { address, landmarks, rules, home };
+  const settlements = landmarks.filter(l => l.type === 'settlement');
+  here.near = settlements.filter(l => l.distance <= IN_VILLAGE);
+  // Nominatim calls Hallstatt a city.
+  here.isVillage = Boolean(!address.city && (locality || !address.town)) || settlements.some(l => l.isVillage && l.name === home);
 
   // Nominatim takes the quarter whose label on the map is the nearest, so the
-  // borders from OpenStreetMap go first.
-  // "Město Žďár" is a name for the land register only, unlike Staré Brno.
-  const labels = clean([address.suburb, address.quarter, address.borough, address.neighbourhood]);
-  const borders = clean(landmarks.filter(l => l.type === 'quarter' && /^\p{Lu}/u.test(l.name)).sort((a, b) => b.level - a.level).map(l => mainPart(l.name)))
-    .filter(name => dropTown(name, home, mainPart(home)) === name || labels.includes(name));
-  const { suburb, quarter, borough, neighbourhood } = borders.length ? {} : address;
+  // borders go first, the smallest one before the others. "Město Žďár" is a name
+  // for the land register only, unlike Staré Brno.
+  const labels = clean(here, [quarter, suburb, borough, neighbourhood]);
+  const borders = landmarks.filter(l => l.type === 'quarter' && /^\p{Lu}/u.test(l.name)).sort((a, b) => b.level - a.level);
+  const official = clean(here, borders.map(l => mainPart(l.name))).filter(name => !hasTown(here, name) || labels.includes(name));
 
   // Where the area is a city or a part of it, the quarter takes the place of the town.
   const isArea = home === area?.name || new RegExp(`^\\p{Ll}+ ${literal(home)} [IVX]+$`, 'u').test(area?.name);
-  const [part] = isArea ? [...borders, ...clean([suburb, quarter, locality, borough])] : []; // Mitte, not Spandauer Vorstadt
-  const place = part ?? home;
-  const main = slug(mainPart(place));
-  const front = town ? towns[place] ?? (main.length > townLength ? main.slice(0, townCut) : main) : '';
-  const space = MAX_BYTES - `CZ-${area?.code ?? 'XXX'}-`.length;
-  const left = space - (front ? front.length + 1 : 0);
-  const plain = { place: front || cut(main, space), suffix: '', town: place, namesakes: isArea ? 0 : namesakes[home] };
+  const [part] = isArea ? [...official, ...clean(here, [suburb, quarter, locality, borough])] : []; // Mitte, not Spandauer Vorstadt
+  here.place = part ?? home;
+  here.isCity = isArea || Boolean(!here.isVillage && address.city);
+  here.quarters = (official.length ? official : labels).filter(name => name !== here.place);
 
-  // The town is always there, "Brno-Tugendhat" says more than "VilaTugendhat".
+  const main = slug(mainPart(here.place));
+  here.front = town ? towns[here.place] ?? (main.length > townLength ? main.slice(0, townCut) : main) : '';
+  here.space = MAX_BYTES - `CZ-${area?.code ?? 'XXX'}-`.length;
+  here.left = here.space - (here.front ? here.front.length + 1 : 0);
+  here.plain = { place: here.front || cut(main, here.space), suffix: '', town: here.place, namesakes: isArea ? 0 : namesakes[home] };
+  return here;
+}
+
+// "Praha-Kbely" and "Plzeň 5-Křimice" repeat the city, "Praha 9" says little.
+function clean({ home, rules }, names) {
+  return names.map(n => strip(n ?? '')).filter(n => /\p{L}{4}|^\p{Lu}\p{Ll}{2}$/u.test(n))
+    .map(n => {
+      const rest = n.startsWith(home) && n.slice(home.length).match(/^(?: (?:\d+|[IVX]+))?(?: ?- ?|, ?|$)(.*)/);
+      return shorten(rest ? rest[1] : n, rules.short).replace(/(?<=\p{L}{4}.*) [-–] .*/u, '');
+    })
+    .filter(n => n && !/[\d,]/.test(n))
+    .map(n => n.replaceAll('-', ' '));
+}
+
+const hasTown = ({ home }, name) => dropTown(name, home, mainPart(home)) !== name;
+const withoutTown = ({ home, front, place }, name) => dropTown(name, home, mainPart(home), front && place);
+
+// The town is always there, "Brno-Tugendhat" says more than "VilaTugendhat".
+function inTown(here, detail, spot = {}) {
+  const { front, place, left, landmarks, rules: { short } } = here;
+  const rest = withoutTown(here, shorten(detail, short));
+  const bare = !spot.own && spot.type !== 'station' && withoutTown(here, shorten(spot.name ?? detail, short, true));
+  const { name, penalty, isCut } = fit(rest, bare, left, isInside(spot)) ?? {};
+  if (!name || /^\S{1,3} \p{Ll} /u.test(name)) return null; // ZŠ a SŠ Kupeckého
+  if (penalty > 1 && !isCut && isVague(name) && !detail.endsWith(name) && /^\p{Lu}/u.test(name)) return null; // Areál Nový Chomutov
   // One of three parks cannot be just "Park".
-  const isShared = (word, whole) => landmarks.map(l => (l.name ?? '').toLowerCase())
-    .some(name => name.split(/[\s,-]+/).includes(word) && !name.includes(whole.toLowerCase()));
-  const drop = name => dropTown(name, home, mainPart(home), front && place);
-  const withTown = (detail, spot = {}) => {
-    const rest = drop(shorten(detail, short));
-    const bare = !spot.own && spot.type !== 'station' && drop(shorten(spot.name ?? detail, short, true));
-    const [name, penalty, isCut] = fit(rest, bare, left, isInside(spot)) ?? [];
-    if (penalty > 1 && !isCut && isVague(name) && !detail.endsWith(name) && /^\p{Lu}/u.test(name)) return null; // Areál Nový Chomutov
-    if (penalty > 2 && /^\p{Ll}/u.test(name) && isShared(name, detail)) return null;
-    if (/^\S{1,3} \p{Ll} /u.test(name ?? '')) return null; // ZŠ a SŠ Kupeckého
-    return name ? { ...front ? { place: front, suffix: name } : { place: name, suffix: '' }, town: front && place, detail, penalty, isCut } : null;
+  const isShared = landmarks.map(l => (l.name ?? '').toLowerCase())
+    .some(other => other.split(/[\s,-]+/).includes(name) && !other.includes(detail.toLowerCase()));
+  if (penalty > SURNAME && isShared) return null;
+  return { ...front ? { place: front, suffix: name } : { place: name, suffix: '' }, town: front && place, detail, penalty, isCut };
+}
+
+const isInside = spot => spot.distance === 0 && spot.own && spot.size > 100;
+
+function spotNames(here, spot) {
+  const word = kindWord(here, spot);
+  const read = (osm, i) => {
+    const [name] = spot.type === 'station' ? [stationName(here, spot, osm)] : osm === word ? [osm] : clean(here, [osm]);
+    const found = name && inTown(here, name, { ...spot, name: strip(osm) });
+    if (!found) return [];
+    const isCommon = here.isCity && (spot.chain || osm === word);
+    const cost = (spot.distance + 50) * spot.weight * found.penalty * (i ? ALIAS : 1) * (isCommon ? COMMON : 1);
+    return { ...found, detail: osm, from: spot, cost };
   };
-  // The station of a town has only the name of the town, "Žďár nad Sázavou" is
-  // "Zdar-Nadrazi" and "Praha-Vysočany" is "Vysocany-Nadrazi".
-  const nameStation = ({ subway }, name) => {
-    const word = words[subway ? 'station=subway' : 'railway=station'];
-    const rest = drop(clean([name])[0] ?? '');
-    if (rest.includes(word) && slug(rest).length <= left) return rest;
-    if (!rest || rest.includes(word) || /^\p{Ll}{1,3} /u.test(rest)) return word; // Vyškov na Moravě
-    const full = `${word} ${rest}`;
-    return slug(full).length <= left ? full : rest;
-  };
-  const isInside = spot => spot.distance === 0 && spot.own && spot.size > 100;
-  // A nameless transmitter is "Vysílač" if it is close or the only one around.
-  const kindOf = ({ type, kind, distance }) => {
-    const isOnly = landmarks.filter(l => l.kind && words[l.kind] === words[kind]).length === 1;
-    return type !== 'station' && (isOnly || distance <= 100) ? words[kind] : undefined;
-  };
+  const names = [...new Set([spot.knownAs, spot.name, ...spot.aliases ?? [], word])].filter(Boolean).flatMap(read);
+  const whole = names.filter(n => n.penalty === 1);
+  if (whole.length) return whole;
   // "Empire State Building" does not fit Manhattan, but people know "Empire" too.
-  const firstWord = ({ own, name }) => {
-    const first = own && name?.match(/^(\p{Lu}\p{Ll}{4,})(?: \p{Lu}\S*)+$/u)?.[1];
-    return first && !home.startsWith(first) ? first : undefined;
-  };
-  const nameSpot = spot => {
-    const read = (osm, i) => {
-      const isKind = osm === kindOf(spot);
-      const [name] = spot.type === 'station' ? [nameStation(spot, osm)] : isKind ? [osm] : clean([osm]);
-      const full = name && withTown(name, { ...spot, name: strip(osm) });
-      // A town has one Kaufland and one church, a city more of them.
-      const common = (spot.chain || isKind) && city ? 3 : 1;
-      return full ? { ...full, detail: osm, from: spot, cost: (spot.distance + 50) * spot.weight * common * (i ? 1.5 : 1) * full.penalty } : [];
-    };
-    const found = [...new Set([spot.knownAs, spot.name, ...spot.aliases ?? [], kindOf(spot)])].filter(Boolean).flatMap(read);
-    const whole = found.filter(n => n.penalty === 1);
-    if (whole.length) return whole;
-    const first = spot.distance <= 100 || !found.length ? firstWord(spot) : undefined;
-    return first ? [...found, ...[first].flatMap(osm => read(osm, 1)).map(n => ({ ...n, detail: spot.name }))] : found;
-  };
+  const first = spot.own && spot.name?.match(/^(\p{Lu}\p{Ll}{4,})(?: \p{Lu}\S*)+$/u)?.[1];
+  if (!first || here.home.startsWith(first) || names.length && spot.distance > AT_LANDMARK) return names;
+  return [...names, ...[first].flatMap(osm => read(osm, 1)).map(n => ({ ...n, detail: spot.name }))];
+}
 
-  const isOn = l => l.type === 'peak' ? (l.below === undefined ? l.distance <= 100 : l.below <= 20) : l.name && l.type === 'water' && l.distance === 0;
-  const isStop = ({ from }) => from.type === 'stop';
-  const all = landmarks.filter(l => l.weight).flatMap(nameSpot).sort((a, b) => a.cost - b.cost);
-  const spots = all.filter(n => !n.from.far);
-  // Everybody knows Praděd, but not the municipality it belongs to. An unknown
-  // hill replaces it only if there is nothing else around.
-  const isOutside = l => !namesakes[l.name] && !landmarks.some(s => s.type === 'settlement' && s.distance <= (s.isVillage && l.knownAs ? 500 : 1000));
-  const nameHill = l => {
-    const [name] = l.name.split(/ [/–-] /); // Široký vrch / Płoniec
-    const whole = shorten(name, short);
-    const hill = { place: slug(fit(whole, null, space)?.[0] ?? cut(slug(whole), space)), suffix: '', town: name, from: l };
-    if (!isOutside(l) || hill.place === front) {
-      const inTown = withTown(name);
-      return inTown && { ...inTown, from: l };
-    }
-    return hill;
-  };
-  // The same goes for Trosky or Macocha, but not in a city or if the municipality has the same name.
-  const isKnown = l => l.knownAs && l.type !== 'peak' && l.distance <= 100 && /^\p{Lu}/u.test(l.knownAs) && slug(l.knownAs).length <= space && dropTown(l.knownAs, home, mainPart(home)) === l.knownAs;
-  const hills = landmarks.filter(isOn).sort((a, b) => Boolean(b.knownAs) - Boolean(a.knownAs));
-  const known = !city && !isArea && !hills[0]?.knownAs ? landmarks.filter(isKnown).map(l => ({ ...l, name: l.knownAs })).filter(isOutside).slice(0, 1) : [];
-  const [cutHills, best] = [[], []];
-  for (const name of [...known, ...hills].map(nameHill)) (name?.isCut && !name.from.knownAs ? cutHills : best).push(name);
-  best.push(...spots.filter(n => isInside(n.from)));
-  const good = [...spots.filter(n => !isStop(n)), ...spots.filter(n => isStop(n) && !n.from.street)];
-  // The village of Pernštejn belongs to Nedvědice.
-  const near = landmarks.filter(l => l.type === 'settlement' && l.distance <= 500);
-  const [villageInTown] = clean([locality ?? (isVillage ? near[0]?.name : undefined)]).map(name => withTown(name));
-  const nameQuarter = name => {
-    if (slug(name).length <= left) return { place: front || name, suffix: front && name, town: front && place, detail: name }; // Staré Brno
-    const short = withTown(name);
-    return short && !isVague(short.suffix || short.place) ? short : null;
-  };
-  const quarters = [...borders, ...clean([quarter, suburb, borough, neighbourhood])].filter(name => name !== place).map(nameQuarter);
-  const streets = [...spots.filter(n => isStop(n) && n.from.street), ...clean([road]).map(name => withTown(name))];
+// A nameless transmitter is "Vysílač" if it is close or the only one around.
+function kindWord({ landmarks, rules: { words = {} } }, { type, kind, distance }) {
+  const isOnly = landmarks.filter(l => l.kind && words[l.kind] === words[kind]).length === 1;
+  return type !== 'station' && (isOnly || distance <= AT_LANDMARK) ? words[kind] : undefined;
+}
 
-  // In a village its name is enough. Out in the fields it says little.
-  const isThere = !landmarks.length || near.length;
-  const isHome = near.some(l => l.name === home);
-  const village = isVillage && isThere ? [isHome || !villageInTown ? plain : villageInTown].filter(n => !n.isCut) : [];
+// The station of a town has only the name of the town, "Žďár nad Sázavou" is
+// "Zdar-Nadrazi" and "Praha-Vysočany" is "Vysocany-Nadrazi".
+function stationName(here, { subway }, name) {
+  const word = here.rules.words[subway ? 'station=subway' : 'railway=station'];
+  const rest = withoutTown(here, clean(here, [name])[0] ?? '');
+  const fits = text => slug(text).length <= here.left;
+  if (rest.includes(word) && fits(rest)) return rest;
+  if (!rest || rest.includes(word) || /^\p{Ll}{1,3} /u.test(rest)) return word; // Vyškov na Moravě
+  return fits(`${word} ${rest}`) ? `${word} ${rest}` : rest;
+}
 
-  // Of two villages with the same name, "NovaVes-Kolin" is the one in the district of Kolín.
-  const region = clean([district ?? county]).map(name => withTown(mainPart(name)));
-  if (plain.namesakes) village.unshift(...region);
+// Hills and lakes where the node stands, or the known landmark if there is none.
+function summitNames(here) {
+  const isOn = l => l.type === 'peak'
+    ? (l.below === undefined ? l.distance <= AT_LANDMARK : l.below <= BELOW_SUMMIT)
+    : l.type === 'water' && l.name && l.distance === 0;
+  const hills = here.landmarks.filter(isOn).sort((a, b) => Boolean(b.knownAs) - Boolean(a.knownAs));
+  const known = here.landmarks
+    .filter(l => l.knownAs && l.type !== 'peak' && l.distance <= AT_LANDMARK && !hasTown(here, l.knownAs))
+    .map(l => ({ ...l, name: l.knownAs }))
+    .find(l => !here.isCity && slug(l.name).length <= here.space && /^\p{Lu}/u.test(l.name) && isOutside(here, l));
+  return [hills[0]?.knownAs ? null : known, ...hills].filter(Boolean).map(l => summitName(here, l)).filter(Boolean);
+}
 
-  // Bus stops come after the other spots. There will be more repeaters in the
-  // quarter one day, so it comes after both. Streets come after quarters, only locals know them.
-  const names = [...best, ...village, ...good, villageInTown, ...cutHills, ...quarters, ...streets, plain, ...all.filter(n => n.from.far)].filter(n => n && label(n) && slug(n.suffix) !== n.place);
+// Everybody knows Praděd or Trosky, but not the municipality they belong to. An
+// unknown hill replaces it only if there is nothing else around.
+function isOutside({ landmarks, rules: { namesakes = {} } }, { name, knownAs }) {
+  return !namesakes[name] && !landmarks.some(l => l.type === 'settlement' && l.distance <= (l.isVillage && knownAs ? IN_VILLAGE : IN_TOWN));
+}
+
+function summitName(here, hill) {
+  const [town] = hill.name.split(/ [/–-] /); // Široký vrch / Płoniec
+  const whole = shorten(town, here.rules.short);
+  const place = slug(fit(whole, '', here.space)?.name ?? cut(slug(whole), here.space));
+  if (isOutside(here, hill) && place !== here.front) return { place, suffix: '', town, from: hill };
+  const name = inTown(here, town);
+  return name && { ...name, from: hill };
+}
+
+function quarterName(here, name) {
+  const { front, place, left } = here;
+  if (slug(name).length > left) return inTown(here, name);
+  return { place: front || name, suffix: front && name, town: front && place, detail: name }; // Staré Brno
+}
+
+// Of two villages with the same name, "NovaVes-Kolin" is the one in the district of Kolín.
+function districtNames(here) {
+  const { district, county } = here.address;
+  return clean(here, [district ?? county]).map(name => inTown(here, mainPart(name)));
+}
+
+// "Kačenec II" is no other choice than "Kačenec". Whole and short names win.
+function unique(names) {
   const groups = [];
   for (const name of names) {
     const group = groups.find(([first]) => isSame(label(first), label(name)));
@@ -205,7 +260,6 @@ function suggestNames(address, area, landmarks = [], rules = {}) {
   return groups.map(group => group.sort((a, b) => Boolean(a.isCut) - Boolean(b.isCut) || label(a).length - label(b).length)[0]);
 }
 
-// "Kačenec II" is no other choice than "Kačenec".
 function isSame(a, b) {
   const [short, long] = [a, b].map(name => name.replace(/(?<=[a-z])[IVX]+$/, '')).sort((x, y) => x.length - y.length);
   return long.startsWith(short) && /^[a-z]{0,2}$/.test(long.slice(short.length));
@@ -213,6 +267,11 @@ function isSame(a, b) {
 
 // Removes notes in brackets and initials, "náměstí T. G. Masaryka".
 const strip = name => name.replace(/\([^)]*\)/g, ' ').replace(/(?<!\p{L})\p{Lu}\.\s?(?=\p{Lu})/gu, '').replace(/\s+/g, ' ').trim();
+
+// "Žďár" says enough inside one area, no need for "Žďár nad Sázavou".
+const mainPart = town => strip(town).split(/[\s-]+(?=\p{Ll})/u)[0];
+
+const literal = text => text.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 
 // "náměstí Svobody" to "Nám Svobody", "Pivovar Vyškov, a.s." to "Pivovar Vyškov"
 function shorten(name, short, drop = false) {
@@ -224,52 +283,52 @@ function shorten(name, short, drop = false) {
 }
 
 // "Letiště Jihlava" to "Letiště", "Kolínský klášter" to "klášter"
-const literal = text => text.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
-
 function dropTown(name, ...towns) {
   const before = name;
   for (const town of towns.filter(Boolean).map(strip)) {
     const [first, ...others] = town.split(' ');
     const forms = others.length ? `${literal(first.slice(0, -1))}\\p{L}{0,3} ${literal(others.join(' '))}` : literal(town); // ve Žďáru nad Sázavou
     name = name.replace(new RegExp(`(?<!\\p{L})${forms}(?!\\p{L})`, 'u'), ' ');
-    if (town.includes(' ') || town.length < 4) continue;
+    if (others.length || town.length < 4) continue;
+    const start = slug(town).replace(/[aeiouy]+$/i, '');
     const consonants = word => slug(word).toLowerCase().replace(/[aeiouy]/g, ''); // Plzeň, Magistrát Plzně
-    const [stem, whole] = [slug(town).slice(0, -1), slug(town)].map(form => form.replace(/[aeiouy]+$/i, ''));
-    const start = stem.length > 4 ? stem : whole; // Vysočan-ská, but not Tabačka in Tábor
-    name = name.split(' ').filter(word => (!slug(word).startsWith(start) && consonants(word) !== consonants(town)) || slug(word).length > town.length + 4).join(' ');
+    name = name.split(' ').filter(word => !slug(word).startsWith(start) && consonants(word) !== consonants(town)).join(' ');
   }
   name = name.replace(/^[\s,-]+|[\s,-]+$/g, '').replace(/\s+/g, ' ');
   return /^[IVX]+\.?$/.test(name) || name !== before && /^\p{Lu}(\p{Ll}{0,2}|\p{Lu})$/u.test(name) ? '' : name; // Pod Chodovem, MŠ Satalice, Jiříkovice VIII
 }
 
-// The name of a spot that fits and a penalty for what is missing in it.
+// The form of a name that fits and a penalty for what is missing in it. "Bare" is
+// the name without words that can be left out, "Tugendhat" of "náměstí Tugendhat".
 function fit(name, bare, length, isInside) {
+  const fits = text => text && slug(text).length <= length;
   if (!name) return null;
-  if (slug(name).length <= length) return [name, 1];
-  if (bare && slug(bare).length <= length) return [bare, isVague(bare) ? 3 : 1];
-  if (/ [IVX]+$/.test(name)) return null; // Strejčkův VIII
-  const words = name.split(/[\s-]+/);
-  if (isInside && /^\p{L}{4,}(?: \p{Lu}\S*){2,}$/u.test(name)) return [words[0], 1.5]; // Letiště Václava Havla
-  const surname = bare && bare !== name && bare.match(/ (\p{Lu}\S{4,})$/u)?.[1]; // náměstí Jana Palacha
-  if (surname && slug(surname).length <= length) return [surname, 2];
-  // "Dětská nemocnice" to "DetskaNemoc", "Flemingovo náměstí" to "Fleming"
+  if (fits(name)) return { name, penalty: 1 };
+  if (fits(bare)) return { name: bare, penalty: isVague(bare) ? LAST_NAME : 1 };
+
   const main = bare || name;
-  // "Vila Tugendhat", "Schlosspark Schönbrunn"
+  const words = main.split(/[\s-]+/);
+  const [, surname] = bare && bare !== name && bare.match(/ (\p{Lu}\S{4,})$/u) || [];
+  if (fits(surname)) return { name: surname, penalty: SURNAME };
   const [, last] = main.match(/^\p{Lu}\S+ (\p{Lu}\S{7,})$/u) ?? [];
-  if (last && slug(last).length <= length) return [last, 1.5];
+  if (fits(last)) return { name: last, penalty: LAST_WORD };
+
+  // "Dětská nemocnice" to "DetskaNemoc", but "Kost" is not "Kostel"
   const start = cutWord(slug(main), length);
-  const isWord = !/[\s-]/.test(main);
-  if (isWord && start.length < 5) return null; // "Kost" is not "Kostel"
-  if (start.length > slug(main.split(/[\s-]+/).slice(0, -1).join(' ')).length) return [start, 3.5 - 2 * start.length / slug(main).length, true];
-  // "Vila Tugendhat" to "Tugendhat". Of more words only a proper name at the
-  // end makes sense, "Kostel svatého Jiljí", but not "Milíč z Kroměříže".
-  const isShouting = name === name.toUpperCase();
-  const end = words.length === 2 ? words[1] : !isShouting && name.match(/(?:^\S+|\s\p{Ll}(?!\p{Ll}{0,2}\s)\S*) (\p{Lu}\S*(?: \p{Lu}\S*)*(?: \p{Ll}{4,})?)$/u)?.[1];
-  if (end?.length > 3 && slug(end).length <= length) return [end, (/^\p{Lu}/u.test(end) ? 2.5 : 3.5) + (end.length < 5)];
+  if (words.length === 1 && start.length < 5) return null;
+  const share = start.length / slug(main).length;
+  if (start.length > slug(words.slice(0, -1).join(' ')).length) return { name: start, penalty: LAST_NOUN - 2 * share, isCut: true };
+
+  // Of more words only a proper name at the end makes sense, "Kostel svatého
+  // Jiljí", but not "Milíč z Kroměříže".
+  const both = name.split(/[\s-]+/);
+  const end = both.length === 2 ? both[1] : name.match(/(?:^\S+|\s\p{Ll}(?!\p{Ll}{0,2}\s)\S*) (\p{Lu}\S*(?: \p{Lu}\S*)*(?: \p{Ll}{4,})?)$/u)?.[1];
+  const isNoun = /^\p{Ll}/u.test(end);
+  if (end?.length > 3 && fits(end)) return { name: end, penalty: isNoun ? LAST_NOUN : LAST_NAME };
   // "Jaderná elektrárna" to "Elektrar", but "Teplárna Vítkovice" to "Teplarna"
-  const isFirst = words.length < 3 && !/^\p{Ll}/u.test(end);
-  const part = isFirst ? start : cutWord(slug((words.length === 2 || isInside) && end || ''), length);
-  return part.length > 4 && !(isFirst && isVague(part)) ? [part, 4.5, true] : null;
+  const isFirst = both.length < 3 && !isNoun;
+  const part = isFirst ? start : cutWord(slug((both.length === 2 || isInside) && end || ''), length);
+  return part.length > 4 && !(isFirst && isVague(part)) ? { name: part, penalty: CUT, isCut: true } : null;
 }
 
 // Short words left alone are mostly like "Velké", "Nový" or "Old".
