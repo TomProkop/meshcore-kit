@@ -96,7 +96,7 @@ function readLandmarks({ elements }, position) {
       Object.entries(KINDS[kind].tags).some(([key, values]) => values.includes(tags[key])))
       ?? (tags.place || tags.natural ? 'locality' : 'place');
     // A nature park or a military area around half of the district says nothing.
-    if (type !== 'water' && size > 8000 || tags.boundary && !tags.leisure) return [];
+    if (type !== 'water' && size > 10000 || tags.boundary && !tags.leisure) return [];
     if (distance > RADIUS || tags.brand) return []; // every town has a Lidl
     const known = tags.wikipedia ? 1 : tags.wikidata ? 1.5 : 2.5;
     return {
