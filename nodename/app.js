@@ -223,19 +223,23 @@ function suggest() {
   const more = showAll ? 0 : names.length - 5;
   $('more').hidden = more < 1;
   $('more').textContent = translate({ cs: `Zobrazit další (${more})`, en: `Show more (${more})` });
-  $('choices').replaceChildren(...names.slice(0, showAll ? names.length : 5).map(name => {
-    const button = document.createElement('button');
+  document.querySelector('#choices div').replaceChildren(...names.slice(0, showAll ? names.length : 5).map(name => {
+    const option = document.createElement('label');
+    const input = document.createElement('input');
+    const code = document.createElement('code');
     const from = document.createElement('small');
-    button.type = 'button';
-    button.value = label(name);
+    option.className = 'option';
+    input.type = 'radio';
+    input.name = 'choice';
+    input.value = code.textContent = label(name);
     from.textContent = [origin(name.from), repeats(name)].filter(Boolean).join(', ');
-    button.append(button.value, from);
-    button.onclick = () => {
+    option.append(input, code, from);
+    input.oninput = () => {
       edited = true;
       $('room').value = '';
       use(name);
     };
-    return button;
+    return option;
   }));
   const hill = landmarks.find(l => l.below > 20);
   $('above').textContent = hill ? translate({
@@ -285,7 +289,9 @@ function render() {
   document.querySelector('#other code').textContent = rules.example ?? '';
   document.querySelector('#other a').href = rules.source ?? '';
   if (rules.example) $('more').hidden = true;
-  $('choices').hidden = $('above').hidden = $('edit').hidden = Boolean(rules.example);
+  const choices = document.querySelectorAll('[name=choice]');
+  $('above').hidden = $('edit').hidden = Boolean(rules.example);
+  $('choices').hidden = Boolean(rules.example) || !choices.length;
   $('unnamed').hidden = !$('named').hidden || Boolean(rules.example);
   $('setup').hidden = document.querySelector('#where .next').hidden = $('named').hidden;
   document.querySelector('#where output').textContent = '';
@@ -296,9 +302,7 @@ function render() {
   $('meaning').textContent = [address.country, area?.name, place, suffix].filter(Boolean).join(' · ');
   $('length').textContent = `${name.length}/${MAX_BYTES}`;
   $('cut').hidden = name.includes(slug(place));
-  for (const button of $('choices').children) {
-    button.ariaPressed = label({ place, suffix }) === button.value;
-  }
+  for (const choice of choices) choice.checked = label({ place, suffix }) === choice.value;
   document.querySelector('.check').hidden = !rules.analyzer;
   document.querySelector('.check a').href = `${rules.analyzer}/#/nodes?search=${encodeURIComponent(name)}`;
   $('commands').replaceChildren(...commands(name));
