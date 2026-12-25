@@ -1,12 +1,10 @@
 :root { color-scheme: light dark; font: 17px/1.5 system-ui, sans-serif; --line: #8886 }
 :root[lang=cs] [lang=en], :root[lang=en] [lang=cs], [hidden] { display: none !important }
 
-body { max-width: 40rem; margin: 0 auto; padding: 1rem }
+body { max-width: 40rem; margin: 0 auto; padding: 1rem; counter-reset: step }
 nav { text-align: right }
 nav button { border: 0; background: none; text-decoration: underline; cursor: pointer }
 h1 { margin: 0 }
-h2 { margin: 2rem 0 .5rem; font-size: 1.25rem }
-body { counter-reset: step }
 .step, .why { border-top: 1px solid var(--line) }
 .step > summary, .why > summary { padding: .7rem 0; font-size: 1.15rem; font-weight: 600 }
 .step > summary { counter-increment: step }

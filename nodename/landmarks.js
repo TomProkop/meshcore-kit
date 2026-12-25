@@ -6,8 +6,8 @@ const TERRAIN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 
 // Distance is multiplied by the weight, so a castle 300 m away beats a bus stop
 // around the corner. "Own" names make sense without the town, a castle has one,
-// a main square does not. "Known" kinds count only with a Wikidata entry, the
-// others are mostly phone masts and school buildings.
+// a main square does not. "Known" kinds count only with a Wikidata entry,
+// otherwise every phone mast would get in.
 const KINDS = {
   water: { weight: 2, own: true, tags: { natural: ['water'], waterway: ['dam'] } },
   rock: { weight: 1, own: true, tags: { natural: ['rock', 'cliff', 'cave_entrance'] } },
@@ -32,20 +32,25 @@ const KINDS = {
   building: { weight: 2.5, own: true, known: true, tags: { building: [] } }, // any other
 };
 
+// Real names, but nobody wants them on a repeater.
+const UNWANTED = /hitler/i;
+
 const RADIUS = 600;
 const SETTLEMENT = /^(city|town|village|hamlet|suburb|quarter)$/;
 
+// Stops have a query of their own, they count only when they are near.
+const TAGS = Object.values(KINDS).filter(kind => kind !== KINDS.stop).map(kind => kind.tags);
+const KEYS = [...new Set(TAGS.flatMap(Object.keys))].join('|');
+const VALUES = [...new Set(TAGS.flatMap(Object.values).flat())].join('|');
+
 function landmarkQuery({ lat, lon }) {
   const around = metres => `(around:${metres},${lat},${lon})[name]`;
-  const tags = Object.values(KINDS).filter(kind => kind !== KINDS.stop).map(kind => kind.tags);
-  const keys = [...new Set(tags.flatMap(Object.keys))].join('|');
-  const values = [...new Set(tags.flatMap(Object.values).flat())].join('|');
   return `[out:json][timeout:8];is_in(${lat},${lon})->.here;(
     node${around(5000)}[natural=peak];
     node${around(1000)}[place~"${SETTLEMENT.source}"];
-    nwr${around(RADIUS)}[~"^(${keys})$"~"^(${values})$"];
+    nwr${around(RADIUS)}[~"^(${KEYS})$"~"^(${VALUES})$"];
     nwr${around(RADIUS)}[building][wikidata];
-    area.here[name][~"^(${keys})$"~"^(${values})$"];
+    area.here[name][~"^(${KEYS})$"~"^(${VALUES})$"];
     node${around(300)}[highway=bus_stop];
     node${around(300)}[railway=tram_stop];
     way${around(300)}[highway];
@@ -61,7 +66,7 @@ function metresBetween(a, b) {
 function readLandmarks({ elements }, position) {
   const isStreet = e => e.type === 'way' && e.tags.highway;
   const streets = new Set(elements.filter(isStreet).map(e => e.tags.name));
-  return elements.filter(e => !isStreet(e)).flatMap(({ type, tags, center, lat, lon }) => {
+  return elements.filter(e => !isStreet(e) && !UNWANTED.test(e.tags.name)).flatMap(({ type, tags, center, lat, lon }) => {
     // An area comes back only when the position is inside it.
     const place = type === 'area' ? position : center ?? { lat, lon };
     const landmark = {
@@ -73,7 +78,7 @@ function readLandmarks({ elements }, position) {
       lon: place.lon,
     };
     if (tags.natural === 'peak') return { ...landmark, elevation: parseInt(tags.ele) || null };
-    if (/^(city|town|village|suburb|quarter)$/.test(tags.place)) return { ...landmark, type: 'settlement' };
+    if (SETTLEMENT.test(tags.place) && tags.place !== 'hamlet') return { ...landmark, type: 'settlement' };
 
     const kind = Object.keys(KINDS).find(k => Object.entries(KINDS[k].tags).some(([key, values]) =>
       values.length ? values.includes(tags[key]) : tags[key]));
@@ -135,10 +140,10 @@ async function findLandmarks(position) {
 }
 
 function namesakeQuery(names, area, { lat, lon }) {
-  const same = names.map(name => `nwr(area.a)[name=${JSON.stringify(name)}]`);
+  const same = names.map(name => `nwr(area.a)[name=${JSON.stringify(name)}][~"^(${KEYS})$"~"."];`);
   return `[out:json][timeout:8];is_in(${lat},${lon})->.here;
     area.here[name=${JSON.stringify(area)}][boundary=administrative]->.a;(
-    ${same.map(s => `${s}[place~"${SETTLEMENT.source}"];${s}[~"^(natural|waterway|historic|tourism|man_made|leisure|landuse|amenity|building)$"~"."];${s}[place=square];`).join('\n    ')}
+    ${same.join('\n    ')}
   );out tags center;`;
 }
 

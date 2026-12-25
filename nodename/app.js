@@ -192,7 +192,7 @@ async function pick(picked) {
 }
 
 function getNames() {
-  // The street would give away what the shift hides.
+  // Whoever shifts the position does not want the street in the name either.
   const known = isExact() ? address : { ...address, road: undefined };
   return suggestNames(known, area, landmarks, {
     reserved: kind() === 'room' ? '-Room'.length : 0,
@@ -249,7 +249,7 @@ function repeats({ namesakes }) {
 
 function use({ place, suffix }) {
   $('place').value = place;
-  $('suffix').value = kind() === 'room' ? `${suffix} Room`.trim() : suffix;
+  $('suffix').value = [suffix, kind() === 'room' && 'Room'].filter(Boolean).join('-');
   render();
 }
 
@@ -281,7 +281,7 @@ function render() {
   $('length').textContent = `${name.length}/${MAX_BYTES}`;
   $('cut').hidden = name.includes(slug(place));
   for (const button of $('choices').children) {
-    button.ariaPressed = label({ place, suffix }).replace(/-?Room$/, '') === button.value;
+    button.ariaPressed = label({ place, suffix }).replace(/-Room$/, '') === button.value;
   }
   document.querySelector('.check').hidden = !rules.analyzer;
   document.querySelector('.check a').href = `${rules.analyzer}/#/nodes?search=${encodeURIComponent(name)}`;

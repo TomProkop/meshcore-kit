@@ -2,7 +2,7 @@
 
 Notes before an experiment, not a proposal. As of 2026-12-25.
 
-A MeshCore node finds the path to each contact by flooding, one contact at a time. That does not scale across a continent. IP solved it with hierarchy: a distant router knows the way to a prefix, not to each host. Here the prefix could be country and area.
+A MeshCore node finds the path to each contact by flooding, which does not scale across a continent. In IP a distant router knows the way to a prefix, not to each host. Here the prefix could be the start of the [name](naming.md), country and area.
 
 ## Limits
 
@@ -14,7 +14,7 @@ A MeshCore node finds the path to each contact by flooding, one contact at a tim
 
 ## Tried or proposed
 
-- [meshcore-forwarder](https://github.com/recrof/meshcore-forwarder): in use between CZ and SK, passes selected packets only. A bridge to the EU/UK preset was [reported working](https://t.me/meshcore_cz/36926/83073) in the north in November 2026.
+- [meshcore-forwarder](https://github.com/recrof/meshcore-forwarder): in use between CZ and SK. A bridge to the EU/UK preset was [reported working](https://t.me/meshcore_cz/36926/83073) in November 2026.
 - [meshcore-regions-dev](https://github.com/meshcore-cz/meshcore-regions-dev): corridors by searching for colliding region codes. Needs about 300 million attempts per packet for four regions.
 - [#1451](https://github.com/meshcore-dev/MeshCore/issues/1451): flood limited to a corridor of coordinates, the most discussed one.
 - [#2811](https://github.com/meshcore-dev/MeshCore/issues/2811), [#4118](https://github.com/meshcore-dev/MeshCore/pull/4118), [#4135](https://github.com/meshcore-dev/MeshCore/pull/4135): several regions in one packet.
@@ -26,32 +26,32 @@ A MeshCore node finds the path to each contact by flooding, one contact at a tim
 
 ## Transit observers
 
-An idea on paper, nobody has built it. Repeaters that connect areas would also be observers and keep a table of nodes from the adverts and packets they hear. Ordinary repeaters would not change.
+Nobody has built this yet. Repeaters that connect areas would also be observers and keep a table of the nodes they hear. Ordinary repeaters would not change.
 
-- The position comes from adverts. In the Czech analyzer 840 of 884 repeaters send it.
-- The next hop comes from paths that were seen to work. Coordinates know nothing about the hill in between, so they are only a fallback.
-- Inside its own area a transit repeater knows single nodes, elsewhere only which repeater leads to `CZ-JMK`. A list of all 1141 Czech nodes would take about 27 s of airtime per hop (6 bytes each), the list of areas fits in one packet. That is what the start of the name would be good for.
+The table would take positions from adverts, which 840 of 884 repeaters in the Czech analyzer send, and next hops from paths that were seen to work. Coordinates know nothing about the hill in between, so they are only a fallback.
 
-Open problems:
+Inside its own area a transit repeater would know single nodes, elsewhere only which repeater leads to `CZ-JMK`. A list of all 1141 Czech nodes takes about 27 s of airtime per hop at 6 bytes each, a list of areas fits in one packet.
 
-- A direct message carries one byte of the recipient's key. Each value fits about 5 Czech nodes. With two bytes 99 % are unique, so transit repeaters would have to pass a longer address between themselves.
-- People move and only 93 of 204 Czech companions send a position. The table would have to remember the area that heard them last.
-- Adverts stop after 8 hops, so one observer sees only its surroundings. Today analyzers join the views over the internet.
-- Transit repeaters need new firmware or a computer next to them.
+What is missing:
 
-## Location code in the name
+- A longer address between transit repeaters. A direct message carries one byte of the recipient's key, which fits about 5 Czech nodes. Two bytes are unique for 99 % of them.
+- The last known area of people. They move, and only 93 of 204 Czech companions send a position.
+- A way to join the tables. One observer hears adverts from 8 hops at most, analyzers join them over the internet.
+- New firmware for the transit repeaters, or a computer next to them.
 
-A tile of the globe at the end of the name, such as `CZ-PHA-ZamekPrace-~8Kp2x`, was considered and left out.
+## Position in the name
 
-- A repeater that forwards a message does not see any name, only [hashes](https://github.com/meshcore-dev/MeshCore/blob/main/src/Mesh.cpp).
-- The [advert](https://github.com/meshcore-dev/MeshCore/blob/main/src/helpers/AdvertDataHelpers.cpp) that carries the name has exact coordinates in 8 bytes. The code takes 7 and is good to 600–800 m.
-- With the area as a base it shrinks to 2 characters for 2–4 km or 3 for 0.4–0.8 km. The borders of areas would have to be frozen for that, and `~abc` fits only 21 of 42 sampled names.
-- The place already works as a code. Of the 42 names 35 lead within 1 km of the node in an ordinary map search.
+Another idea was a tile of the globe at the end of the name, `CZ-PHA-ZamekPrace-~8Kp2x`. It does not help:
 
-Tools that want a tile can compute it from the position. Radio amateurs know the Maidenhead locator, 145 of 64,875 repeaters and rooms on map.meshcore.io have theirs in the name.
+- Repeaters do not see names when they forward messages, only [hashes](https://github.com/meshcore-dev/MeshCore/blob/main/src/Mesh.cpp).
+- The [advert](https://github.com/meshcore-dev/MeshCore/blob/main/src/helpers/AdvertDataHelpers.cpp) with the name has exact coordinates in 8 bytes. The tile takes 7 and is 600 to 800 m wide.
+- Counted from the area it needs only 2 characters for 2 to 4 km or 3 for 0.4 to 0.8 km, but then the borders of areas must never change.
+- The place does the same job. An ordinary map search finds 35 of 42 sampled names within 1 km of the node.
 
-[GPSR](https://www.usenix.org/legacy/events/nsdi05/tech/full_papers/kim/kim_html/index.html), the best known way to route by coordinates, connected 68 % of node pairs in a sensor testbed. We found no LoRa mesh where routing by position was shown to help.
+Tools can compute a tile from the position. Radio amateurs would pick the Maidenhead locator, 145 of 64,875 repeaters and room servers on map.meshcore.io have it in the name.
+
+Routing by coordinates has its limits too. The best known method, GPSR, [connected 68 % of node pairs](https://www.usenix.org/legacy/events/nsdi05/tech/full_papers/kim/kim_html/index.html) in a sensor testbed.
 
 ## First experiment
 
-Take the real repeater graph and compare three ways with flooding: forward by `COUNTRY-AREA`, by a corridor of coordinates, and through transit observers. Count delivered messages, transmissions and path length, and see how many observers are needed and where. Radio does not follow region borders, so some areas will split into islands. Drop an idea if more than 5 % of pairs fail or the median path is over 1.3 times longer than the shortest one.
+Take the real repeater graph and compare flooding with three others: by country and area, by a corridor of coordinates and through transit observers. Count delivered messages, transmissions and hops, and how many observers it takes. Radio does not follow region borders, so some areas will split into islands. Drop an idea if more than 5 % of pairs fail or the median path is over 1.3 times longer than the shortest one.

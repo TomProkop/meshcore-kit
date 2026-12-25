@@ -1,84 +1,82 @@
 # Node names
 
-Draft of a voluntary recommendation, mainly for new repeaters and room servers.
+A draft of voluntary rules, mainly for new repeaters and room servers. The [map](https://tomprokop.github.io/meshcore-kit/nodename/) makes names that follow them.
 
     COUNTRY-AREA-Place            CZ-VYS-HarusuvKopec
     COUNTRY-AREA-Place-Suffix     CZ-JMK-Brno-Prygl
 
-- **COUNTRY** – ISO 3166-1, two letters.
-- **AREA** – whatever nodes in that country already use, see below.
-- **Place** – the hill or lake if the node is right on it, otherwise the village or town.
-- **Suffix** – in towns the most interesting place around. Elsewhere optional. `Room` for a room server. A place that has a name of its own can stand without the town, `CZ-MSK-BoltTower`.
-- Hyphens only between the parts, words of one place are joined, `CZ-JMK-Brno-NamSvobody`. Then it is clear what is a level and what is a name, and it saves bytes.
-- ASCII letters and digits, words with a capital letter, codes in capitals.
-- 23 bytes at most. The firmware silently cuts the rest from adverts that carry a position.
+| Part | |
+|---|---|
+| Country | two letters of ISO 3166-1 |
+| Area | what nodes in that country already use, see [Areas](#areas) |
+| Place | the hill or lake the node is on, otherwise the village or town |
+| Suffix | a spot in the town, `Room` for a room server; optional |
 
-The place should be small. `CZ-PHA-Letnany` is fine for the first repeater there and useless for the fifth, so the [page](nodename/index.html) offers `CZ-PHA-Letov` first, after the aircraft factory, and the quarter or a bare town last. It looks 600 m around, multiplies the distance by how dull the place is and takes the lowest number. A castle, rock or tower counts as is, a square 1.5 times, a factory, park, church or station twice, a stop 2.5 times. Stops and stations named after a street go behind the quarter, only locals know the street. The weights are in [landmarks.js](nodename/landmarks.js).
+Hyphens separate the parts and nothing else. Words of one place are joined, `CZ-JMK-Brno-NamSvobody`. Use only ASCII letters and digits.
 
-A name should lead back to one place. Those that stand without the town are looked up in OpenStreetMap across the area. If another place there has the same name, the town goes in front, for a village its district, `CZ-OLK-Prostejov-Skalka`. If that does not fit, the name goes to the end of the list with the number of the others. A node more than 1 km from the middle of its village is named after the nearest spot first, `CZ-ZLK-DlouhyGrun`.
+A name has at most 23 bytes, the firmware silently cuts the rest from adverts that carry a position. If the town does not fit, shorten it: `Zdar` for Žďár nad Sázavou, `HK` for Hradec Králové. Leave it out where the area already says it, as in Prague, or where the spot is known without it, `CZ-MSK-BoltTower`.
 
-If the town does not fit, it is shortened: `Zdar` for Žďár nad Sázavou, `HK` for Hradec Králové. In Prague it is left out, the area already says it.
+## Which place
 
-A hill counts when the node is within 300 m of the summit and at most 20 m below it. That is what people do. Of the 90 Czech nodes in that range a third carry the name of the hill, of the 12 that are as close but lower only one does.
+A small one. `CZ-PHA-Letnany` is fine for the first repeater there and useless for the fifth. The map looks 600 m around and offers `CZ-PHA-Letov` first, after the aircraft factory. The duller the place, the closer it has to be, so a castle beats a bus stop around the corner. Streets and stops named after them come after the other spots, only locals know those. The weights are in [landmarks.js](nodename/landmarks.js).
+
+A hill counts within 300 m of the summit and at most 20 m below it. Of the 90 Czech nodes in that range a third carry the name of the hill. Of the 12 that are as close but lower only one does.
+
+In a village its name is enough, with the town in front if it belongs to one. About 1 km from the middle the nearest spot starts to be better, `CZ-ZLK-DlouhyGrun`.
+
+The name should lead back to one place. If the area has another one of that name, the town goes in front, or the district in front of a village, `CZ-OLK-Prostejov-Skalka`.
 
 ## Other nodes
 
 | Node | Name | |
 |---|---|---|
-| companion | `OK1ABC`, `Alice` | nickname or callsign, no place, it moves |
+| companion | `OK1ABC`, `Alice` | it moves, so no place |
 | second companion | `OK1ABC-2`, `OK1ABC-Mobile` | |
 | room server | `CZ-JMK-Brno-Omega-Room` | half of them worldwide have "room" in the name |
-| observer | `CZ-JMK-Blucina-OBS` | only when it does nothing else, a repeater that also observes keeps its name |
+| observer | `CZ-JMK-Blucina-OBS` | only if it does nothing else |
 | forwarder | `CZ-JMK-Blucina-FWD` | both sides share the name |
 
-`OBS` or `Observer` is already in about 1100 names on map.meshcore.io, mostly at the end. Forwarders between frequencies or presets have no habit to follow. `GW` starts Welsh callsigns and `433` or `868` usually just say which band a node is on, so neither says forwarder.
+About 1100 names on map.meshcore.io already have `OBS` or `Observer`, mostly at the end. Forwarders have no habit to follow. `GW` would clash with Welsh callsigns and `433` or `868` usually only tell the band.
 
-Austria puts its area code in front of companions too, Portugal has [its own suffixes](https://www.meshcore.pt/en/docs/help/nomenclature) for everything.
+Austria puts the area in front of companions too, Portugal has [its own suffixes](https://www.meshcore.pt/en/docs/help/nomenclature) for everything.
 
 ## Areas
 
-MeshCore has no agreed list. The closest thing to a worldwide one is ISO 3166-2. Of the names that start with a country code, 95 % follow it in Germany, 94 % in Romania, 78 % in Switzerland and 73 % in Hungary. Elsewhere it lost to local habits, sometimes because ISO only has numbers there: Austria and Slovakia use number plates, Norway and Denmark postcodes, Sweden and Italy their own abbreviations.
-
-So the area is looked up in OpenStreetMap, which tags its boundaries with ISO codes, and [countries](countries) translates it to what people write, for example `CZ-64` to `JMK`. Tools can translate it back.
-
-Each country has a file with its status and source, these are the main kinds:
+There is no agreed list for the whole world, ISO 3166-2 is the closest thing. Of the names that start with a country code, 95 % follow it in Germany, 94 % in Romania, 78 % in Switzerland and 73 % in Hungary. Elsewhere local habits won, often because ISO has only numbers there.
 
 | Area | Where | Example |
 |---|---|---|
-| ISO 3166-2 letters | DE, CH, RO, HU, default elsewhere | `DE-HE-` |
-| number plates | [AT](https://meshcore.at/en/), SK, SI | `AT-GF-`, `SK-BA-` |
+| ISO 3166-2 letters | DE, CH, RO, HU and wherever nothing else is known | `DE-HE-` |
+| number plates | [AT](https://meshcore.at/en/), SK, SI | `AT-GF-` |
 | postcode | NO, DK | `NO-1426-` |
-| [region codes](https://meshcore.cz/reference:regiony) | CZ, so `CZ-JMK-…` sits in region `cz-jmk` | `CZ-JMK-` |
+| [MeshCore regions](https://meshcore.cz/reference:regiony) | CZ | `CZ-JMK-` is in `cz-jmk` |
 | municipality | [SE](https://github.com/MrBengt666/Meshcore-naming-convention-in-Sweden), BE | `SE-BST-` |
+| shortened region | IT, not in this repository yet | `IT-LOM-` |
 | own format | [PT](https://www.meshcore.pt/en/docs/help/nomenclature) | `LI.LSB Olaias R4` |
+
+OpenStreetMap knows the ISO code of a place and a [file for each country](countries) turns it into what people write, `CZ-64` into `JMK`.
 
 ## Why
 
-Paths and logs become readable without a map, and one filter (`CZ-JMK-`) finds a whole region.
+Paths and logs can be read without a map and one filter, `CZ-JMK-`, finds a whole region. The town alone is not enough, only 318 of 866 Czech repeaters and room servers have theirs to themselves.
 
-The long-term idea is to route between countries by `COUNTRY-AREA`, the way IP routes by prefix. MeshCore cannot do that and the name has no effect on routing today, see [transit.md](transit.md).
-
-Share of repeaters whose name starts with their country code (map.meshcore.io, December 2026):
+Starting with the country is common around here. Share of repeaters that do, map.meshcore.io, December 2026:
 
 | HU | AT | SI | SK | NL | IT | DE | PL | CZ |
 |---|---|---|---|---|---|---|---|---|
 | 97 % | 94 % | 93 % | 92 % | 75 % | 51 % | 42 % | 17 % | 3.5 % |
 
-Of 866 Czech repeaters and room servers with a known position only 318 are alone in their town, so the town is not enough.
+The name has no effect on routing. Whether it could have one is in [transit.md](transit.md).
 
-## Left out
+## Not used
 
-Czech districts (`CZ-VYS-ZR-…`) push 247 of the 866 names to the 23-byte limit instead of 118. The statistical office itself has used both `BI` and `BO` for Brno-venkov.
-
-[UN/LOCODE](https://en.wikipedia.org/wiki/UN/LOCODE) has town codes for the whole world and was [proposed for region scopes](https://github.com/meshcore-dev/MeshCore/issues/2495), so far without an answer from the maintainers. Nobody would guess that Žďár is `ZNS`.
-
-IATA airport codes are what analyzers sort observers by. They are fine for that, but Plzeň has none.
-
-`RPT` is in 31 % of repeater names worldwide, but the advert already says what the node is. `Room` stays, the server often stands next to a repeater of the same name.
-
-A code of the location at the end of the name. The advert has exact coordinates, see [transit.md](transit.md#location-code-in-the-name).
+- Czech districts, `CZ-VYS-ZR-`. They push 247 of the 866 names to the limit of 23 bytes instead of 118.
+- [UN/LOCODE](https://en.wikipedia.org/wiki/UN/LOCODE), which was [proposed for regions](https://github.com/meshcore-dev/MeshCore/issues/2495). It has codes for towns worldwide, but nobody would guess that Žďár is `ZNS`.
+- IATA codes of airports. Analyzers sort observers by them, but Plzeň has none.
+- `RPT`. It is in 31 % of repeater names, but the advert already says what the node is.
+- [A code of the position](transit.md#position-in-the-name). The advert has the exact one.
 
 ## Open questions
 
-- Every fifth Czech repeater is called `something.meshcore.cz`. The address comes from the wiki page, so it survives a rename, but the name no longer tells people about it.
-- The page could also work backwards, from `CZ-PHA-ChodovskaTvrz` to a point on the map and from `CZ-JMK` to the region.
+- Every fifth Czech repeater has a name that [doubles as a link to the wiki](community.md#not-agreed). New names lose that.
+- The map could also work backwards, from a name to a place.

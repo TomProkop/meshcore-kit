@@ -24,9 +24,9 @@ As of 2026-12-25. Sources: [wiki](https://meshcore.cz), [Telegram](https://t.me/
 - [Radio](https://meshcore.cz/reference:radio): 869.432 MHz, 62.5 kHz, SF7, CR5, 2-byte paths.
 - [Regions](https://meshcore.cz/reference:regiony): `cz`, `cz-xxx` per region, `cs` for traffic to Slovakia. Unscoped floods stay allowed.
 - [Bridge to Slovakia](https://meshcore.cz/reference:kanaly) passes selected packets only. Joining the networks completely was tried in June 2026 and did not last.
-- [Whoever does the work decides](https://meshcore.cz/komunita:proof_of_work). Working things get adopted, proposals rarely do.
+- [Whoever does the work decides](https://meshcore.cz/komunita:proof_of_work).
 
 ## Not agreed
 
-- Node names. The wiki says "whatever you like" and suggests `something.meshcore.cz`. Slovakia offered its [scheme](https://t.me/meshcore_cz/28394) in January 2026, a [DNS-like one](https://t.me/meshcore_cz/2871/51328) came up in March. Neither caught on: names double as wiki links and nobody wants to be told to rename.
+- Node names. The wiki says "whatever you like" and suggests `something.meshcore.cz`. Slovakia offered its [scheme](https://t.me/meshcore_cz/28394) in January 2026, a [DNS-like one](https://t.me/meshcore_cz/2871/51328) came up in March. Neither caught on, names double as links to the wiki.
 - Whether to connect to other countries at all. The [main objection](https://t.me/meshcore_cz/78224) is capacity: floods would carry strangers' conversations across half of Europe.

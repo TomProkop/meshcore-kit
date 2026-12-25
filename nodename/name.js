@@ -26,13 +26,9 @@ function shortTown(town) {
   return town.split(/ (?=\p{Ll})/u)[0];
 }
 
-// Names from the best one, take the first that is free. On top of a hill or on
-// a lake it goes by that. In a village by the village, in a town by the most
-// interesting place around. Quarters come after them, there will be more
-// repeaters in those, and streets last, nobody knows where they are.
-// Reserved are bytes for "-Room", short are words the country abbreviates.
-// Namesakes say how many other places in the area have that name. Those get the
-// town or district in front, or go behind the names that lead to one place.
+// Names from the best one. "Reserved" are bytes for "-Room", "short" are words
+// that the country abbreviates and "namesakes" say how many other places in the
+// area have the same name.
 function suggestNames(address, area, landmarks = [], { reserved = 0, short = {}, namesakes = {} } = {}) {
   const { city, town, municipality, district, county, village, hamlet, quarter, suburb, borough, neighbourhood, road } = address;
   const home = city ?? village ?? hamlet ?? town ?? municipality ?? '';
@@ -47,7 +43,8 @@ function suggestNames(address, area, landmarks = [], { reserved = 0, short = {},
       const rest = n.startsWith(home) && n.slice(home.length).match(/^(?: \d+)?(?:-|, ?|$)(.*)/);
       return rest ? rest[1] : n;
     })
-    .filter(n => n && !/[\d,]/.test(n));
+    .filter(n => n && !/[\d,]/.test(n))
+    .map(n => n.replaceAll('-', ' '));
   const parts = clean([quarter, suburb, city && village, borough, neighbourhood]);
 
   // Prague and Vienna are areas of their own, no need to repeat them.
@@ -90,11 +87,18 @@ function suggestNames(address, area, landmarks = [], { reserved = 0, short = {},
   const good = spots.filter(n => !isDull(n));
   const quarters = parts.map(part => withTown(part) ?? (city ? alone(part) : null));
   const streets = [...spots.filter(isDull), ...clean([road]).map(withTown)];
-  const names = isArea ? [...best, ...good, plain, ...quarters, ...streets]
-    : city ? [...best, ...good, ...quarters, ...streets, plain]
-    : isOutside ? [...best, ...good, inWider, ...quarters, plain, ...streets]
-    : small ? [...best, inWider, plain, ...good, ...quarters, ...streets]
-    : [...best, ...good, ...quarters, plain, ...streets];
+
+  // There will be more repeaters in the quarter one day, so it comes after the
+  // spots. Streets are last, only locals know them.
+  let names;
+  if (isArea) names = [...best, ...good, plain, ...quarters, ...streets];
+  else if (city) names = [...best, ...good, ...quarters, ...streets, plain];
+  else if (isOutside) names = [...best, ...good, inWider, ...quarters, plain, ...streets];
+  else if (small) names = [...best, inWider, plain, ...good, ...quarters, ...streets];
+  else names = [...best, ...good, ...quarters, plain, ...streets];
+
+  // A name that repeats in the area gets the town or district in front. If that
+  // does not fit, it goes behind those that lead to one place.
   const count = n => namesakes[n.osm] ?? 0;
   const region = (district ?? county ?? '').replace(/^(okres|Landkreis|Kreis) /, '');
   const clear = names.filter(n => n && label(n)).map(n => {
@@ -122,7 +126,8 @@ function initials(town) {
 }
 
 // "Chodovská tvrz" to "ChodovskaTvrz", hyphens are only between the levels.
-// Codes such as A1B2 stay in capitals, OSN only at the end: "NamOSN", "OcLetnany".
+// Codes like A1B2 stay in capitals. Short words do only at the end, "NamOSN" but
+// "OcLetnany", otherwise it would be hard to see where the next word starts.
 function slug(text) {
   return text
     .replace(/[ßøØłŁđĐæÆ]/g, c => LETTERS[c])
@@ -136,11 +141,13 @@ function slug(text) {
     .join('');
 }
 
-const label = ({ place, suffix }) => [place, suffix].map(slug).filter(Boolean).join('-');
+// The suffix can have more levels, "Omega-Room".
+const levels = text => text.split('-').map(slug).filter(Boolean).join('-');
+const label = ({ place, suffix }) => [slug(place), levels(suffix)].filter(Boolean).join('-');
 
 function nodeName({ country, area, place, suffix = '' }) {
-  const head = `${country}-${area}-`.toUpperCase();
-  const tail = slug(suffix) && `-${slug(suffix)}`;
+  const head = `${country}-${levels(area)}-`.toUpperCase();
+  const tail = levels(suffix) && `-${levels(suffix)}`;
   return head + cut(slug(place), MAX_BYTES - head.length - tail.length) + tail;
 }
 

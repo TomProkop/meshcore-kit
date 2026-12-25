@@ -142,6 +142,7 @@ test('landmarks from OpenStreetMap', () => {
     { type: 'node', tags: { highway: 'bus_stop', name: 'Brno, Jírova' }, lat: 50.001, lon: 14 },
     { type: 'way', tags: { man_made: 'tower', name: 'Vodafone' }, center: here },
     { type: 'area', tags: { natural: 'water', name: 'Rozkoš' } },
+    { type: 'way', tags: { man_made: 'bridge', name: 'Hitlerův pilíř', wikidata: 'Q1' }, center: here },
     { type: 'node', tags: { natural: 'peak', name: 'Letná', ele: '231' }, lat: 50.002, lon: 14 },
   ];
   const found = readLandmarks({ elements }, here).map(l => [l.type, l.name, l.distance, l.street ?? null]);
@@ -194,6 +195,8 @@ test('long names fit an advert and keep the suffix', () => {
   const name = nodeName({ country: 'CZ', area: 'VYS', place: 'Velké Meziříčí', suffix: 'Room' });
   assert.equal(name, 'CZ-VYS-VelkeMeziri-Room');
   assert.equal(name.length, 23);
+  assert.equal(nodeName({ country: 'CZ', area: 'JMK', place: 'Brno', suffix: 'Omega-Room' }), 'CZ-JMK-Brno-Omega-Room');
+  assert.equal(nodeName({ country: 'be', area: 'žď', place: 'Lhota' }), 'BE-ZD-Lhota');
 });
 
 test('position', () => {
