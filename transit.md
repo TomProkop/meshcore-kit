@@ -6,7 +6,7 @@ A MeshCore node finds the path to each contact by flooding, one contact at a tim
 
 ## Limits
 
-- A 100-byte packet takes 349 ms on the Czech preset. At 10 % duty cycle a chain of repeaters carries about 230 bit/s, shared by everyone in both directions.
+- A 100-byte packet takes 398 ms on the Czech preset. At 10 % duty cycle a chain of repeaters carries about 200 bit/s, shared by everyone in both directions.
 - A path has 64 bytes, so 32 hops with 2-byte hashes. Repeaters drop adverts after 8 hops by default.
 - A region code is an HMAC of the packet. It has no prefix and cannot be aggregated, and repeaters ignore parent regions when matching.
 - A packet has room for a second code. The firmware [sends zero](https://github.com/meshcore-dev/MeshCore/blob/main/examples/simple_repeater/MyMesh.cpp) with a note to maybe use it for the home region. Several proposals below want that slot.
