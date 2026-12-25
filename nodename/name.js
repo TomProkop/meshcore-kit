@@ -87,7 +87,8 @@ function suggestNames(address, area, landmarks = [], { short = {}, stations = {}
       return { place: name, suffix: '', from: spot, osm, noTown, cost: noTown ? cost * 1.5 : cost, minor: noTown && !spot.own && !['square', 'station'].includes(spot.type) };
     });
   };
-  const spots = landmarks.filter(l => l.weight).flatMap(nameSpot).sort((a, b) => a.cost - b.cost);
+  const all = landmarks.filter(l => l.weight).flatMap(nameSpot).sort((a, b) => a.cost - b.cost);
+  const spots = all.filter(n => !n.from.far);
   const isStop = n => n.from.type === 'stop';
   const isInside = ({ from }) => from.distance === 0 && (from.type === 'water' || from.own && from.size > 200);
   const onHill = landmarks
@@ -96,7 +97,7 @@ function suggestNames(address, area, landmarks = [], { short = {}, stations = {}
 
   const inWider = wider && fits(shortTown(wider), place) ? { place: shortTown(wider), suffix: place } : null;
   // Out in the fields the village says little.
-  const isOutside = small && landmarks.length > 0 && !landmarks.some(l => l.name === home && l.type !== 'peak');
+  const isOutside = small && landmarks.length > 0 && !landmarks.some(l => l.name === home && l.type !== 'peak' && !l.far);
   const best = [...onHill, ...spots.filter(isInside)];
   const good = [...spots.filter(n => !isStop(n) && !n.minor), ...spots.filter(n => isStop(n) && !n.minor && !n.from.street)];
   const minor = spots.filter(n => n.minor && !n.from.street);
@@ -112,6 +113,7 @@ function suggestNames(address, area, landmarks = [], { short = {}, stations = {}
   else if (isOutside) names = [...best, ...good, inWider, ...quarters, plain, ...minor, ...streets];
   else if (small) names = [...best, inWider, plain, ...good, ...quarters, ...minor, ...streets];
   else names = [...best, ...good, ...quarters, plain, ...minor, ...streets];
+  names.push(...all.filter(n => n.from.far));
 
   // A name that repeats in the area gets the town or district in front. If that
   // does not fit, it goes behind those that lead to one place.
@@ -131,7 +133,7 @@ function suggestNames(address, area, landmarks = [], { short = {}, stations = {}
 // "náměstí Svobody" to "Nám Svobody", "Pivovar Vyškov, a.s." to "Pivovar Vyškov"
 function shorten(name, short, drop = false) {
   for (const word in short) {
-    if (short[word] && name.split(/, ?/).pop().length === word.length) continue; // only "náměstí"
+    if (short[word] && !short[word].includes(' ') && name.split(/, ?/).pop().length === word.length) continue; // only "náměstí"
     name = name.replace(new RegExp(`(^|\\s)${word}(?=\\s|$)`, 'i'), drop ? '' : `$1${short[word]}`);
   }
   return name.replace(/,? (a\. ?s\.|(spol\. )?s\. ?r\. ?o\.|GmbH)$/, '').trim();

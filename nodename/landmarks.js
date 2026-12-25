@@ -101,7 +101,7 @@ function readLandmarks({ elements }, position) {
       ?? (tags.place || tags.natural ? 'locality' : 'place');
     // A nature park or a military area around half of the district says nothing.
     if (type !== 'water' && size > 10000 || tags.boundary && !tags.leisure) return [];
-    if (distance > (type === 'stop' ? 300 : RADIUS) || tags.brand && !element.bounds) return [];
+    if (distance > 1000 || tags.brand && !element.bounds) return [];
 
     // Stops are named after places that people there know, "Brněnská, Nákupní park".
     const hasStop = type !== 'stop' && tags.name.length > 3 && stops.some(stop => stop.includes(plain(tags.name)));
@@ -112,6 +112,7 @@ function readLandmarks({ elements }, position) {
       type,
       distance: inside.has(id(element)) ? 0 : distance,
       weight: known * (size > 100 || type === 'station' ? 1 : 1.5) * (KINDS[type]?.weight ?? 1),
+      far: distance > (type === 'stop' ? 300 : RADIUS),
       chain: Boolean(tags.brand),
       subway: tags.station === 'subway',
       own: Boolean(tags.wikidata) && !['square', 'station'].includes(type),

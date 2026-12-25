@@ -109,6 +109,11 @@ test('on a lake', () => {
   assert.deepEqual(names({ city: 'Brno' }, { code: 'JMK' }, [spot('water', 'Brněnská přehrada', 0, { aliases: ['Prýgl'] })]), ['BrnenskaPrehrada', 'Brno-Prygl', 'Brno']);
 });
 
+test('farther places are last', () => {
+  const around = [spot('stop', 'Vyhlídka', 250), spot('castle', 'Hrad Sokol', 700, { far: true })];
+  assert.deepEqual(names({ town: 'Beroun' }, { code: 'STC' }, around), ['Beroun-Vyhlidka', 'Beroun', 'Beroun-HradSokol']);
+});
+
 test('outside the village', () => {
   const fields = [spot('locality', 'Dlouhý grúň', 200), spot('stop', 'Kohútka', 100)];
   const village = { type: 'settlement', name: 'Nový Hrozenkov', distance: 300 };
@@ -210,7 +215,7 @@ test('countries', () => {
     assert.match(lang ?? 'en', /^(cs|en)$/, file);
     for (const code of Object.values(areas)) assert.match(code, /^[A-Z0-9-]{1,8}$/, file);
     for (const word of Object.values(stations)) assert.match(word, /^\p{Lu}\p{L}{3,8}$/u, file);
-    for (const word of Object.values(short)) assert.match(word, /^[\p{L} ]{0,10}$/u, file);
+    for (const word of Object.values(short)) assert.match(word, /^[\p{L} ]{0,11}$/u, file);
     for (const region of regions) assert.match(region, /^[a-z0-9-]*(\{area\})?( [a-z0-9-]+)?$/, file);
     const links = steps.flatMap(step => step.links ?? []).map(link => link.url);
     for (const url of [source, analyzer, ...Object.values(guides), ...links].filter(Boolean)) assert.match(url, /^https:\/\//, file);

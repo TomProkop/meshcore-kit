@@ -28,7 +28,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 }).addTo(map);
 
 const hills = L.layerGroup().addTo(map);
-let position, shifted, address, area, landmarks, namesakes, showAll, edited;
+let position, shifted, address, area, landmarks, namesakes, shown, edited;
 let rules = {}; // of the selected country
 
 const translate = texts => texts[page.lang] ?? texts.en ?? Object.values(texts)[0];
@@ -157,7 +157,7 @@ async function pick(picked) {
   $('edit').open = area === null;
   landmarks = [];
   namesakes = {};
-  showAll = false;
+  shown = 10;
   edited = false;
 
   // The name can still change with everything found, so it waits.
@@ -207,10 +207,10 @@ function getNamed() {
 function suggest() {
   const names = getNames();
   $('ask-room').hidden = kind() !== 'room' || Boolean(rules.example);
-  const more = showAll ? 0 : names.length - 5;
+  const more = names.length - shown;
   $('more').hidden = more < 1;
   $('more').textContent = translate({ cs: `Zobrazit další (${more})`, en: `Show more (${more})` });
-  document.querySelector('#choices div').replaceChildren(...names.slice(0, showAll ? names.length : 5).map(name => {
+  document.querySelector('#choices div').replaceChildren(...names.slice(0, shown).map(name => {
     const option = document.createElement('label');
     const input = document.createElement('input');
     const code = document.createElement('code');
@@ -431,7 +431,7 @@ $('search').onsubmit = async event => {
 };
 
 $('more').onclick = () => {
-  showAll = true;
+  shown += 20;
   suggest();
 };
 for (const radio of document.querySelectorAll('[name=exact]')) radio.onchange = suggest;
