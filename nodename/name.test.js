@@ -122,7 +122,7 @@ test('outside the village', () => {
   const fields = [spot('locality', 'Dlouhý grúň', 200), spot('stop', 'Kohútka', 100)];
   const village = { type: 'settlement', name: 'Nový Hrozenkov', distance: 300 };
   assert.deepEqual(names({ village: 'Nový Hrozenkov' }, { code: 'ZLK' }, fields), ['NovHroz-Grun', 'NovHroz-Kohutka', 'NovyHrozenkov']);
-  assert.deepEqual(names({ village: 'Jiříkovice' }, { code: 'VYS' }, [spot('place', 'Strejčkův VIII', 90)]), ['Jirikovice']);
+  assert.deepEqual(names({ village: 'Jiříkovice' }, { code: 'VYS' }, [spot('place', 'Strejčkův VIII', 90), spot('rock', 'VIII.', 95)]), ['Jirikovice']);
   assert.deepEqual(names({ village: 'Nový Hrozenkov' }, { code: 'ZLK' }, [...fields, village]), ['NovyHrozenkov', 'NovHroz-Grun', 'NovHroz-Kohutka']);
 });
 

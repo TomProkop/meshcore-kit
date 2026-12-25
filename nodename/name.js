@@ -200,7 +200,7 @@ function dropTown(name, ...towns) {
     name = name.split(' ').filter(word => !slug(word).startsWith(start) || slug(word).length > town.length + 4).join(' ');
   }
   name = name.replace(/^[\s,-]+|[\s,-]+$/g, '').replace(/\s+/g, ' ');
-  return /^(\p{Lu}\p{Ll}{0,2}|[IVX]+)$/u.test(name) ? '' : name; // Pod Chodovem, Jiříkovice VIII
+  return /^(\p{Lu}\p{Ll}{0,2}|[IVX]+\.?)$/u.test(name) ? '' : name; // Pod Chodovem, Jiříkovice VIII
 }
 
 // The last resort, with a penalty: "Velké Nám" to "Velk Nám", "Vila Tugendhat" to
