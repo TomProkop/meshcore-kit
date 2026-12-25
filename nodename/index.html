@@ -23,14 +23,17 @@
   <span lang="cs">Země</span><span lang="en">Country</span>
   <select id="country"></select>
 </label>
-<p id="own-rules" class="note">
-  <span lang="cs">Zkratky a kroky pro tuto zemi jsou v souboru</span><span lang="en">Codes and steps for this country are in</span>
-  <a id="file"></a>.
-  <span lang="cs">Něco nesedí? Uprav ho na GitHubu.</span><span lang="en">Something wrong? Edit it on GitHub.</span>
-</p>
-<p id="default-rules" class="note">
-  <span lang="cs">Použijí se obecná pravidla. Máte to u vás jinak? <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries">Přidej svou zemi na GitHubu</a>.</span>
-  <span lang="en">General rules apply. Do you do it differently? <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries">Add your country on GitHub</a>.</span>
+<p class="note">
+  <span id="own-rules">
+    <span lang="cs">Jak se tu uzly jmenují, je v souboru</span><span lang="en">How nodes are named here is in</span>
+    <a id="file"></a>, <a id="status"></a>.
+  </span>
+  <span id="default-rules">
+    <span lang="cs">Pro tuto zemi zatím nic zapsaného nemáme, použijí se obecná pravidla.</span>
+    <span lang="en">We have nothing written down for this country, so general rules apply.</span>
+  </span>
+  <span lang="cs">Máte to jinak? <a href="https://github.com/TomProkop/meshcore-kit/issues/new?template=country.yml">Napiš nám</a>, nebo <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries">uprav soubor</a>.</span>
+  <span lang="en">Do you do it differently? <a href="https://github.com/TomProkop/meshcore-kit/issues/new?template=country.yml">Tell us</a> or <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries">edit the file</a>.</span>
 </p>
 <label class="option">
   <input type="radio" name="kind" value="repeater">
@@ -58,11 +61,13 @@
   <h2 class="step"><span lang="cs">Kde stojí?</span><span lang="en">Where is it?</span></h2>
   <div id="map"></div>
   <form id="search">
-    <button type="button" id="locate"><span lang="cs">Jsem u něj</span><span lang="en">I am next to it</span></button>
     <label>
-      <span lang="cs">nebo souřadnice</span><span lang="en">or coordinates</span>
-      <input id="position" placeholder="49.0553, 16.6445">
+      <span lang="cs">Klikni do mapy, nebo napiš místo či souřadnice</span>
+      <span lang="en">Click the map, or type a place or coordinates</span>
+      <input id="position" placeholder="Harusův kopec / 49.5725, 16.0437">
     </label>
+    <button><span lang="cs">Najít</span><span lang="en">Find</span></button>
+    <button type="button" id="locate"><span lang="cs">Jsem u něj</span><span lang="en">I am next to it</span></button>
   </form>
   <p id="failed" role="alert" hidden>
     <span lang="cs">Tady se nepodařilo nic najít. Zkus jiné místo, nebo to zopakuj za chvíli.</span>
@@ -89,6 +94,10 @@
     </div>
 
     <p id="choices"></p>
+    <p id="other">
+      <span lang="cs">Tady mají vlastní tvar jména, třeba</span><span lang="en">They have their own format here, for example</span>
+      <code></code>. <a><span lang="cs">Popis najdeš tady</span><span lang="en">Here is how it works</span></a>.
+    </p>
     <p id="unnamed">
       <span lang="cs">Tady neznám kód oblasti. Doplň ho a dostaneš jméno i příkazy.</span>
       <span lang="en">I do not know the area code here. Fill it in to get the name and the commands.</span>
@@ -122,9 +131,14 @@
       </p>
       <p class="guide"><a data-guide="repeater"><span lang="cs">Celý návod na repeater</span><span lang="en">Full repeater guide</span></a></p>
       <label class="option">
-        <input type="checkbox" id="share" checked>
-        <span lang="cs">Zveřejnit i polohu, aby byl na mapě. Přesné místo uvidí každý, takže jestli ho máš doma a vadí ti to, odškrtni.</span>
-        <span lang="en">Publish the position too, so that it is on the map. Anyone can see where it is, so untick this if it is at your home and you mind.</span>
+        <input type="radio" name="exact" value="yes" checked>
+        <span lang="cs">Na mapě ukázat přesné místo</span>
+        <span lang="en">Show the exact place on the map</span>
+      </label>
+      <label class="option">
+        <input type="radio" name="exact" value="no">
+        <span lang="cs">Posunout ho asi o 200 m, třeba když ho máš doma. Na plánování sítě a míření antén to stačí.</span>
+        <span lang="en">Move it by about 200 m, for example when it is at your home. That is still fine for planning links and aiming antennas.</span>
       </label>
       <ul id="commands"></ul>
       <p id="old-firmware" class="note">
@@ -159,8 +173,8 @@
   </div>
 
   <footer>
-    <span lang="cs">Vybraná poloha se posílá do OpenStreetMap, aby se zjistil kraj a obec.</span>
-    <span lang="en">The position you pick is sent to OpenStreetMap to find the area and town.</span>
+    <span lang="cs">Vybraná poloha se posílá službám nad OpenStreetMap (Nominatim a Overpass), aby se zjistilo, co je kolem.</span>
+    <span lang="en">The position you pick is sent to OpenStreetMap services (Nominatim and Overpass) to find what is around.</span>
   </footer>
 </div>
 

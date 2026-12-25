@@ -15,6 +15,8 @@ test('area by ISO code or by name', () => {
   assert.deepEqual(findArea(zdar, { 'okres Žďár nad Sázavou': 'ZR' }), { code: 'ZR', name: 'okres Žďár nad Sázavou' });
   assert.equal(findArea(zdar, { 'CZ-64': 'JMK' }), null);
   assert.equal(findArea(zdar), null);
+  const vienna = { suburb: 'Wieden', city: 'Wien', 'ISO3166-2-lvl4': 'AT-9', postcode: '1040' };
+  assert.deepEqual(findArea(vienna, { 1040: 'W04', 'AT-9': 'W' }), { code: 'W04', name: 'Wien' });
 });
 
 test('area by default', () => {
@@ -30,13 +32,14 @@ const names = (...args) => suggestNames(...args).map(n => slug(`${n.place} ${n.s
 
 test('town', () => {
   assert.deepEqual(names(zdar, vysocina), ['Zdar']);
-  assert.deepEqual(names({ town: 'Beroun', suburb: 'Zavadilka' }, { code: 'STC' }), ['Beroun', 'Beroun-Zavadilka']);
+  assert.deepEqual(names({ town: 'Beroun', suburb: 'Zavadilka' }, { code: 'STC' }), ['Beroun-Zavadilka', 'Beroun']);
 });
 
 test('hill', () => {
   const hill = distance => [{ type: 'peak', name: 'Harusův kopec', distance }];
   assert.deepEqual(names(zdar, vysocina, hill(90)), ['Harusuv-Kopec', 'Zdar']);
-  assert.deepEqual(names(zdar, vysocina, hill(900)), ['Zdar', 'Harusuv-Kopec']);
+  assert.deepEqual(names(zdar, vysocina, hill(900)), ['Harusuv-Kopec', 'Zdar']);
+  assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, hill(900)), ['Blucina', 'Harusuv-Kopec']);
   assert.deepEqual(names(zdar, vysocina, hill(3000)), ['Zdar']);
 });
 
@@ -54,6 +57,7 @@ test('city', () => {
 test('city with a long name', () => {
   assert.deepEqual(names({ suburb: 'Kukleny', city: 'Hradec Králové' }, { code: 'HKK' }), ['HK-Kukleny', 'Hradec-Kralove']);
   assert.deepEqual(names({ road: 'Gen. Janka', suburb: 'Mariánské Hory', city: 'Ostrava' }, { code: 'MSK' }), ['Marianske-Hory', 'Ostrava']);
+  assert.deepEqual(names({ suburb: 'Altstadt', city: 'Frankfurt am Main' }, { code: 'HE' }), ['Frankfur-Altstadt', 'Frankfurt']);
 });
 
 test('city that is its own area', () => {
@@ -71,8 +75,14 @@ test('countries', () => {
 
   for (const file of files) {
     assert.match(file, /^[a-z]{2}\.json$/);
-    const { lang, source, analyzer, center, guides = {}, regions = [], areas = {}, steps = [], ...rest } = read(file);
+    const {
+      status, checked, source, center, lang, example, area, areas = {},
+      analyzer, guides = {}, regions = [], steps = [], ...rest
+    } = read(file);
     assert.deepEqual(rest, {}, file);
+    assert.match(status, /^(agreed|common|proposed)$/, file);
+    assert.match(checked, /^\d{4}-\d\d-\d\d$/, file);
+    assert.match(area ?? 'ask', /^(ask|postcode)$/, file);
     assert.equal(center.length, 2, file);
     assert.match(lang ?? 'en', /^(cs|en)$/, file);
     for (const code of Object.values(areas)) assert.match(code, /^[A-Z0-9-]{1,8}$/, file);

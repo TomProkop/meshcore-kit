@@ -1,4 +1,9 @@
-const GEOCODER = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=und';
+const NOMINATIM = 'https://nominatim.openstreetmap.org';
+const STATUS = {
+  agreed: { cs: 'místní komunita se na tom dohodla', en: 'agreed by the local community' },
+  common: { cs: 'běžný zvyk', en: 'common habit' },
+  proposed: { cs: 'zatím jen návrh', en: 'only a proposal so far' },
+};
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -12,7 +17,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 }).addTo(map);
 
 const hills = L.layerGroup().addTo(map);
-let position, address, area, landmarks, edited;
+let position, shifted, address, area, landmarks, edited;
 let rules = {}; // of the selected country
 
 const translate = texts => texts[page.lang] ?? texts.en ?? Object.values(texts)[0];
@@ -29,6 +34,13 @@ function setLanguage(lang) {
       ? `${flag(option.value)} ${names.of(option.value.toUpperCase())}`
       : translate({ cs: '🌍 jinde', en: '🌍 elsewhere' });
   }
+  showStatus();
+}
+
+function showStatus() {
+  if (!rules.status) return;
+  $('status').textContent = translate(STATUS[rules.status]);
+  $('status').href = rules.source;
 }
 
 async function start() {
@@ -48,6 +60,7 @@ async function selectCountry(code) {
   $('default-rules').hidden = !$('own-rules').hidden;
   $('file').textContent = `countries/${code}.json`;
   $('file').href = `https://github.com/TomProkop/meshcore-kit/blob/master/countries/${code}.json`;
+  showStatus();
   for (const link of document.querySelectorAll('[data-guide]')) {
     link.href = rules.guides?.[link.dataset.guide] ?? '';
     link.closest('p').hidden = !rules.guides?.[link.dataset.guide];
@@ -60,14 +73,36 @@ function showCountry() {
 }
 
 async function getAddress({ lat, lon }) {
-  const res = await fetch(`${GEOCODER}&lat=${lat}&lon=${lon}`);
+  const res = await fetch(`${NOMINATIM}/reverse?format=jsonv2&zoom=17&accept-language=und&lat=${lat}&lon=${lon}`);
   const place = await res.json();
   if (!place.address?.country_code) throw new Error(place.error ?? 'No country here');
   return place.address;
 }
 
+function getArea() {
+  if (rules.area === 'postcode' && address.postcode) return { code: address.postcode };
+  return findArea(address, rules.areas) ?? (rules.area ? null : isoArea(address));
+}
+
+async function findPlace(text) {
+  const country = $('country').value && `&countrycodes=${$('country').value}`;
+  const res = await fetch(`${NOMINATIM}/search?format=jsonv2&limit=1${country}&q=${encodeURIComponent(text)}`);
+  const [place] = await res.json();
+  return place && { lat: Number(place.lat), lon: Number(place.lon) };
+}
+
+// 150 to 250 m in a random direction
+function shift({ lat, lon }) {
+  const angle = Math.random() * 2 * Math.PI;
+  const degrees = (150 + Math.random() * 100) / 111320;
+  return { lat: lat + degrees * Math.cos(angle), lon: lon + degrees * Math.sin(angle) / Math.cos(lat * Math.PI / 180) };
+}
+
+const isExact = () => document.querySelector('[name=exact]:checked').value === 'yes';
+
 async function pick(picked) {
   position = picked;
+  shifted = shift(picked);
   marker.setLatLng(picked).addTo(map);
   $('result').hidden = $('failed').hidden = true;
   hills.clearLayers();
@@ -83,7 +118,7 @@ async function pick(picked) {
     return;
   }
 
-  area = findArea(address, rules.areas) ?? isoArea(address);
+  area = getArea();
   $('area').value = area?.code ?? '';
   $('ask-area').hidden = area !== null;
   $('edit').open = area === null;
@@ -101,7 +136,8 @@ async function pick(picked) {
 
 // Offers names, but keeps the one that somebody has already chosen.
 function suggest() {
-  const names = suggestNames(address, area, landmarks);
+  // The street would give away what the shift hides.
+  const names = suggestNames(isExact() ? address : { ...address, road: undefined }, area, landmarks);
   $('choices').replaceChildren(...names.slice(0, 7).map(name => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -133,8 +169,12 @@ function render() {
   const code = $('area').value.trim();
   const place = $('place').value;
   const suffix = $('suffix').value;
-  $('named').hidden = !code || !slug(place);
-  $('unnamed').hidden = !$('named').hidden;
+  $('named').hidden = !code || !slug(place) || Boolean(rules.example);
+  $('other').hidden = !rules.example;
+  document.querySelector('#other code').textContent = rules.example ?? '';
+  document.querySelector('#other a').href = rules.source ?? '';
+  $('choices').hidden = $('edit').hidden = Boolean(rules.example);
+  $('unnamed').hidden = !$('named').hidden || Boolean(rules.example);
   $('setup').hidden = $('named').hidden;
   if ($('named').hidden) return;
 
@@ -160,10 +200,12 @@ function regions() {
 }
 
 function commands(name) {
-  const rows = [row('name', `set name ${name}`)];
-  if ($('share').checked) {
-    rows.push(row('lat', `set lat ${position.lat.toFixed(4)}`), row('lon', `set lon ${position.lon.toFixed(4)}`));
-  }
+  const { lat, lon } = isExact() ? position : shifted;
+  const rows = [
+    row('name', `set name ${name}`),
+    row('lat', `set lat ${lat.toFixed(4)}`),
+    row('lon', `set lon ${lon.toFixed(4)}`),
+  ];
   for (const region of regions()) rows.push(row('region', `region put ${region}`, region.split(' ')[0]));
   if (regions().length) rows.push(row('save', 'region save'));
   return rows;
@@ -241,12 +283,16 @@ $('locate').onclick = () => navigator.geolocation.getCurrentPosition(
   ({ coords }) => goTo({ lat: coords.latitude, lon: coords.longitude }),
   () => $('failed').hidden = false);
 
-$('search').onsubmit = event => {
+$('search').onsubmit = async event => {
   event.preventDefault();
-  const typed = parsePosition($('position').value);
-  if (typed) goTo(typed);
-  else $('failed').hidden = false;
+  const text = $('position').value;
+  const there = parsePosition(text) ?? await findPlace(text).catch(() => null);
+  if (there) goTo(there);
+  $('failed').hidden = Boolean(there);
+  if (!there) $('result').hidden = true;
 };
+
+for (const radio of document.querySelectorAll('[name=exact]')) radio.onchange = suggest;
 
 $('edit').oninput = () => edited = true;
 $('result').oninput = render;

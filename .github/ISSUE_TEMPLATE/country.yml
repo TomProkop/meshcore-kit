@@ -1,0 +1,18 @@
+name: Names in my country
+description: Tell us how repeaters are named where you live, no JSON needed
+title: 'Country: '
+body:
+  - type: input
+    id: country
+    attributes: { label: Country or region }
+    validations: { required: true }
+  - type: input
+    id: example
+    attributes: { label: Example of a good repeater name, placeholder: AT-GF-Matzen }
+    validations: { required: true }
+  - type: textarea
+    id: areas
+    attributes: { label: What the parts mean, placeholder: 'GF is the district from number plates, a list is at https://…' }
+  - type: input
+    id: source
+    attributes: { label: Where your community agreed on it, description: A link to a wiki, web or chat. Leave empty if it is only a habit. }

@@ -1,6 +1,8 @@
 {
-  "lang": "cs",
+  "status": "proposed",
+  "checked": "2026-12-25",
   "source": "https://meshcore.cz/reference:regiony",
+  "lang": "cs",
   "center": [49.8, 15.5],
   "analyzer": "https://analyzer.meshcore.cz",
   "guides": {
@@ -8,7 +10,11 @@
     "companion": "https://meshcore.cz/navody:companion",
     "flasher": "https://tools.meshcore.cz/flasher"
   },
-  "regions": ["cz", "cz-{area} cz", "cs"],
+  "regions": [
+    "cz",
+    "cz-{area} cz",
+    "cs"
+  ],
   "areas": {
     "CZ-10": "PHA",
     "CZ-20": "STC",

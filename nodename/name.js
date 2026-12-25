@@ -5,12 +5,12 @@ const MAX_BYTES = 23;
 const LETTERS = { ß: 'ss', ø: 'o', Ø: 'O', ł: 'l', Ł: 'L', đ: 'd', Đ: 'D', æ: 'ae', Æ: 'Ae' };
 
 // Finds the first key that OpenStreetMap mentions in the address.
-// An ISO code comes right after the name it belongs to.
+// An ISO code comes right after the name it belongs to, a postcode is for Vienna.
 function findArea(address, codes = {}) {
   const values = Object.values(address);
   const key = Object.keys(codes).find(k => values.includes(k));
   if (!key) return null;
-  const name = /^[A-Z]{2}-/.test(key) ? values[values.indexOf(key) - 1] : key;
+  const name = /^[A-Z]{2}-/.test(key) ? values[values.indexOf(key) - 1] : /^\d+$/.test(key) ? address.city : key;
   return { code: codes[key], name };
 }
 
@@ -27,7 +27,8 @@ function shortTown(town) {
 }
 
 // Names from the best one, take the first that is free. Repeaters right on
-// a hill go by the hill, others by the town, in a city by a part of it.
+// a hill go by the hill, others by the smallest place around. A town alone
+// comes last, there will be more repeaters in it.
 function suggestNames(address, area, landmarks = []) {
   const near = (distance, type) => landmarks.filter(l => l.distance <= distance && (l.type === 'peak') === (type === 'peak'));
   const { city, town, municipality, village, hamlet, quarter, suburb, borough, neighbourhood, road } = address;
@@ -36,15 +37,17 @@ function suggestNames(address, area, landmarks = []) {
 
   // "Praha-Kbely" and "Plzeň 5-Křimice" repeat the city, "Praha 9" says little.
   const clean = names => names.filter(Boolean)
+    .map(n => n.replace(/^Katastralgemeinde /, ''))
     .map(n => n.startsWith(home) ? n.slice(home.length).replace(/^( \d+)?-/, '') : n)
     .filter(n => n && !/\d/.test(n));
   const parts = clean([quarter, suburb, city && village, borough, neighbourhood]);
   const spots = clean([...near(700).map(l => l.name), /\p{L}{4}/u.test(road ?? '') && road]);
 
+  const small = !city && home === (village ?? hamlet);
   const space = MAX_BYTES - `CZ-${area?.code}-`.length;
   const join = (place, detail) => {
     if (slug(detail).includes(slug(place))) return { place: detail, suffix: '' };
-    const short = [place, city ? initials(place) : place].find(p => slug(`${p} ${detail}`).length <= space);
+    const short = [place, ...(small ? [] : [initials(place), slug(place).slice(0, 8)])].find(p => slug(`${p} ${detail}`).length <= space);
     if (short) return { place: short, suffix: detail };
     return parts.includes(detail) && slug(detail).length <= space ? { place: detail, suffix: '' } : [];
   };
@@ -54,13 +57,14 @@ function suggestNames(address, area, landmarks = []) {
   const place = isArea ? parts.shift() ?? home : shortTown(home);
   const plain = { place, suffix: '' };
   const detailed = [...parts, ...spots].flatMap(detail => join(place, detail));
-  const byTown = city && !isArea ? [...detailed, plain] : [plain, ...(wider ? [join(shortTown(wider), place)].flat() : []), ...detailed];
-
   const hills = near(1500, 'peak').map(({ name }) => ({ place: name, suffix: '', hill: true }));
   const onHill = hills.splice(0, near(300, 'peak').length);
 
   const text = n => slug(`${n.place} ${n.suffix}`);
-  const names = [...onHill, ...byTown, ...hills];
+  const inWider = wider ? [join(shortTown(wider), place)].flat() : [];
+  const names = small || isArea
+    ? [...onHill, plain, ...inWider, ...detailed, ...hills]
+    : [...onHill, ...detailed, ...hills, plain];
   return names.filter((n, i) => text(n) && names.findIndex(other => text(other) === text(n)) === i);
 }
 
@@ -96,7 +100,7 @@ function cut(text, length) {
 
 // Accepts "49.08, 16.64" as well as "49.08N, 16.64E" from Mapy.com.
 function parsePosition(text) {
-  const m = text.match(/(-?\d+(?:\.\d+)?)°?\s*([NS]?)[,;\s]+(-?\d+(?:\.\d+)?)°?\s*([EW]?)/i);
+  const m = text.match(/^\s*(-?\d+(?:\.\d+)?)°?\s*([NS]?)[,;\s]+(-?\d+(?:\.\d+)?)°?\s*([EW]?)\s*$/i);
   if (!m) return null;
   const lat = m[1] * (/s/i.test(m[2]) ? -1 : 1);
   const lon = m[3] * (/w/i.test(m[4]) ? -1 : 1);
