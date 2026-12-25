@@ -143,9 +143,8 @@ function slug(text) {
     .join('');
 }
 
-// The suffix can have more levels, "Omega-OBS", and the band of a forwarder.
-const levels = text => text.split('-')
-  .map(part => /^g[48]\/[48]$/i.test(part) ? part.toUpperCase() : slug(part)).filter(Boolean).join('-');
+// The suffix can have more levels, "Omega-OBS".
+const levels = text => text.split('-').map(slug).filter(Boolean).join('-');
 const label = ({ place, suffix }) => [slug(place), levels(suffix)].filter(Boolean).join('-');
 
 function nodeName({ country, area, place, suffix = '' }) {

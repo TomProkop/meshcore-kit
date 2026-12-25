@@ -198,7 +198,7 @@ test('long names fit an advert and keep the suffix', () => {
   assert.equal(name, 'CZ-VYS-VelkeMeziri-West');
   assert.equal(name.length, 23);
   assert.equal(nodeName({ country: 'CZ', area: 'JMK', place: 'Brno', suffix: 'Omega-OBS' }), 'CZ-JMK-Brno-Omega-OBS');
-  assert.equal(nodeName({ country: 'CZ', area: 'MSK', place: 'Lysá hora', suffix: 'g4/8' }), 'CZ-MSK-LysaHora-G4/8');
+  assert.equal(nodeName({ country: 'CZ', area: 'MSK', place: 'Lysá hora', suffix: 'EU' }), 'CZ-MSK-LysaHora-EU');
   assert.equal(nodeName({ country: 'CZ', area: 'JMK', place: 'OpenAlt' }), 'CZ-JMK-OpenAlt');
   assert.equal(nodeName({ country: 'be', area: 'žď', place: 'Lhota' }), 'BE-ZD-Lhota');
 });

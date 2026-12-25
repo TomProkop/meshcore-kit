@@ -33,8 +33,7 @@ No community has rules for all of them. These come from different places and fit
 | Node | Name | Comes from |
 |---|---|---|
 | room server | `CZ-PHA-Hackerspace` | [Austria](https://meshcore.at/en/) |
-| forwarder between bands | `CZ-MSK-LysaHora-G4/8` and `CZ-MSK-LysaHora-G8/4` | [Portugal](https://www.meshcore.pt/en/docs/help/nomenclature), 233 nodes |
-| forwarder between networks | `CZ-MSK-LysaHora-CZ` and `CZ-MSK-LysaHora-SK` | example in the [ZephCore](https://github.com/recrof/ZephCore/blob/forwarder/docs/FORWARDER.md) documentation |
+| forwarder | `CZ-JMK-NadrzVranov-CZ` and `CZ-JMK-NadrzVranov-EU` | example in the [ZephCore](https://github.com/recrof/ZephCore/blob/forwarder/docs/FORWARDER.md) documentation |
 | observer | `CZ-JMK-Blucina-OBS`, optional | about 1100 nodes worldwide, as `OBS` or `Observer` |
 | companion | `OK1ABC`, `Alice` | most countries |
 
@@ -42,7 +41,15 @@ What stays in one place starts with the country and area, what moves does not.
 
 A room has its own name after the area, people pick it by what it is about. Without one it is named like a repeater. Share of rooms that start with the country: AT 65 %, BE 51 %, NL 41 %, DE 23 %, CZ 4 %.
 
-Both sides of a forwarder have the same name and the end tells them apart. The first number is the band of that radio, 4 for 433 MHz and 8 for 868 MHz, the second one is the other side. The Portuguese map pairs them by it, so it has to be at the very end.
+Both sides of a forwarder have the same name and the end says which network that side is in. The band would not be enough, almost all of Europe is on 868 MHz in networks that do not hear each other:
+
+| End | [Preset](https://api.meshcore.nz/api/v1/config) | Where |
+|---|---|---|
+| `EU` | 869.618 MHz, SF8 | most of Europe |
+| `SK`, `HU`, `NL` | 869.618 MHz, SF7 | the country that side leads to |
+| `CZ` | 869.432 MHz, SF7 | Czechia |
+
+Inside one country the band or the spreading factor does, `-433` and `-868` or `-SF7` and `-SF8`. [Portugal](https://www.meshcore.pt/en/docs/help/nomenclature) writes `G4/8` and `G8/4` and its map pairs the two sides by it. 233 nodes have it, but it only works for two bands.
 
 A second companion gets anything that tells it from the first, `OK1ABC-2` or `OK1ABC-Mobile`. Austria and the Netherlands put the country and area in front of companions too, 39 % and 24 % of them have the country.
 
@@ -80,7 +87,7 @@ The name has no effect on routing. Whether it could have one is in [transit.md](
 - [UN/LOCODE](https://en.wikipedia.org/wiki/UN/LOCODE), which was [proposed for regions](https://github.com/meshcore-dev/MeshCore/issues/2495). It has codes for towns worldwide, but nobody would guess that Žďár is `ZNS`.
 - IATA codes of airports. Analyzers sort observers by them, but Plzeň has none.
 - `RPT` and `Room`. They are in 31 % of repeater names and half of room names, but the advert already says what the node is.
-- `GW` for a forwarder clashes with Welsh callsigns, and `433` or `868` alone usually only tell the band.
+- `GW` for a forwarder clashes with Welsh callsigns.
 - [A code of the position](transit.md#position-in-the-name). The advert has the exact one.
 
 ## Open questions
