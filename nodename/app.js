@@ -49,7 +49,7 @@ async function selectCountry(code) {
   $('file').href = `https://github.com/TomProkop/meshcore-kit/blob/master/countries/${code}.json`;
   for (const link of document.querySelectorAll('[data-guide]')) {
     link.href = rules.guides?.[link.dataset.guide] ?? '';
-    link.parentElement.hidden = !rules.guides;
+    link.closest('p').hidden = !rules.guides?.[link.dataset.guide];
   }
 }
 

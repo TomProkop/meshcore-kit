@@ -5,7 +5,8 @@
   "analyzer": "https://analyzer.meshcore.cz",
   "guides": {
     "repeater": "https://meshcore.cz/navody:repeater",
-    "companion": "https://meshcore.cz/navody:companion"
+    "companion": "https://meshcore.cz/navody:companion",
+    "flasher": "https://tools.meshcore.cz/flasher"
   },
   "regions": ["cz", "cz-{area} cz", "cs"],
   "areas": {

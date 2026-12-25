@@ -7,7 +7,7 @@ A country needs a file only if it differs from the default, which takes the lett
 - `areas` – what OpenStreetMap calls the area and the code that goes into the name. The key can be an ISO code (`CZ-64`) or a name (`Bezirk Gänserndorf`). The first match wins.
 - `center` – where the map opens.
 - `lang` – language of the page, `cs` or `en`.
-- `guides` – links for `repeater` and `companion`.
+- `guides` – links to guides for `repeater` and `companion`, and to a `flasher` that can also configure the node.
 - `regions` – each item becomes a `region put` command. `{area}` is the code from `areas`.
 - `steps` – what else to do in your country. Texts by language, `{name}` is the name in lower case.
 - `source` – where your community agreed on this.
