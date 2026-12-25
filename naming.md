@@ -28,13 +28,13 @@ The name should lead back to one place. If the area has another one of that name
 
 ## Other nodes
 
-No community has rules for all of them. These come from different places, are in use there and fit together.
+No community has rules for all of them. These come from different places and fit together.
 
 | Node | Name | Comes from |
 |---|---|---|
 | room server | `CZ-PHA-Hackerspace` | [Austria](https://meshcore.at/en/) |
 | forwarder between bands | `CZ-MSK-LysaHora-G4/8` and `CZ-MSK-LysaHora-G8/4` | [Portugal](https://www.meshcore.pt/en/docs/help/nomenclature), 233 nodes |
-| forwarder between networks | `CZ-MSK-LysaHora-CZ` and `CZ-MSK-LysaHora-SK` | [ZephCore](https://github.com/recrof/ZephCore/blob/forwarder/docs/FORWARDER.md) |
+| forwarder between networks | `CZ-MSK-LysaHora-CZ` and `CZ-MSK-LysaHora-SK` | example in the [ZephCore](https://github.com/recrof/ZephCore/blob/forwarder/docs/FORWARDER.md) documentation |
 | observer | `CZ-JMK-Blucina-OBS`, optional | about 1100 nodes worldwide, as `OBS` or `Observer` |
 | companion | `OK1ABC`, `Alice` | most countries |
 
