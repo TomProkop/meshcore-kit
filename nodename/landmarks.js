@@ -15,7 +15,7 @@ const KINDS = {
   view: { weight: 1, own: true, tags: { tourism: ['viewpoint'] } },
   tower: { weight: 1, own: true, known: true, tags: { man_made: ['tower', 'water_tower', 'observatory', 'windmill'] } },
   zoo: { weight: 1, own: true, known: true, tags: { tourism: ['zoo'] } },
-  factory: { weight: 2, own: true, tags: { landuse: ['industrial', 'quarry'], man_made: ['works'] } },
+  factory: { weight: 2, tags: { landuse: ['industrial', 'quarry'], man_made: ['works'] } },
   bridge: { weight: 1.5, own: true, known: true, tags: { man_made: ['bridge'] } },
   square: { weight: 1.5, tags: { place: ['square'] } },
   stadium: { weight: 2, tags: { leisure: ['stadium'] } },
