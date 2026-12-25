@@ -16,6 +16,7 @@ Required:
 Optional:
 
 - `areas` – what OpenStreetMap calls the area and the code that goes into the name. The key can be an ISO code (`CZ-64`), a name (`Bezirk Gänserndorf`) or a postcode (`1040`). The first match wins.
+- `short` – words that get shortened in names, `náměstí` to `Nám`. An empty string leaves the word out.
 - `area` – `postcode` to use the postcode, `ask` when the codes are local and nobody has listed them here yet
 - `example` – a name in a format this tool cannot make, it then shows the example and the source instead
 - `lang` – language of the page, `cs` or `en`

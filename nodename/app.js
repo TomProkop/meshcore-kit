@@ -5,6 +5,27 @@ const STATUS = {
   proposed: { cs: 'zatím jen návrh', en: 'only a proposal so far' },
 };
 
+const ORIGIN = {
+  peak: { cs: 'kopec', en: 'hill' },
+  water: { cs: 'voda', en: 'water' },
+  rock: { cs: 'skála', en: 'rock' },
+  castle: { cs: 'hrad', en: 'castle' },
+  view: { cs: 'vyhlídka', en: 'viewpoint' },
+  tower: { cs: 'věž', en: 'tower' },
+  zoo: { cs: 'zoo', en: 'zoo' },
+  factory: { cs: 'průmysl', en: 'industry' },
+  bridge: { cs: 'most', en: 'bridge' },
+  square: { cs: 'náměstí', en: 'square' },
+  stadium: { cs: 'stadion', en: 'stadium' },
+  park: { cs: 'park', en: 'park' },
+  culture: { cs: 'kultura', en: 'culture' },
+  mall: { cs: 'obchody', en: 'shops' },
+  station: { cs: 'stanice', en: 'station' },
+  hospital: { cs: 'nemocnice', en: 'hospital' },
+  locality: { cs: 'místo', en: 'place' },
+  stop: { cs: 'zastávka', en: 'stop' },
+};
+
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const page = document.documentElement;
@@ -147,7 +168,10 @@ async function pick(picked) {
 function suggest() {
   // The street would give away what the shift hides.
   const known = isExact() ? address : { ...address, road: undefined };
-  const names = suggestNames(known, area, landmarks, kind() === 'room' ? '-Room'.length : 0);
+  const names = suggestNames(known, area, landmarks, {
+    reserved: kind() === 'room' ? '-Room'.length : 0,
+    short: rules.short,
+  });
   $('choices').replaceChildren(...names.slice(0, 5).map(name => {
     const button = document.createElement('button');
     const from = document.createElement('small');
@@ -172,8 +196,9 @@ function suggest() {
 
 function origin(landmark) {
   if (!landmark) return '';
-  if (landmark.type !== 'peak') return `${landmark.distance} m`;
-  return translate({ cs: 'kopec', en: 'hill' }) + (landmark.elevation ? ` ${landmark.elevation} m` : '');
+  const kind = translate(ORIGIN[landmark.type]);
+  if (landmark.type === 'peak') return landmark.elevation ? `${kind} ${landmark.elevation} ${translate({ cs: 'm n. m.', en: 'm a.s.l.' })}` : kind;
+  return landmark.distance ? `${kind} ${landmark.distance} m` : translate({ cs: 'přímo tady', en: 'right here' });
 }
 
 function use({ place, suffix }) {

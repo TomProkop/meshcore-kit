@@ -15,6 +15,14 @@
     "cz-{area} cz",
     "cs"
   ],
+  "short": {
+    "náměstí": "Nám",
+    "vodní nádrž": "VN",
+    "obchodní centrum": "OC",
+    "přírodní rezervace": "",
+    "přírodní památka": "",
+    "sběrný dvůr": ""
+  },
   "areas": {
     "CZ-10": "PHA",
     "CZ-20": "STC",

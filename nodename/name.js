@@ -26,59 +26,75 @@ function shortTown(town) {
   return town.split(/ (?=\p{Ll})/u)[0];
 }
 
-// "náměstí Svobody" to "Nam Svobody", "Pivovar Vyškov, a.s." to "Pivovar Vyškov"
-const shortSpot = name => name.replace(/^n[áa]m(ěst[íi]|estie) /i, 'Nám ').replace(/,? (a\. ?s\.|s\. ?r\. ?o\.|GmbH)$/, '');
-
-// Names from the best one, take the first that is free. Repeaters on top of
-// a hill go by the hill, in a village by the village, in a town by the nearest
-// square, station, factory or stop. Quarters and the town itself come after
-// them, there will be more repeaters in those. Reserved are bytes for "-Room".
-function suggestNames(address, area, landmarks = [], reserved = 0) {
-  const onHill = landmarks
-    .filter(l => l.type === 'peak' && l.distance <= (l.below === undefined ? 100 : 300) && !(l.below > 20))
-    .map(l => ({ place: l.name, suffix: '', from: l }));
+// Names from the best one, take the first that is free. On top of a hill or on
+// a lake it goes by that. In a village by the village, in a town by the most
+// interesting place around. Quarters come after them, there will be more
+// repeaters in those, and streets last, nobody knows where they are.
+// Reserved are bytes for "-Room", short are words the country abbreviates.
+function suggestNames(address, area, landmarks = [], { reserved = 0, short = {} } = {}) {
   const { city, town, municipality, village, hamlet, quarter, suburb, borough, neighbourhood, road } = address;
   const home = city ?? village ?? hamlet ?? town ?? municipality ?? '';
   const wider = [town, municipality].find(w => w && w !== home);
+  const small = !city && home === (village ?? hamlet);
+  const space = MAX_BYTES - `CZ-${area?.code}-`.length - reserved;
 
   // "Praha-Kbely" and "Plzeň 5-Křimice" repeat the city, "Praha 9" says little.
-  const clean = names => names.filter(Boolean)
+  const clean = names => names.filter(n => /\p{L}{4}/u.test(n ?? ''))
     .map(n => n.replace(/^Katastralgemeinde /, ''))
     .map(n => n.startsWith(home) ? n.slice(home.length).replace(/^( \d+)?(-|, ?)/, '') : n)
     .filter(n => n && !/[\d,]/.test(n));
   const parts = clean([quarter, suburb, city && village, borough, neighbourhood]);
-  const street = clean([/\p{L}{4}/u.test(road ?? '') && road]);
-
-  const small = !city && home === (village ?? hamlet);
-  const space = MAX_BYTES - `CZ-${area?.code}-`.length - reserved;
-  const join = (place, detail) => {
-    if (slug(detail).includes(slug(place))) return { place: detail, suffix: '' };
-    const short = [place, small ? place : initials(place)].find(p => slug(`${p} ${detail}`).length <= space);
-    if (short) return { place: short, suffix: detail };
-    return !street.includes(detail) && slug(detail).length <= space ? { place: detail, suffix: '' } : [];
-  };
 
   // Prague and Vienna are areas of their own, no need to repeat them.
   const isArea = home === area?.name;
   const place = isArea ? parts.shift() ?? home : shortTown(home);
   const plain = { place, suffix: '' };
-  const details = [...parts, ...street].flatMap(detail => join(place, detail));
-  const spots = landmarks.filter(l => l.type !== 'peak' && l.distance <= 500).flatMap(l => {
-    const [spot] = clean([shortSpot(l.name)]);
-    if (!spot) return [];
-    const name = isArea && slug(spot).length <= space ? { place: spot, suffix: '' } : join(place, spot);
-    return [name].flat().map(n => ({ ...n, from: l }));
-  });
+  const fits = name => slug(name).length <= space;
+  const withTown = detail => {
+    if (slug(detail).includes(slug(place))) return fits(detail) ? { place: detail, suffix: '' } : null;
+    const town = [place, small ? place : initials(place)].find(p => fits(`${p} ${detail}`));
+    return town ? { place: town, suffix: detail } : null;
+  };
+  const alone = detail => fits(detail) ? { place: detail, suffix: '' } : null;
+
   // "Brno-Ceska" says more than "Nam-Svobody", every town has one.
-  const hasTown = n => n.suffix || slug(n.place).includes(slug(place));
-  const withTown = [...spots, ...details].filter(hasTown);
-  const alone = [...spots, ...details].filter(n => !hasTown(n));
+  const nameSpot = spot => {
+    const names = clean([spot.name, ...spot.aliases ?? []].map(name => shorten(name, short)));
+    for (const name of names) {
+      const cost = spot.distance * spot.weight * (spot.street ? 1.5 : 1);
+      if (isArea) return fits(name) ? { ...alone(name), from: spot, cost } : [];
+      if (small && spot.own && fits(name)) return { ...alone(name), from: spot, cost };
+      if (withTown(name)) return { ...withTown(name), from: spot, cost };
+      if (alone(name) && (city || spot.own)) return { ...alone(name), from: spot, cost: spot.own ? cost : cost * 2 };
+    }
+    return [];
+  };
+  const spots = landmarks.filter(l => l.type !== 'peak').flatMap(nameSpot).sort((a, b) => a.cost - b.cost);
+  const isDull = n => n.from.type === 'stop' && n.from.street;
+  const onWater = n => n.from.type === 'water' && n.from.distance === 0;
+  const onHill = landmarks
+    .filter(l => l.type === 'peak' && l.distance <= (l.below === undefined ? 100 : 300) && !(l.below > 20))
+    .map(l => ({ place: l.name.split(' / ')[0], suffix: '', from: l })); // Široký vrch / Płoniec
+
+  const best = [...onHill, ...spots.filter(onWater)];
+  const good = spots.filter(n => !isDull(n));
+  const quarters = parts.map(part => withTown(part) ?? (city ? alone(part) : null));
+  const streets = [...spots.filter(isDull), ...clean([road]).map(withTown)];
+  const names = isArea ? [...best, ...good, plain, ...quarters, ...streets]
+    : city ? [...best, ...good, ...quarters, ...streets, plain]
+    : small ? [...best, wider && alone(`${shortTown(wider)} ${place}`), plain, ...good, ...quarters, ...streets]
+    : [...best, ...good, ...quarters, plain, ...streets];
   const text = n => slug(`${n.place} ${n.suffix}`);
-  const inWider = wider ? [join(shortTown(wider), place)].flat() : [];
-  const names = isArea ? [...onHill, ...spots, plain, ...details]
-    : city ? [...onHill, ...withTown, ...alone, plain]
-    : [...onHill, ...(small ? inWider : withTown), plain, ...(small ? withTown : []), ...alone.filter(n => !n.from)];
-  return names.filter((n, i) => text(n) && names.findIndex(other => text(other) === text(n)) === i);
+  return names.filter(n => n && text(n)).filter((n, i, all) => all.findIndex(other => text(other) === text(n)) === i);
+}
+
+// "náměstí Svobody" to "Nám Svobody", "Pivovar Vyškov, a.s." to "Pivovar Vyškov"
+function shorten(name = '', short) {
+  for (const word in short) {
+    if (short[word] && name.split(/, ?/).pop().length === word.length) continue; // only "náměstí"
+    name = name.replace(new RegExp(`(^|\\s)${word}(?=\\s|$)`, 'i'), `$1${short[word]}`);
+  }
+  return name.replace(/,? (a\. ?s\.|(spol\. )?s\. ?r\. ?o\.|GmbH)$/, '').trim();
 }
 
 // Hradec Králové is HK to everybody there.

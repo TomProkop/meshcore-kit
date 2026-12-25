@@ -3,16 +3,18 @@
 Draft of a voluntary recommendation, mainly for new repeaters and room servers.
 
     COUNTRY-AREA-Place            CZ-VYS-Harusuv-Kopec
-    COUNTRY-AREA-Place-Suffix     CZ-JMK-Brno-Ceska
+    COUNTRY-AREA-Place-Suffix     CZ-JMK-Brno-Prygl
 
 - **COUNTRY** – ISO 3166-1, two letters.
 - **AREA** – whatever nodes in that country already use, see below.
-- **Place** – the hill if the node is on top of it, otherwise the village or town.
-- **Suffix** – in towns the nearest square, station, factory or stop. Elsewhere optional. `Room` for a room server.
+- **Place** – the hill or lake if the node is right on it, otherwise the village or town.
+- **Suffix** – in towns the most interesting place around. Elsewhere optional. `Room` for a room server. A place that has a name of its own can stand without the town, `CZ-MSK-Bolt-Tower`.
 - ASCII letters, digits and hyphens, words with a capital letter, codes in capitals.
 - 23 bytes at most. The firmware silently cuts the rest from adverts that carry a position.
 
-The place should be as small as possible. `CZ-PHA-Vysocany` is fine for the first repeater there and useless for the fifth, so the [page](nodename/index.html) offers `CZ-PHA-Kolbenova` first and the quarter or a bare town last. If the town does not fit, it is shortened: `Zdar` for Žďár nad Sázavou, `HK` for Hradec Králové. In Prague it is left out, the area already says it.
+The place should be small. `CZ-PHA-Letnany` is fine for the first repeater there and useless for the fifth, so the [page](nodename/index.html) offers `CZ-PHA-Letov` first, after the aircraft factory, and the quarter or a bare town last. It looks 600 m around, multiplies the distance by how dull the place is and takes the lowest number. A castle, rock or tower counts as is, a square 1.5 times, a factory, park or station twice, a stop 2.5 times. Stops and stations named after a street go behind the quarter, only locals know the street. The weights are in [landmarks.js](nodename/landmarks.js).
+
+If the town does not fit, it is shortened: `Zdar` for Žďár nad Sázavou, `HK` for Hradec Králové. In Prague it is left out, the area already says it.
 
 A hill counts when the node is within 300 m of the summit and at most 20 m below it. That is what people do. Of the 90 Czech nodes in that range a third carry the name of the hill, of the 12 that are as close but lower only one does.
 

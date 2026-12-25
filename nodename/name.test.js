@@ -3,6 +3,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 const { findArea, isoArea, suggestNames, slug, nodeName, parsePosition } = require('./name.js');
+const { KINDS, readLandmarks } = require('./landmarks.js');
 
 const zdar = {
   suburb: 'Žďár nad Sázavou 6', town: 'Žďár nad Sázavou',
@@ -68,29 +69,51 @@ test('city that is its own area', () => {
   assert.deepEqual(names({ suburb: 'Praha 9', city: 'Praha' }, prague), ['Praha']);
 });
 
-test('spots without the town are only for cities', () => {
-  const brewery = [{ type: 'spot', name: 'Pivovar', distance: 90 }];
-  assert.deepEqual(names({ town: 'Lanškroun' }, { code: 'PAK' }, brewery), ['Lanskroun']);
-  assert.deepEqual(names({ suburb: 'Mariánské Hory', city: 'Ostrava' }, { code: 'MSK' }, [{ type: 'spot', name: 'Dolní Vítkovice', distance: 90 }]),
-    ['Dolni-Vitkovice', 'Marianske-Hory', 'Ostrava']);
+const spot = (type, name, distance, more) => ({ type, name, distance, ...KINDS[type], ...more });
+const short = { náměstí: 'Nám', 'vodní nádrž': 'VN', 'sběrný dvůr': '' };
+
+test('interesting beats near', () => {
+  const chodov = { suburb: 'Chodov', city: 'Praha' };
+  const around = [spot('stop', 'Pod Chodovem', 90, { street: true }), spot('stop', 'Komerční zóna', 150), spot('castle', 'Chodovská tvrz', 300)];
+  assert.deepEqual(names(chodov, prague, around), ['Chodovska-Tvrz', 'Komercni-Zona', 'Chodov', 'Pod-Chodovem']);
 });
 
-test('room for "-Room"', () => {
-  const spots = [{ type: 'spot', name: 'náměstí Svobody', distance: 30 }, { type: 'spot', name: 'Česká', distance: 200 }];
-  assert.equal(names({ city: 'Brno' }, { code: 'JMK' }, spots)[0], 'Brno-Nam-Svobody');
-  assert.equal(names({ city: 'Brno' }, { code: 'JMK' }, spots, 5)[0], 'Brno-Ceska');
+test('spots in a town', () => {
+  const jmk = { code: 'JMK' };
+  const vyskov = [spot('factory', 'Pivovar Vyškov, a.s.', 210), spot('stop', 'Vyškov, Palánek', 100), spot('castle', 'Vyškov', 50)];
+  assert.deepEqual(names({ town: 'Vyškov' }, jmk, vyskov), ['Vyskov-Palanek', 'Pivovar-Vyskov', 'Vyskov']);
+  assert.deepEqual(names({ town: 'Lanškroun' }, { code: 'PAK' }, [spot('stop', 'Pivovar', 90)]), ['Lanskroun']);
+  assert.deepEqual(names({ town: 'Lanškroun' }, { code: 'PAK' }, [spot('castle', 'Hrad Lanšperk', 90)]), ['Hrad-Lansperk', 'Lanskroun']);
 });
 
-test('nearest spot goes before the quarter', () => {
-  const spot = (name, distance) => ({ type: 'spot', name, distance });
-  const vysocany = { suburb: 'Vysočany', city: 'Praha' };
-  assert.deepEqual(names(vysocany, prague, [spot('Praha-Kolbenova', 90), spot('náměstí OSN', 150), spot('Letňany', 900)]),
-    ['Kolbenova', 'Nam-OSN', 'Vysocany']);
+test('spots in a city', () => {
   const brno = { suburb: 'Líšeň', city: 'Brno' };
-  assert.deepEqual(names(brno, { code: 'JMK' }, [spot('Univerzitní kampus', 50), spot('Jírova', 120)]), ['Brno-Jirova', 'Brno-Lisen', 'Brno']);
-  assert.deepEqual(names({ town: 'Vyškov' }, { code: 'JMK' }, [spot('Vyškov, Palánek', 190), spot('Pivovar Vyškov, a.s.', 210)]),
-    ['Vyskov-Palanek', 'Pivovar-Vyskov', 'Vyskov']);
-  assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, [spot('Blučina, náves', 50)]), ['Blucina', 'Blucina-Naves']);
+  const around = [spot('square', 'náměstí Svobody', 30), spot('mall', 'Omega', 200)];
+  assert.deepEqual(names(brno, { code: 'JMK' }, around, { short }), ['Brno-Nam-Svobody', 'Brno-Omega', 'Brno-Lisen', 'Brno']);
+  assert.equal(names(brno, { code: 'JMK' }, around, { short, reserved: 5 })[0], 'Nam-Svobody');
+  assert.deepEqual(names({ city: 'Ostrava' }, { code: 'MSK' }, [spot('factory', 'Sběrný dvůr', 30), spot('square', 'Ostrava, náměstí', 60)], { short }),
+    ['Ostrava-Namesti', 'Ostrava']);
+});
+
+test('on a lake', () => {
+  const lancov = { village: 'Lančov' };
+  const lake = distance => [spot('water', 'vodní nádrž Vranov', distance)];
+  assert.deepEqual(names(lancov, { code: 'JMK' }, lake(0), { short }), ['VN-Vranov', 'Lancov']);
+  assert.deepEqual(names(lancov, { code: 'JMK' }, lake(300), { short }), ['Lancov', 'VN-Vranov']);
+  assert.deepEqual(names({ city: 'Brno' }, { code: 'JMK' }, [spot('water', 'Brněnská přehrada', 0, { aliases: ['Prýgl'] })]), ['Brno-Prygl', 'Brno']);
+});
+
+test('landmarks from OpenStreetMap', () => {
+  const here = { lat: 50, lon: 14 };
+  const elements = [
+    { type: 'way', tags: { highway: 'residential', name: 'Jírova' }, center: here },
+    { type: 'node', tags: { highway: 'bus_stop', name: 'Brno, Jírova' }, lat: 50.001, lon: 14 },
+    { type: 'way', tags: { man_made: 'tower', name: 'Vodafone' }, center: here },
+    { type: 'area', tags: { natural: 'water', name: 'Rozkoš' } },
+    { type: 'node', tags: { natural: 'peak', name: 'Letná', ele: '231' }, lat: 50.002, lon: 14 },
+  ];
+  const found = readLandmarks({ elements }, here).map(l => [l.type, l.name, l.distance, l.street ?? null]);
+  assert.deepEqual(found, [['water', 'Rozkoš', 0, false], ['stop', 'Brno, Jírova', 111, true], ['peak', 'Letná', 223, null]]);
 });
 
 test('countries', () => {
@@ -102,7 +125,7 @@ test('countries', () => {
   for (const file of files) {
     assert.match(file, /^[a-z]{2}\.json$/);
     const {
-      status, checked, source, center, lang, example, area, areas = {},
+      status, checked, source, center, lang, example, area, areas = {}, short = {},
       analyzer, guides = {}, regions = [], steps = [], ...rest
     } = read(file);
     assert.deepEqual(rest, {}, file);
@@ -112,6 +135,7 @@ test('countries', () => {
     assert.equal(center.length, 2, file);
     assert.match(lang ?? 'en', /^(cs|en)$/, file);
     for (const code of Object.values(areas)) assert.match(code, /^[A-Z0-9-]{1,8}$/, file);
+    for (const word of Object.values(short)) assert.match(word, /^\p{L}{0,4}$/u, file);
     for (const region of regions) assert.match(region, /^[a-z0-9-]*(\{area\})?( [a-z0-9-]+)?$/, file);
     const links = steps.flatMap(step => step.links ?? []).map(link => link.url);
     for (const url of [source, analyzer, ...Object.values(guides), ...links].filter(Boolean)) assert.match(url, /^https:\/\//, file);

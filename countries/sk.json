@@ -4,6 +4,11 @@
   "source": "https://t.me/meshcore_cz/28394",
   "lang": "cs",
   "center": [48.7, 19.5],
+  "short": {
+    "námestie": "Nám",
+    "vodná nádrž": "VN",
+    "obchodné centrum": "OC"
+  },
   "areas": {
     "okres Banská Bystrica": "BB",
     "okres Banská Štiavnica": "BS",
