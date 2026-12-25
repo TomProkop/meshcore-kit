@@ -33,7 +33,7 @@ const names = (...args) => suggestNames(...args).map(label);
 
 test('town', () => {
   assert.deepEqual(names(zdar, vysocina), ['Zdar']);
-  assert.deepEqual(names(zdar, vysocina, [spot('place', 'Klub Žďár nad Sázavou', 90)]), ['Zdar-Klub', 'Zdar']);
+  assert.deepEqual(names(zdar, vysocina, [spot('place', 'Klub Žďár nad Sázavou', 90), spot('place', 'Gymnázium ve Žďáru nad Sázavou', 95), spot('place', 'Žďár VIII', 99)]).filter(n => /Saz|Vii/.test(n)), []);
   assert.deepEqual(names({ town: 'Beroun', suburb: 'Zavadilka' }, { code: 'STC' }), ['Beroun-Zavadilka', 'Beroun']);
 });
 

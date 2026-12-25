@@ -191,13 +191,15 @@ function stem(word, length) {
 // "Letiště Jihlava" to "Letiště", "Kolínský klášter" to "klášter"
 function dropTown(name, ...towns) {
   for (const town of towns.filter(Boolean)) {
-    name = name.replace(new RegExp(`(?<!\\p{L})${town}(?!\\p{L})`, 'u'), ' ');
+    const [first, ...others] = town.split(' ');
+    const forms = others.length ? `${first.slice(0, -1)}\\p{L}{0,3} ${others.join(' ')}` : town; // ve Žďáru nad Sázavou
+    name = name.replace(new RegExp(`(?<!\\p{L})${forms}(?!\\p{L})`, 'u'), ' ');
     if (town.includes(' ') || town.length < 4) continue;
     const start = slug(town).slice(0, -1).replace(/[aeiouy]+$/i, '');
     name = name.split(' ').filter(word => !slug(word).startsWith(start) || slug(word).length > town.length + 4).join(' ');
   }
   name = name.replace(/^[\s,-]+|[\s,-]+$/g, '').replace(/\s+/g, ' ');
-  return /^\p{Lu}\p{Ll}{0,2}$/u.test(name) ? '' : name; // Pod Chodovem
+  return /^(\p{Lu}\p{Ll}{0,2}|[IVX]+)$/u.test(name) ? '' : name; // Pod Chodovem, Jiříkovice VIII
 }
 
 // The last resort, with a penalty: "Velké Nám" to "Velk Nám", "Vila Tugendhat" to
