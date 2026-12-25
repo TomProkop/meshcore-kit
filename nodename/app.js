@@ -135,12 +135,21 @@ function shift({ lat, lon }) {
 
 const isExact = () => document.querySelector('[name=exact]:checked').value === 'yes';
 
+function showLoading() {
+  for (const id of ['result', 'setup', 'failed', 'denied', 'unlocated']) $(id).hidden = true;
+  $('loading').hidden = false;
+}
+
+function showError(id) {
+  $('loading').hidden = true;
+  $(id).hidden = false;
+}
+
 async function pick(picked) {
   position = picked;
   shifted = shift(picked);
   marker.setLatLng(picked).addTo(map);
-  $('result').hidden = $('setup').hidden = $('failed').hidden = true;
-  $('loading').hidden = false;
+  showLoading();
   hills.clearLayers();
   const nearby = findLandmarks(picked);
   try {
@@ -152,8 +161,7 @@ async function pick(picked) {
   } catch (err) {
     console.error(err);
     if (position !== picked) return;
-    $('loading').hidden = true;
-    $('failed').hidden = false;
+    showError('failed');
     return;
   }
 
@@ -409,21 +417,25 @@ $('where').ontoggle = () => {
   if (!position) showCountry();
 };
 
-$('locate').onclick = () => navigator.geolocation.getCurrentPosition(
-  ({ coords }) => goTo({ lat: coords.latitude, lon: coords.longitude }),
-  () => $('failed').hidden = false);
+$('locate').onclick = () => {
+  position = null;
+  showLoading();
+  navigator.geolocation.getCurrentPosition(({ coords }) => {
+    if (!position) goTo({ lat: coords.latitude, lon: coords.longitude });
+  }, error => {
+    if (!position) showError(error.code === error.PERMISSION_DENIED ? 'denied' : 'unlocated');
+  }, { timeout: 15000, maximumAge: 60000 });
+};
 
 $('search').onsubmit = async event => {
   event.preventDefault();
   const text = $('position').value;
   position = null;
-  $('failed').hidden = $('result').hidden = $('setup').hidden = true;
-  $('loading').hidden = false;
+  showLoading();
   const there = parsePosition(text) ?? await findPlace(text).catch(() => null);
   if (position) return; // clicked the map meanwhile
   if (there) goTo(there);
-  $('failed').hidden = Boolean(there);
-  if (!there) $('loading').hidden = true;
+  else showError('failed');
 };
 
 $('more').onclick = () => {
