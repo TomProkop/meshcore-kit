@@ -43,12 +43,12 @@
   "steps": [
     {
       "title": {
-        "cs": "Založ mu stránku s fotkami",
-        "en": "Give it a page with photos"
+        "cs": "Stránka na wiki",
+        "en": "Wiki page"
       },
       "text": {
-        "cs": "Na wiki napiš, kde repeater je, z čeho je postavený a kdo se o něj stará, a přidej fotky. Údaje z wiki se zobrazují i v komunitní mapě. Stránka bude na meshcore.cz/repeatery:{name}. Adresu nech stejnou, i když repeater později přejmenuješ.",
-        "en": "Write on the wiki where the repeater is, what it is built from and who looks after it, and add photos. The community map shows data from the wiki too. The page will be at meshcore.cz/repeatery:{name}. Keep the address even if you rename the repeater later."
+        "cs": "Stránka obsahuje umístění repeateru, použitý hardware, správce a fotografie. Údaje přebírá komunitní mapa. Adresa je meshcore.cz/repeatery:{name} a při přejmenování repeateru se nemění.",
+        "en": "The page lists the location, hardware, operator and photos of the repeater. The community map uses the data. The address is meshcore.cz/repeatery:{name} and stays the same when the repeater is renamed."
       },
       "links": [
         {
@@ -57,13 +57,13 @@
           "url": "https://meshcore.cz/doku.php?id=repeatery:{name}&do=edit"
         },
         {
-          "cs": "Jak může vypadat",
-          "en": "What it can look like",
+          "cs": "Příklad",
+          "en": "Example",
           "url": "https://meshcore.cz/repeatery:pramama"
         },
         {
-          "cs": "Nemám účet",
-          "en": "I have no account",
+          "cs": "Založení účtu",
+          "en": "Creating an account",
           "url": "https://meshcore.cz/komunita:prispivani"
         }
       ]

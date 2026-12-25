@@ -1,8 +1,8 @@
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
 const STATUS = {
-  agreed: { cs: 'místní komunita se na tom dohodla', en: 'agreed by the local community' },
-  common: { cs: 'běžný zvyk', en: 'common habit' },
-  proposed: { cs: 'zatím jen návrh', en: 'only a proposal so far' },
+  agreed: { cs: 'schváleno místní komunitou', en: 'agreed by the local community' },
+  common: { cs: 'běžně používané', en: 'commonly used' },
+  proposed: { cs: 'návrh', en: 'proposal' },
 };
 
 const ORIGIN = {
@@ -19,7 +19,7 @@ const ORIGIN = {
   stadium: { cs: 'stadion', en: 'stadium' },
   park: { cs: 'park', en: 'park' },
   culture: { cs: 'kultura', en: 'culture' },
-  mall: { cs: 'obchody', en: 'shops' },
+  mall: { cs: 'obchodní centrum', en: 'shopping centre' },
   station: { cs: 'stanice', en: 'station' },
   hospital: { cs: 'nemocnice', en: 'hospital' },
   church: { cs: 'kostel', en: 'church' },
@@ -57,7 +57,7 @@ function setLanguage(lang) {
   for (const option of $('country').options) {
     option.text = option.value
       ? `${flag(option.value)} ${names.of(option.value.toUpperCase())}`
-      : translate({ cs: '🌍 jinde', en: '🌍 elsewhere' });
+      : translate({ cs: '🌍 jiná země', en: '🌍 other country' });
   }
   showStatus();
   showKind();
@@ -179,13 +179,13 @@ async function pick(picked) {
   suggest();
   if (!found) {
     $('above').textContent = translate({
-      cs: 'Místa v okolí se nepodařilo načíst. Zkus to za chvíli znovu.',
-      en: 'Could not load the places around. Try again in a moment.',
+      cs: 'Místa v okolí se nepodařilo načíst.',
+      en: 'Nearby places could not be loaded.',
     });
   } else if (!same) {
     $('above').textContent += translate({
-      cs: ' Nepodařilo se ověřit, jestli stejné jméno není v kraji víckrát.',
-      en: ' Could not check whether the area has more places of the same name.',
+      cs: ' Jedinečnost názvu v oblasti se nepodařilo ověřit.',
+      en: ' Could not verify that the name is unique in the area.',
     });
   }
 }
@@ -231,7 +231,7 @@ function suggest() {
   }));
   const hill = landmarks.find(l => l.below > 20);
   $('above').textContent = hill ? translate({
-    cs: `Kopec ${hill.name} je o ${hill.below} m výš, proto není v nabídce.`,
+    cs: `Kopec ${hill.name} je o ${hill.below} m výše, proto není v nabídce.`,
     en: `${hill.name} is ${hill.below} m higher, so it is not offered.`,
   }) : '';
   if (edited) render();
@@ -248,11 +248,11 @@ function origin(landmark) {
   if (!landmark) return '';
   const kind = translate(ORIGIN[landmark.type]);
   if (landmark.type === 'peak') return landmark.elevation ? `${kind} ${landmark.elevation} ${translate({ cs: 'm n. m.', en: 'm a.s.l.' })}` : kind;
-  return landmark.distance ? `${kind} ${landmark.distance} m` : translate({ cs: 'přímo tady', en: 'right here' });
+  return landmark.distance ? `${kind} ${landmark.distance} m` : translate({ cs: 'v místě', en: 'at the position' });
 }
 
 function repeats({ namesakes }) {
-  return namesakes ? translate({ cs: `v kraji ještě ${namesakes}×`, en: `${namesakes} more in the area` }) : '';
+  return namesakes ? translate({ cs: `v oblasti další ${namesakes}×`, en: `${namesakes} more in the area` }) : '';
 }
 
 function use({ place, suffix }) {

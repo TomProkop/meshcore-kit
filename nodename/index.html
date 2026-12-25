@@ -2,8 +2,8 @@
 <html lang="cs">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>MeshCore: jak pojmenovat uzel</title>
-<meta name="description" content="Ukaž na mapě, kde repeater stojí. Dostaneš jméno, podle kterého ho ostatní poznají, a příkazy ke zkopírování.">
+<title>Názvy uzlů MeshCore</title>
+<meta name="description" content="Generátor názvů uzlů MeshCore podle polohy, včetně příkazů pro konfiguraci.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
   integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -14,27 +14,27 @@
   <button type="button" lang="en" data-to="cs">Česky</button>
 </nav>
 
-<h1><span lang="cs">Jak pojmenovat uzel</span><span lang="en">How to name a node</span></h1>
-<p lang="cs">Klikni do mapy a stránka navrhne jméno podle místa, kde repeater stojí, třeba podle kopce, hradu, náměstí nebo vesnice.</p>
-<p lang="en">Click the map and the page suggests a name by the place where the repeater stands, such as a hill, castle, square or village.</p>
+<h1><span lang="cs">Názvy uzlů MeshCore</span><span lang="en">MeshCore node names</span></h1>
+<p lang="cs">Generátor názvů podle polohy uzlu. Název obsahuje zemi, oblast a místo, například kopec, náměstí nebo obec.</p>
+<p lang="en">Generates names from the position of a node. A name contains the country, the area and a place, such as a hill, square or village.</p>
 
 <details class="step" name="step" id="what" open>
-<summary><span lang="cs">Co nastavuješ</span><span lang="en">What are you setting up</span> <output></output></summary>
+<summary><span lang="cs">Typ uzlu</span><span lang="en">Node type</span> <output></output></summary>
 <label>
   <span lang="cs">Země</span><span lang="en">Country</span>
   <select id="country"></select>
 </label>
 <p class="note">
   <span id="own-rules" hidden>
-    <span lang="cs">Pravidla pro tuhle zemi:</span><span lang="en">Rules for this country:</span>
+    <span lang="cs">Pravidla pro tuto zemi:</span><span lang="en">Rules for this country:</span>
     <a id="file"></a>, <a id="status"></a>.
   </span>
   <span id="default-rules" hidden>
-    <span lang="cs">Pro tuhle zemi zatím pravidla nemáme, použijí se obecná.</span>
-    <span lang="en">We have no rules for this country yet, so the general ones apply.</span>
+    <span lang="cs">Pro tuto zemi nejsou zapsána pravidla, použijí se obecná.</span>
+    <span lang="en">No rules are recorded for this country, the general ones apply.</span>
   </span>
-  <span lang="cs">Je to u vás jinak? <a href="https://github.com/TomProkop/meshcore-kit/issues/new?template=country.yml">Napiš nám</a> nebo <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries">uprav soubor</a>.</span>
-  <span lang="en">Do you do it differently? <a href="https://github.com/TomProkop/meshcore-kit/issues/new?template=country.yml">Tell us</a> or <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries">edit the file</a>.</span>
+  <span lang="cs">Opravy: <a href="https://github.com/TomProkop/meshcore-kit/issues/new?template=country.yml">formulář</a> nebo <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries">úprava souboru</a>.</span>
+  <span lang="en">Corrections: <a href="https://github.com/TomProkop/meshcore-kit/issues/new?template=country.yml">form</a> or <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries">edit the file</a>.</span>
 </p>
 <label class="option">
   <input type="radio" name="kind" value="repeater" checked>
@@ -43,31 +43,31 @@
 </label>
 <label class="option">
   <input type="radio" name="kind" value="room">
-  <span lang="cs"><b>Room server</b>, ukládá zprávy</span>
-  <span lang="en"><b>Room server</b>, stores messages</span>
+  <span lang="cs"><b>Room server</b>, BBS pro společné zprávy</span>
+  <span lang="en"><b>Room server</b>, a BBS for shared messages</span>
 </label>
 <label class="option">
   <input type="radio" name="kind" value="companion">
-  <span lang="cs"><b>Companion</b>, rádio k mobilu</span>
-  <span lang="en"><b>Companion</b>, the radio for your phone</span>
+  <span lang="cs"><b>Companion</b>, zařízení pro psaní a čtení zpráv</span>
+  <span lang="en"><b>Companion</b>, a device for writing and reading messages</span>
 </label>
 
 <div id="companion" hidden>
-  <p lang="cs">Stačí přezdívka nebo volačka, místo do jména nepiš. Když jich máš víc, přidej třeba číslo, <code>OK1ABC-2</code>.</p>
-  <p lang="en">Your nickname or callsign is enough, leave the place out. If you have more of them, add a number, <code>OK1ABC-2</code>.</p>
-  <p class="guide"><a data-guide="companion"><span lang="cs">Jak nastavit companion</span><span lang="en">How to set up a companion</span></a></p>
+  <p lang="cs">Název tvoří přezdívka nebo volací značka bez místa. Další zařízení se rozliší číslem, například <code>OK1ABC-2</code>.</p>
+  <p lang="en">The name is a nickname or callsign without a place. Further devices get a number, for example <code>OK1ABC-2</code>.</p>
+  <p class="guide"><a data-guide="companion"><span lang="cs">Návod na companion</span><span lang="en">Companion guide</span></a></p>
 </div>
 
-<button type="button" class="next"><span lang="cs">Dál</span><span lang="en">Next</span></button>
+<button type="button" class="next"><span lang="cs">Pokračovat</span><span lang="en">Continue</span></button>
 </details>
 
 <div id="fixed">
   <details class="step" name="step" id="where">
-  <summary><span lang="cs">Kde to stojí</span><span lang="en">Where is it</span> <output></output></summary>
+  <summary><span lang="cs">Umístění</span><span lang="en">Location</span> <output></output></summary>
   <div id="map"></div>
   <form id="search">
     <label>
-      <span lang="cs">Klikni do mapy, nebo napiš místo či souřadnice</span>
+      <span lang="cs">Bod v mapě, název místa nebo souřadnice</span>
       <span lang="en">Click the map, or type a place or coordinates</span>
       <input id="position" placeholder="Harusův kopec / 49.5725, 16.0437">
     </label>
@@ -75,19 +75,19 @@
     <button type="button" id="locate"><span lang="cs">Moje poloha</span><span lang="en">My location</span></button>
   </form>
   <p id="failed" role="alert" hidden>
-    <span lang="cs">Nic se nenašlo. Zkus jiné místo nebo to zkus za chvíli znovu.</span>
-    <span lang="en">Nothing found here. Try another place, or try again in a moment.</span>
+    <span lang="cs">Místo nebylo nalezeno.</span>
+    <span lang="en">Place not found.</span>
   </p>
 
   <p id="loading" role="status" hidden>
-    <span lang="cs">Hledám v mapě</span><span lang="en">Searching the map</span>
+    <span lang="cs">Vyhledávání</span><span lang="en">Searching</span>
     <progress></progress>
   </p>
 
   <div id="result" hidden>
     <label id="ask-room">
-      <span lang="cs">Název roomky. Když ho nevyplníš, použije se místo.</span>
-      <span lang="en">Name of the room. If you leave it empty, the place is used.</span>
+      <span lang="cs">Název room serveru (bez vyplnění se použije místo)</span>
+      <span lang="en">Name of the room server (the place is used if empty)</span>
       <input id="room" placeholder="Hackerspace" autocomplete="off">
     </label>
     <div id="named">
@@ -97,12 +97,12 @@
         <span id="length"></span>
         <span lang="cs">znaků.</span><span lang="en">characters.</span>
         <b id="cut">
-          <span lang="cs">Jméno se nevešlo celé, zkrať ho ručně.</span>
-          <span lang="en">The name did not fit, shorten it by hand.</span>
+          <span lang="cs">Název byl zkrácen, vhodnější je ruční úprava.</span>
+          <span lang="en">The name was cut, editing it by hand is better.</span>
         </b>
       </p>
       <p class="check">
-        <a target="_blank"><span lang="cs">Zkontroluj, jestli to jméno už někdo nemá.</span><span lang="en">Check that nobody has the name yet.</span></a>
+        <a target="_blank"><span lang="cs">Ověřit, zda název není obsazený</span><span lang="en">Check whether the name is taken</span></a>
       </p>
     </div>
 
@@ -110,18 +110,18 @@
     <button type="button" id="more" hidden></button>
     <p id="above" class="note"></p>
     <p id="other">
-      <span lang="cs">Tady se jména píšou jinak, třeba</span><span lang="en">Names look different here, for example</span>
-      <code></code>. <a><span lang="cs">Popis je tady</span><span lang="en">Here is how it works</span></a>.
+      <span lang="cs">V této zemi se používá jiný formát, například</span><span lang="en">This country uses a different format, for example</span>
+      <code></code>. <a><span lang="cs">Popis formátu</span><span lang="en">Description</span></a>.
     </p>
     <p id="unnamed">
-      <span lang="cs">Kód téhle oblasti nemáme, doplň ho ručně.</span>
-      <span lang="en">We do not have the code of this area, fill it in by hand.</span>
+      <span lang="cs">Kód této oblasti není v seznamu, je nutné ho doplnit.</span>
+      <span lang="en">The code of this area is not listed and has to be filled in.</span>
     </p>
     <details id="edit">
-      <summary><span lang="cs">Upravit ručně</span><span lang="en">Edit by hand</span></summary>
+      <summary><span lang="cs">Ruční úprava</span><span lang="en">Manual edit</span></summary>
       <label id="ask-area">
-        <span lang="cs">Kód oblasti, jaký používají repeatery v okolí</span>
-        <span lang="en">Area code used by the repeaters around you</span>
+        <span lang="cs">Kód oblasti používaný okolními repeatery</span>
+        <span lang="en">Area code used by nearby repeaters</span>
         <input id="area" maxlength="8" autocomplete="off">
       </label>
       <label>
@@ -130,23 +130,23 @@
         <input id="place" autocomplete="off">
       </label>
       <label>
-        <span lang="cs">Místo v obci, třeba čtvrť nebo budova (nepovinné)</span>
-        <span lang="en">Place in the town, such as a quarter or a building (optional)</span>
+        <span lang="cs">Upřesnění místa v obci (nepovinné)</span>
+        <span lang="en">Place within the town (optional)</span>
         <input id="suffix" maxlength="12" autocomplete="off">
       </label>
     </details>
 
-    <button type="button" class="next"><span lang="cs">Dál</span><span lang="en">Next</span></button>
+    <button type="button" class="next"><span lang="cs">Pokračovat</span><span lang="en">Continue</span></button>
   </div>
   </details>
 
   <div id="setup" hidden>
     <details class="step" name="step">
-      <summary><span lang="cs">Příkazy pro nastavení</span><span lang="en">Commands to set it up</span></summary>
-      <p lang="cs">Zadávají se po jednom, přes USB na <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> (Console) nebo na dálku v&nbsp;aplikaci (Manage, Command Line).</p>
-      <p lang="en">Enter them one by one, over USB at <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> (Console) or remotely in the app (Manage, Command Line).</p>
+      <summary><span lang="cs">Konfigurace</span><span lang="en">Configuration</span></summary>
+      <p lang="cs">Příkazy se zadávají po jednom, přes USB na <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> (Console) nebo na dálku v&nbsp;aplikaci (Manage, Command Line).</p>
+      <p lang="en">Commands are entered one by one, over USB at <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> (Console) or remotely in the app (Manage, Command Line).</p>
       <p>
-        <span lang="cs">Repeater jde nastavit i přes <a data-guide="flasher">komunitní flasher</a>.</span>
+        <span lang="cs">Repeater lze nastavit také přes <a data-guide="flasher">komunitní flasher</a>.</span>
         <span lang="en">A repeater can also be set up with the <a data-guide="flasher">community flasher</a>.</span>
       </p>
       <p class="guide"><a data-guide="repeater"><span lang="cs">Návod na repeater</span><span lang="en">Repeater guide</span></a></p>
@@ -157,16 +157,16 @@
       </label>
       <label class="option">
         <input type="radio" name="exact" value="no">
-        <span lang="cs">Posunout polohu asi o 200 m, třeba když ho máš doma</span>
-        <span lang="en">Move the position by about 200 m, for example when it is at your home</span>
+        <span lang="cs">Zveřejnit polohu posunutou asi o 200 m</span>
+        <span lang="en">Publish a position moved by about 200 m</span>
       </label>
       <ul id="commands"></ul>
       <p id="old-firmware" class="note">
-        <span lang="cs">Na firmwaru starším než 1.15 zadej pro každý region ještě <code>region allowf</code> a jeho název.</span>
-        <span lang="en">On firmware older than 1.15 also enter <code>region allowf</code> with the name of each region.</span>
+        <span lang="cs">Firmware starší než 1.15 vyžaduje pro každý region také příkaz <code>region allowf</code> s názvem regionu.</span>
+        <span lang="en">Firmware older than 1.15 also needs <code>region allowf</code> with the name of each region.</span>
       </p>
       <template id="help">
-        <p data-for="name"><span lang="cs">jméno</span><span lang="en">name</span></p>
+        <p data-for="name"><span lang="cs">název</span><span lang="en">name</span></p>
         <p data-for="lat"><span lang="cs">zeměpisná šířka</span><span lang="en">latitude</span></p>
         <p data-for="lon"><span lang="cs">zeměpisná délka</span><span lang="en">longitude</span></p>
         <p data-for="region"><span lang="cs">přidá region</span><span lang="en">adds the region</span> <b></b></p>
@@ -178,25 +178,25 @@
   </div>
 
   <details class="why">
-  <summary><span lang="cs">Proč takhle</span><span lang="en">Why like this</span></summary>
+  <summary><span lang="cs">Zdůvodnění</span><span lang="en">Reasons</span></summary>
   <div lang="cs">
-    <p>V aplikaci vidíš, <a href="https://meshcore.cz/reference:routovani">přes které repeatery zpráva šla</a>. U <code>CZ-JMK-Blucina</code> hned víš, kde to je, u <code>Repeater 2</code> ne.</p>
-    <p>Po kopci se repeater pojmenuje, jen když stojí nahoře. Jinak se do 600 m hledá hrad, skála, věž, fabrika nebo náměstí a až potom zastávky a ulice. Když je v kraji víc míst stejného jména, přidá se město.</p>
-    <p>Zkratky krajů jsou stejné jako u <a href="https://meshcore.cz/reference:regiony">regionů</a>. Podobná jména mají repeatery na Slovensku, v&nbsp;Rakousku a v&nbsp;Maďarsku. Do jména se vejde 23 znaků bez háčků a čárek, zbytek uzel ořízne.</p>
-    <p>Je to jen doporučení, na cestu zpráv jméno nemá vliv. <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Podrobnější pravidla</a> jsou v&nbsp;angličtině.</p>
+    <p>Aplikace MeshCore zobrazuje <a href="https://meshcore.cz/reference:routovani">repeatery, přes které zpráva prošla</a>. Z názvu <code>CZ-JMK-Blucina</code> je zřejmé, kde repeater je, z názvu <code>Repeater 2</code> nikoli.</p>
+    <p>Název kopce se použije pouze pro uzel na vrcholu. V ostatních případech se vybírá z míst zhruba do 600 m podle vzdálenosti a typu. Hrad nebo věž má přednost před zastávkou, ulice jsou poslední. Pokud je v oblasti více míst stejného názvu, doplní se město.</p>
+    <p>České zkratky krajů odpovídají <a href="https://meshcore.cz/reference:regiony">regionům MeshCore</a>. Podobné názvy se používají na Slovensku, v&nbsp;Rakousku a v&nbsp;Maďarsku. Pokud uzel zveřejňuje polohu, firmware název v advertu zkrátí na 23 bajtů, tedy 23 znaků bez diakritiky.</p>
+    <p>Pravidla jsou doporučená. Název nemá vliv na směrování zpráv. <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Úplná pravidla</a> (anglicky)</p>
   </div>
   <div lang="en">
-    <p>The app shows which repeaters a message went through. With <code>CZ-JMK-Blucina</code> you know where that is, with <code>Repeater 2</code> you do not.</p>
-    <p>A repeater is named after a hill only if it stands on top. Otherwise the page looks for a castle, rock, tower, factory or square within 600 m, and only then for stops and streets. If there are more places of that name in the area, the town is added.</p>
-    <p>Repeaters in Slovakia, Austria and Hungary have similar names. A name can have 23 characters without accents, the node cuts the rest.</p>
-    <p>This is only a recommendation, the name does not change the route of messages. See <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">the full rules</a>.</p>
+    <p>The MeshCore app shows the repeaters a message went through. The name <code>CZ-JMK-Blucina</code> says where the repeater is, <code>Repeater 2</code> does not.</p>
+    <p>The name of a hill is used only for a node on the summit. Otherwise a place within about 600 m is chosen by distance and type. A castle or a tower has priority over a stop, streets come last. If the area has more places of the same name, the town is added.</p>
+    <p>Similar names are used in Slovakia, Austria and Hungary. If the node publishes its position, the firmware cuts the name in adverts to 23 bytes, that is 23 characters without accents.</p>
+    <p>The rules are a recommendation. The name does not affect routing. <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Full rules</a></p>
   </div>
   </details>
 </div>
 
 <footer>
-  <span lang="cs">Názvy jsou z OpenStreetMap, výšky z <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. Poloha, kterou vybereš, se posílá službám Nominatim a Overpass. Zdrojový kód je na <a href="https://github.com/TomProkop/meshcore-kit">GitHubu</a>.</span>
-  <span lang="en">Names come from OpenStreetMap, heights from <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. The position you pick is sent to Nominatim and Overpass. The source code is on <a href="https://github.com/TomProkop/meshcore-kit">GitHub</a>.</span>
+  <span lang="cs">Názvy jsou z OpenStreetMap, výšky z <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. Zadaná poloha se odesílá službám Nominatim a Overpass. <a href="https://github.com/TomProkop/meshcore-kit">Zdrojový kód</a></span>
+  <span lang="en">Names come from OpenStreetMap, heights from <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. The position is sent to Nominatim and Overpass. <a href="https://github.com/TomProkop/meshcore-kit">Source code</a></span>
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"

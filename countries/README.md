@@ -1,17 +1,17 @@
 # Countries
 
-How repeaters are named in each country. The local community decides, this repository only writes it down.
+Naming rules by country. They are decided by the local communities and recorded here.
 
-If something is wrong or your country is missing, [fill in a short form](https://github.com/TomProkop/meshcore-kit/issues/new?template=country.yml), or edit the file on GitHub and send a pull request. Link to the place where it was agreed. If there is none, say so and it goes in as a habit or a proposal.
+Corrections and new countries: a [form](https://github.com/TomProkop/meshcore-kit/issues/new?template=country.yml) or a pull request, with a link to where the rules were agreed. Without a link they are recorded as `common` or `proposed`.
 
 Without a file the name takes the letters of the ISO 3166-2 code, `US-CA-Oakland`. A new file also needs its code in `index.json`.
 
 | Key | |
 |---|---|
-| `status` | `agreed` if the community wrote it down, `common` if most repeaters are named like that, `proposed` if it is only an idea |
-| `checked` | when somebody last looked whether it still holds |
-| `source` | where to verify it |
-| `center` | where the map opens |
+| `status` | `agreed` if published by the community, `common` if used by most repeaters, `proposed` otherwise |
+| `checked` | date of the last check |
+| `source` | where the rules are published |
+| `center` | centre of the map |
 
 These four are required, the rest is optional.
 
@@ -25,6 +25,6 @@ These four are required, the rest is optional.
 | `analyzer` | a CoreScope analyzer to check whether a name is taken |
 | `guides` | links for `repeater`, `companion` and a `flasher` that can also configure the node |
 | `regions` | each item becomes a `region put` command, `{area}` is the code from `areas` |
-| `steps` | what else to do in your country, texts by language. `{name}` is the name in lower case. |
+| `steps` | further steps for the country, texts by language. `{name}` is the name in lower case. |
 
-[cz.json](cz.json) uses most of it. To see what OpenStreetMap says about a place, open `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat=48.34&lon=16.72`.
+[cz.json](cz.json) uses most of the keys. OpenStreetMap data for a place: `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat=48.34&lon=16.72`.

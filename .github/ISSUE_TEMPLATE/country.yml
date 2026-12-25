@@ -1,5 +1,5 @@
-name: Names in my country
-description: Tell us how repeaters are named where you live, no JSON needed
+name: Naming rules for a country
+description: New country or a correction, no JSON needed
 title: 'Country: '
 body:
   - type: input
@@ -8,11 +8,11 @@ body:
     validations: { required: true }
   - type: input
     id: example
-    attributes: { label: Example of a good repeater name, placeholder: AT-GF-Matzen }
+    attributes: { label: Example of a repeater name, placeholder: AT-GF-Matzen }
     validations: { required: true }
   - type: textarea
     id: areas
-    attributes: { label: What the parts mean, placeholder: 'GF is the district from number plates, a list is at https://…' }
+    attributes: { label: Meaning of the parts, placeholder: 'GF is the district from number plates, a list is at https://…' }
   - type: input
     id: source
-    attributes: { label: Where your community agreed on it, description: A link to a wiki, web or chat. Leave empty if it is only a habit. }
+    attributes: { label: Source, description: Link to the wiki, web or chat where the rules were agreed. Leave empty if there is none. }
