@@ -1,6 +1,6 @@
 # Node names
 
-Draft of a voluntary recommendation for nodes that stay in one place, mainly new repeaters and room servers. Companions move, so name yours however you like.
+Draft of a voluntary recommendation, mainly for new repeaters and room servers.
 
     COUNTRY-AREA-Place            CZ-VYS-Harusuv-Kopec
     COUNTRY-AREA-Place-Suffix     CZ-JMK-Brno-Ceska
@@ -15,6 +15,20 @@ Draft of a voluntary recommendation for nodes that stay in one place, mainly new
 The place should be as small as possible. `CZ-PHA-Vysocany` is fine for the first repeater there and useless for the fifth, so the [page](nodename/index.html) offers `CZ-PHA-Kolbenova` first and the quarter or a bare town last. If the town does not fit, it is shortened: `Zdar` for Žďár nad Sázavou, `HK` for Hradec Králové. In Prague it is left out, the area already says it.
 
 A hill counts when the node is within 300 m of the summit and at most 20 m below it. That is what people do. Of the 90 Czech nodes in that range a third carry the name of the hill, of the 12 that are as close but lower only one does.
+
+## Other nodes
+
+| Node | Name | |
+|---|---|---|
+| companion | `OK1ABC`, `Alice` | nickname or callsign, no place, it moves |
+| second companion | `OK1ABC-2`, `OK1ABC-Mobile` | |
+| room server | `CZ-JMK-Brno-Omega-Room` | half of them worldwide have "room" in the name |
+| observer | `CZ-JMK-Blucina-OBS` | only when it does nothing else, a repeater that also observes keeps its name |
+| forwarder | `CZ-JMK-Blucina-FWD` | both sides share the name |
+
+`OBS` or `Observer` is already in about 1100 names on map.meshcore.io, mostly at the end. Forwarders between frequencies or presets have no habit to follow. `GW` starts Welsh callsigns and `433` or `868` usually just say which band a node is on, so neither says forwarder.
+
+Austria puts its area code in front of companions too, Portugal has [its own suffixes](https://www.meshcore.pt/en/docs/help/nomenclature) for everything.
 
 ## Areas
 
@@ -55,7 +69,7 @@ Czech districts (`CZ-VYS-ZR-…`) push 247 of the 866 names to the 23-byte limit
 
 IATA airport codes are what analyzers sort observers by. They are fine for that, but Plzeň has none.
 
-`RPT` is in 31 % of repeater names worldwide, but the advert already says what the node is. `Room` is worth it when the server stands next to a repeater, 40 % of room servers use it.
+`RPT` is in 31 % of repeater names worldwide, but the advert already says what the node is. `Room` stays, the server often stands next to a repeater of the same name.
 
 ## Open questions
 

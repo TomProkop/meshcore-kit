@@ -16,6 +16,8 @@ body { counter-reset: step }
 .next { margin-top: 1rem }
 .step[open] > summary output { display: none }
 
+.note { margin: -.25rem 0 1rem; font-size: .85rem; opacity: .75 }
+
 #map { height: 20rem; border-radius: .2rem }
 #search { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-top: .75rem }
 
