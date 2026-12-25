@@ -2,6 +2,8 @@
 
 Notes before an experiment, not a proposal. As of 2026-12-25.
 
+A MeshCore node finds the path to each contact by flooding, one contact at a time. That does not scale across a continent. IP solved it with hierarchy: a distant router knows the way to a prefix, not to each host. Here the prefix could be country and area.
+
 ## Limits
 
 - A 100-byte packet takes 349 ms on the Czech preset. At 10 % duty cycle a chain of repeaters carries about 230 bit/s, shared by everyone in both directions.

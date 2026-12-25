@@ -28,6 +28,8 @@ So the area is looked up in OpenStreetMap, which tags its boundaries with ISO co
 
 Paths and logs become readable without a map, and one filter (`CZ-JMK-`) finds a whole region.
 
+The long-term idea is to route between countries by `COUNTRY-AREA`, the way IP routes by prefix. MeshCore cannot do that and the name has no effect on routing today, see [transit.md](transit.md).
+
 Share of repeaters whose name starts with their country code (map.meshcore.io, December 2026):
 
 | HU | AT | SI | SK | NL | IT | DE | PL | CZ |
