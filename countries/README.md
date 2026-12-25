@@ -4,7 +4,9 @@ Naming rules by country. They are decided by the local communities and recorded 
 
 Corrections and new countries: a [form](https://github.com/TomProkop/meshcore-kit/issues/new?template=country.yml) or a pull request, with a link to where the rules were agreed. Without a link they are recorded as `common` or `proposed`.
 
-Without a file the name takes the letters of the ISO 3166-2 code, `US-CA-Oakland`. A new file also needs its code in `index.json`.
+[default.json](default.json) applies everywhere. A country file contains only what is different, and `overrides` in it only what is different in a part of the country. Lists such as `short` are joined, other values are replaced.
+
+A new file also needs its code in `index.json`.
 
 | Key | |
 |---|---|
@@ -18,7 +20,11 @@ These four are required, the rest is optional.
 | Key | |
 |---|---|
 | `areas` | what OpenStreetMap calls the area and the code that goes into the name. The key can be an ISO code (`CZ-64`), a name (`Bezirk Gänserndorf`) or a postcode (`1040`). The first match wins. |
-| `area` | `postcode` to use the postcode, `ask` if the codes are local and nobody has listed them here yet |
+| `area` | what to use when nothing in `areas` matches: `iso` for the letters of ISO 3166-2, `postcode`, or `ask` if the codes are local and nobody has listed them here yet |
+| `town` | `false` leaves the town out, for countries where the area is a municipality or a postcode |
+| `townLength` | letters of the town |
+| `towns` | codes of towns that people already use, `{ "Apeldoorn": "APD" }` |
+| `overrides` | the same keys for a part of the country. It is found like `areas`, [at.json](at.json) uses it for Vienna. |
 | `short` | words to shorten, `náměstí` to `Nám`. An empty string leaves the word out. |
 | `stations` | words for a `train` and a `subway` station. OpenStreetMap calls a station by its town only. |
 | `example` | a name in a format this tool cannot make. It shows the example and the source instead. |

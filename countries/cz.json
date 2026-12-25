@@ -26,9 +26,15 @@
     "přírodní rezervace": "",
     "přírodní památka": "",
     "sběrný dvůr": "",
-    "sídliště": ""
+    "sídliště": "",
+    "okres": "",
+    "a.s.": "",
+    "a. s.": "",
+    "spol. s r.o.": "",
+    "s.r.o.": "",
+    "s. r. o.": ""
   },
-  "stations": { "train": "Nádraží", "subway": "Metro" },
+  "stations": { "train": "Nádraží" },
   "areas": {
     "CZ-10": "PHA",
     "CZ-20": "STC",

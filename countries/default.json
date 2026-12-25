@@ -1,0 +1,7 @@
+{
+  "lang": "en",
+  "area": "iso",
+  "town": true,
+  "townLength": 8,
+  "stations": { "train": "Station", "subway": "Metro" }
+}

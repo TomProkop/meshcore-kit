@@ -3,5 +3,6 @@
   "checked": "2026-12-25",
   "source": "https://map.meshcore.io",
   "center": [51.2, 10.4],
+  "short": { "GmbH": "", "Landkreis": "", "Kreis": "" },
   "stations": { "train": "Bahnhof" }
 }

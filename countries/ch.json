@@ -3,5 +3,6 @@
   "checked": "2026-12-25",
   "source": "https://map.meshcore.io",
   "center": [46.8, 8.2],
+  "short": { "GmbH": "", "AG": "" },
   "stations": { "train": "Bahnhof" }
 }

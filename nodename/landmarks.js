@@ -183,7 +183,7 @@ function countNamesakes({ elements }, places) {
   for (const place of places) {
     const spread = place.type === 'water' ? 20000 : 5000;
     const same = elements
-      .filter(({ tags }) => tags.name === place.name && (place.type !== 'settlement' || SETTLEMENT.test(tags.place)))
+      .filter(({ tags }) => tags.name === place.name && (SETTLEMENT.test(tags.place) || place.type !== 'settlement' && (tags.natural || tags.place || tags.waterway)))
       .map(({ center, lat, lon }) => center ?? { lat, lon })
       .sort((a, b) => metresBetween(place, a) - metresBetween(place, b));
     // The middle of a big town is far from its edge, but still the nearest.

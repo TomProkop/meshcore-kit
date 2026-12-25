@@ -3,5 +3,6 @@
   "checked": "2026-12-25",
   "source": "https://map.meshcore.io",
   "center": [50.6, 4.6],
-  "area": "ask"
+  "area": "ask",
+  "town": false
 }

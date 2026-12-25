@@ -29,7 +29,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 const hills = L.layerGroup().addTo(map);
 let position, shifted, address, area, landmarks, namesakes, shown, edited;
-let rules = {}; // of the selected country
+let defaults, country = {}, rules = {}, names = [];
 
 const translate = texts => texts[page.lang] ?? texts.en ?? Object.values(texts)[0];
 
@@ -55,18 +55,22 @@ function showStatus() {
   $('status').href = rules.source;
 }
 
+const read = async name => (await fetch(`../countries/${name}.json`)).json();
+
 async function start() {
-  const codes = await (await fetch('../countries/index.json')).json();
+  const codes = await read('index');
+  defaults = await read('default');
   $('country').append(...['', ...codes].map(code => new Option(code, code)));
   await selectCountry(params.get('country') ?? new Intl.Locale(navigator.language).maximize().region.toLowerCase());
-  setLanguage(params.get('lang') ?? rules.lang ?? 'en');
+  setLanguage(params.get('lang') ?? rules.lang);
   showCountry();
 }
 
 async function selectCountry(code) {
   const known = [...$('country').options].some(option => option.value === code);
   $('country').value = known ? code : '';
-  rules = $('country').value ? await (await fetch(`../countries/${code}.json`)).json() : {};
+  country = $('country').value ? await read(code) : {};
+  rules = applyRules(defaults, country);
 
   $('own-rules').hidden = !$('country').value;
   $('default-rules').hidden = !$('own-rules').hidden;
@@ -92,23 +96,32 @@ function showCountry() {
   else map.setView([49, 14], 4);
 }
 
-async function getAddress({ lat, lon }) {
-  const res = await fetch(`${NOMINATIM}/reverse?format=jsonv2&zoom=17&accept-language=und&lat=${lat}&lon=${lon}`);
+async function getAddress({ lat, lon }, zoom) {
+  const res = await fetch(`${NOMINATIM}/reverse?format=jsonv2&zoom=${zoom}&accept-language=und&lat=${lat}&lon=${lon}`);
   const place = await res.json();
   if (!place.address?.country_code) throw new Error(place.error ?? 'No country here');
   return place.address;
 }
 
+const pause = ms => new Promise(done => setTimeout(done, ms));
+
+// Nominatim allows one request per second.
+async function findAddress(position) {
+  const border = await getAddress(position, 10);
+  await pause(1000);
+  return joinAddress(border, await getAddress(position, 17));
+}
+
 function getArea() {
   if (rules.area === 'postcode' && address.postcode) return { code: address.postcode };
-  return findArea(address, rules.areas) ?? (rules.area ? null : isoArea(address));
+  return findArea(address, rules.areas) ?? (rules.area === 'iso' ? isoArea(address) : null);
 }
 
 async function findPlace(text) {
   const country = $('country').value && `&countrycodes=${$('country').value}`;
   const res = await fetch(`${NOMINATIM}/search?format=jsonv2&limit=1${country}&q=${encodeURIComponent(text)}`);
   const [place] = await res.json();
-  await new Promise(done => setTimeout(done, 1000)); // Nominatim allows one request per second
+  await pause(1000);
   return place && { lat: Number(place.lat), lon: Number(place.lon) };
 }
 
@@ -139,10 +152,11 @@ async function pick(picked) {
   hills.clearLayers();
   const nearby = findLandmarks(picked);
   try {
-    const found = await getAddress(picked);
+    const found = await findAddress(picked);
     if (position !== picked) return; // clicked elsewhere meanwhile
     address = found;
     await selectCountry(found.country_code);
+    rules = applyRules(defaults, country, address);
     updateLink();
   } catch (err) {
     console.error(err);
@@ -165,7 +179,7 @@ async function pick(picked) {
   if (position !== picked) return;
   landmarks = found ?? [];
   showHills();
-  const same = found && area?.name ? await inTime(findNamesakes(getNamed(), area.name, picked), 8) : {};
+  const same = area?.name ? await inTime(findNamesakes(getNamed(), area.name, picked), 8) : {};
   if (position !== picked) return;
   namesakes = same ?? {};
   $('loading').hidden = true;
@@ -189,23 +203,19 @@ const inTime = (promise, seconds) => Promise.race([promise, new Promise(done => 
 function getNames() {
   // Whoever shifts the position does not want the street in the name either.
   const known = isExact() ? address : { ...address, road: undefined };
-  return suggestNames(known, area, landmarks, {
-    short: rules.short,
-    stations: rules.stations,
-    namesakes,
-  });
+  return suggestNames(known, area, landmarks, { ...rules, namesakes });
 }
 
-// Names that stand alone, without a town in front.
+// The municipality and the hill can have the same name as another one.
 function getNamed() {
-  const places = getNames().filter(n => n.osm).slice(0, 12)
-    .map(({ osm, from }) => from ? { ...from, name: osm } : { ...position, name: osm, type: 'settlement' });
-  return places.filter((p, i) => places.findIndex(other => other.name === p.name) === i);
+  if (!rules.town) return [];
+  const { town, from } = getNames().find(n => !n.suffix) ?? {};
+  return town ? [from ? { ...from, name: from.name } : { ...position, name: town, type: 'settlement' }] : [];
 }
 
 // Offers names, but keeps the one that somebody has already chosen.
 function suggest() {
-  const names = getNames();
+  names = getNames();
   $('ask-room').hidden = kind() !== 'room' || Boolean(rules.example);
   const more = names.length - shown;
   $('more').hidden = more < 1;
@@ -286,7 +296,8 @@ function render() {
 
   const name = nodeName({ country: address.country_code, area: code, place, suffix });
   $('name').textContent = document.querySelector('#where output').textContent = name;
-  $('meaning').textContent = [address.country, area?.name, place, suffix].filter(Boolean).join(' · ');
+  const whole = names.find(n => label(n) === label({ place, suffix })) ?? { town: place, detail: suffix };
+  $('meaning').textContent = [address.country, area?.name, whole.town, whole.detail].filter(Boolean).join(' · ');
   $('length').textContent = `${name.length}/${MAX_BYTES}`;
   $('cut').hidden = name.includes(slug(place));
   for (const choice of choices) choice.checked = label({ place, suffix }) === choice.value;

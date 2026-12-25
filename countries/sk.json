@@ -7,7 +7,11 @@
   "short": {
     "námestie": "Nám",
     "vodná nádrž": "Nádrž",
-    "obchodné centrum": "OC"
+    "obchodné centrum": "OC",
+    "okres": "",
+    "a.s.": "",
+    "s.r.o.": "",
+    "spol. s r.o.": ""
   },
   "stations": { "train": "Stanica" },
   "areas": {
