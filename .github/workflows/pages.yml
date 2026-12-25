@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: node --test
       - run: mkdir _site && cp -r index.html nodename countries _site/
-      # Pages caches files for 10 minutes, a new page must not get old scripts.
+      # Scripts stay in caches for hours, a new page must not get the old ones.
       - run: sed -i -E 's/"(\w+\.(js|css))"/"\1?'$GITHUB_SHA'"/' _site/nodename/index.html
       - uses: actions/upload-pages-artifact@v5
       - id: deploy
