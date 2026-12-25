@@ -4,5 +4,16 @@
   "source": "https://map.meshcore.io",
   "center": [46.8, 8.2],
   "short": { "GmbH": "", "AG": "" },
-  "stations": { "train": "Bahnhof" }
+  "words": {
+    "railway=station": "Bahnhof",
+    "tower:type=communication": "Sender",
+    "tower:type=observation": "Aussichtsturm",
+    "man_made=mast": "Mast",
+    "man_made=water_tower": "Wasserturm",
+    "man_made=chimney": "Schornstein",
+    "man_made=windmill": "Windmühle",
+    "generator:source=wind": "Windrad",
+    "building=church": "Kirche",
+    "building=chapel": "Kapelle"
+  }
 }

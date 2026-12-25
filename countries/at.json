@@ -4,7 +4,18 @@
   "source": "https://meshcore.at/en/",
   "center": [47.6, 13.5],
   "short": { "Katastralgemeinde": "", "Bezirk": "", "GmbH": "" },
-  "stations": { "train": "Bahnhof" },
+  "words": {
+    "railway=station": "Bahnhof",
+    "tower:type=communication": "Sender",
+    "tower:type=observation": "Aussichtsturm",
+    "man_made=mast": "Mast",
+    "man_made=water_tower": "Wasserturm",
+    "man_made=chimney": "Schornstein",
+    "man_made=windmill": "Windmühle",
+    "generator:source=wind": "Windrad",
+    "building=church": "Kirche",
+    "building=chapel": "Kapelle"
+  },
   "overrides": {
     "AT-9": {
       "town": false,

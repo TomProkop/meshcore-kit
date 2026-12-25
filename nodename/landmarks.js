@@ -28,7 +28,8 @@ const PUBLIC = ['amenity', 'shop', 'leisure', 'tourism', 'historic', 'railway', 
 const RADIUS = 600;
 const SETTLEMENT = /^(city|town|village|suburb|quarter)$/;
 
-function landmarkQuery({ lat, lon }) {
+// "Kinds" are tags of things that say enough even without a name, "man_made=mast".
+function landmarkQuery({ lat, lon }, kinds) {
   const around = metres => `(around:${metres},${lat},${lon})[name]`;
   const notable = '(length() > 300 || is_tag("wikidata") || is_tag("shop") && length() > 200)';
   return `[out:json][timeout:8];is_in(${lat},${lon})->.here;(
@@ -36,6 +37,7 @@ function landmarkQuery({ lat, lon }) {
     rel(pivot.here)[name][type=multipolygon];
   )->.inside;.inside out ids;(
     .inside;
+    rel(pivot.here)[name][boundary~"^(administrative|cadastral)$"][admin_level!~"^[1-8]$"];
     way${around(RADIUS)}[!highway](if: is_closed() && ${notable});
     rel${around(RADIUS)}[type=multipolygon](if: ${notable});
     way${around(RADIUS)}[place=square];
@@ -49,6 +51,7 @@ function landmarkQuery({ lat, lon }) {
     node${around(RADIUS)}[highway=bus_stop];
     node${around(RADIUS)}[railway=tram_stop];
     way${around(300)}[highway];
+    ${kinds.map(kind => `nwr(around:${RADIUS},${lat},${lon})[${kind.split('=').map(part => `"${part}"`).join('=')}];`).join('\n    ')}
   );out tags bb;`;
 }
 
@@ -76,23 +79,28 @@ function measure({ bounds, lat, lon }, position) {
   };
 }
 
-function readLandmarks({ elements }, position) {
+function readLandmarks({ elements }, position, kinds = []) {
+  const kindOf = tags => kinds.find(kind => tags[kind.split('=')[0]] === kind.split('=')[1]);
   const id = e => `${e.type}/${e.id}`;
   const inside = new Set(elements.filter(e => !e.tags).map(id));
   const isStreet = ({ type, tags }) => type === 'way' && tags.highway && tags.highway !== 'raceway' && tags.place !== 'square';
-  const named = elements.filter(e => e.tags);
+  const named = elements.filter(e => e.tags?.name);
+  const nameless = elements.filter(e => e.tags && !e.tags.name && kindOf(e.tags));
   const streets = new Set(named.filter(isStreet).map(e => e.tags.name));
   const plain = name => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   const stops = named.filter(e => KINDS.stop.tags.highway.includes(e.tags.highway) || KINDS.stop.tags.railway.includes(e.tags.railway)).map(e => plain(e.tags.name));
-  return named.filter(e => !isStreet(e) && !UNWANTED.test(e.tags.name)).flatMap(element => {
+  return [...named, ...nameless].filter(e => !isStreet(e) && !UNWANTED.test(e.tags.name)).flatMap(element => {
     const { tags } = element;
     const landmark = {
       type: 'peak',
+      kind: kindOf(tags),
       name: tags.name,
       aliases: [tags.short_name, tags.alt_name, tags.loc_name].filter(Boolean).flatMap(names => names.split(';')),
       ...measure(element, position),
     };
     const { size, distance } = landmark;
+    // Borders of the quarter, the most detailed ones have the highest level.
+    if (/^(administrative|cadastral)$/.test(tags.boundary)) return { type: 'quarter', name: tags.name, level: Number(tags.admin_level ?? 99) };
     if (tags.natural === 'peak') return { ...landmark, elevation: parseInt(tags.ele) || null };
     if (SETTLEMENT.test(tags.place)) return { ...landmark, type: 'settlement' };
 
@@ -104,9 +112,9 @@ function readLandmarks({ elements }, position) {
     if (distance > 1000 || tags.brand && !element.bounds) return [];
 
     // Stops are named after places that people there know, "Brněnská, Nákupní park".
-    const hasStop = type !== 'stop' && tags.name.length > 3 && stops.some(stop => stop.includes(plain(tags.name)));
+    const hasStop = type !== 'stop' && tags.name?.length > 3 && stops.some(stop => stop.includes(plain(tags.name)));
     const isPublic = PUBLIC.some(key => tags[key]) || /^(retail|cemetery)$/.test(tags.landuse);
-    const known = tags.wikipedia || hasStop || tags.brand && tags.shop ? 1 : tags.wikidata ? 1.5 : isPublic ? 2 : 3;
+    const known = tags.wikipedia || hasStop || tags.brand && tags.shop ? 1 : tags.wikidata ? 1.5 : isPublic || landmark.kind ? 2 : 3;
     return {
       ...landmark,
       type,
@@ -160,10 +168,10 @@ async function overpass(query) {
   return null;
 }
 
-async function findLandmarks(position) {
-  const found = await overpass(landmarkQuery(position));
+async function findLandmarks(position, kinds) {
+  const found = await overpass(landmarkQuery(position, kinds));
   if (!found) return null; // the name still works without them
-  const landmarks = readLandmarks(found, position);
+  const landmarks = readLandmarks(found, position, kinds);
   await addDepth(landmarks, position);
   return landmarks;
 }

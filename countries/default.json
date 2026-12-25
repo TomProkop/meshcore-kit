@@ -2,6 +2,21 @@
   "lang": "en",
   "area": "iso",
   "town": true,
-  "townLength": 8,
-  "stations": { "train": "Station", "subway": "Metro" }
+  "townLength": 10,
+  "townCut": 8,
+  "words": {
+    "railway=station": "Station",
+    "station=subway": "Metro",
+    "tower:type=communication": "Mast",
+    "tower:type=observation": "Tower",
+    "man_made=mast": "Mast",
+    "man_made=water_tower": "Water Tower",
+    "man_made=reservoir_covered": "Reservoir",
+    "man_made=chimney": "Chimney",
+    "man_made=silo": "Silo",
+    "man_made=windmill": "Windmill",
+    "generator:source=wind": "Wind Turbine",
+    "building=church": "Church",
+    "building=chapel": "Chapel"
+  }
 }

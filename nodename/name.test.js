@@ -72,9 +72,45 @@ test('the town has always the same form', () => {
   const first = (address, name) => names(address, { code: 'XXX' }, [spot('place', name, 90)]);
   assert.deepEqual(first({ city: 'Hradec Králové' }, 'Zámek'), ['HradecKr-Zamek', 'HradecKr']);
   assert.deepEqual(first({ municipality: 'Velké Meziříčí' }, 'Zámek'), first({ town: 'Velké Meziříčí' }, 'Zámek'));
-  assert.deepEqual(first({ town: 'Pardubice' }, 'Aquapark'), ['Pardubic-Aquapar', 'Pardubic']);
-  assert.deepEqual(first({ city: 'Frankfurt am Main' }, 'Römer'), ['Frankfur-Romer', 'Frankfur']);
+  assert.deepEqual(first({ town: 'Pardubice' }, 'Aquapark'), ['Pardubice-Aquap', 'Pardubice']);
+  assert.deepEqual(first({ city: 'Frankfurt am Main' }, 'Römer'), ['Frankfurt-Romer', 'Frankfurt']);
   assert.deepEqual(names({ city: 'Apeldoorn', suburb: 'Ugchelen' }, { code: 'GE' }, [], { towns: { Apeldoorn: 'APD' } }), ['APD-Ugchelen', 'APD']);
+});
+
+test('things without a name', () => {
+  const thing = (kind, distance, more) => spot('tower', undefined, distance, { own: false, kind, ...more });
+  const mast = 'tower:type=communication';
+  const outside = { ...settlement('Blučina'), distance: 900 };
+  assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, [thing(mast, 20), outside]), ['Blucina-Vysilac', 'Blucina']);
+  assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, [thing(mast, 300), thing(mast, 400), outside]), ['Blucina']);
+  assert.deepEqual(names({ municipality: 'Chvalatice' }, { code: 'JMK' }, [thing(mast, 20), outside]), ['Chvalatice-Vysil', 'Chvalatice']);
+  assert.deepEqual(names({ municipality: 'Chvalatice' }, { code: 'JMK' }, [thing('building=church', 20), outside]), ['Chvalatice']);
+  const church = thing('building=church', 90, { name: 'Nalezení svatého Kříže' });
+  assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, [church, outside]), ['Blucina-Kostel', 'Blucina']);
+});
+
+test('cut names can be read', () => {
+  const first = name => names({ city: 'Hradec Králové' }, { code: 'HKK' }, [spot('place', name, 90)])[0];
+  assert.equal(first('Ulrichovo náměstí'), 'HradecKr-Ulrich');
+  assert.equal(first('Flemingovo náměstí'), 'HradecKr-Fleming');
+  assert.equal(first('Václavské náměstí'), 'HradecKr-Vaclav');
+  assert.equal(first('Pragovka'), 'HradecKr-Pragov');
+  assert.equal(first('náměstí Jana Palacha'), 'HradecKr-Palacha');
+  assert.equal(first('náměstí T. G. Masaryka'), 'HradecKr-Masaryk');
+  assert.equal(first('Průmyslový areál (bývalý důl)'), 'HradecKr-Areal');
+  for (const name of ['(Hradec Králové)', 'Sbor Milíče z Kroměříže', 'svatý Stanislav', 'ZŠ a SŠ Kupeckého']) assert.equal(first(name), 'HradecKr', name);
+});
+
+test('one of more parks is not just a park', () => {
+  const parks = ['Jiráskovy sady', 'Žižkovy sady'].map(name => spot('place', name, 200));
+  assert.deepEqual(names({ city: 'Hradec Králové' }, { code: 'HKK' }, parks), ['HradecKr']);
+  assert.deepEqual(names({ city: 'Hradec Králové' }, { code: 'HKK' }, parks.slice(1)), ['HradecKr-Sady', 'HradecKr']);
+});
+
+test('no two choices for the same thing', () => {
+  const ponds = ['Kačenec I', 'Kačenec II', 'Kačenec'].map(name => spot('place', name, 200));
+  assert.deepEqual(names({ town: 'Vyškov' }, { code: 'JMK' }, ponds), ['Vyskov-Kacenec', 'Vyskov']);
+  assert.deepEqual(names({ city: 'Tábor' }, { code: 'JHC' }, [spot('place', 'Tabačka', 90)]), ['Tabor-Tabacka', 'Tabor']);
 });
 
 test('hill', () => {
@@ -98,7 +134,7 @@ test('lake', () => {
 
 test('city', () => {
   const brno = { road: 'Úvoz', suburb: 'Staré Brno', borough: 'Brno-střed', city: 'Brno' };
-  assert.deepEqual(names(brno, { code: 'JMK' }), ['Brno-Stare', 'Brno-Stred', 'Brno-Uvoz', 'Brno']);
+  assert.deepEqual(names(brno, { code: 'JMK' }), ['Brno-StareBrno', 'Brno-Stred', 'Brno-Uvoz', 'Brno']);
   assert.deepEqual(names({ road: '2031', locality: 'Plzeň 5-Křimice', city: 'Plzeň' }, { code: 'PLZ' }), ['Plzen-Krimice', 'Plzen']);
 });
 
@@ -106,6 +142,8 @@ test('city that is its own area', () => {
   const satalice = { road: 'Za Kapličkou', suburb: 'Praha-Satalice', city_district: 'obvod Praha 9', city: 'Praha' };
   assert.deepEqual(names(satalice, prague), ['Satalice-ZaKapli', 'Satalice']);
   assert.deepEqual(names({ suburb: 'Praha 9', city: 'Praha' }, prague), ['Praha']);
+  const borders = [{ type: 'quarter', name: 'Praha 9', level: 9 }, { type: 'quarter', name: 'Vysočany', level: 99 }];
+  assert.deepEqual(names({ suburb: 'Prosek', city: 'Praha' }, prague, [...borders, spot('station', 'Vysočanská', 90, { own: false, subway: true })]), ['Vysocany-Metro', 'Vysocany']);
   assert.deepEqual(names({ quarter: 'Spandauer Vorstadt', suburb: 'Mitte', city: 'Berlin' }, { code: 'BE', name: 'Berlin' }, [spot('place', 'DDR Museum', 46)]),
     ['Mitte-DdrMuseum', 'Mitte-Vorstadt', 'Mitte']);
   assert.deepEqual(names({ suburb: 'Ružinov', city: 'Bratislava' }, { code: 'BA', name: 'okres Bratislava II' }), ['Ruzinov']);
@@ -130,7 +168,7 @@ test('spots in a city', () => {
   assert.deepEqual(names(brno, { code: 'JMK' }, around), ['Brno-NamSvobody', 'Brno-Omega', 'Brno-Lisen', 'Brno']);
   assert.deepEqual(names({ city: 'Ostrava' }, { code: 'MSK' }, [spot('place', 'Sběrný dvůr', 30), spot('square', 'Ostrava, náměstí', 60)]), ['Ostrava-Namesti', 'Ostrava']);
   const nearby = [spot('place', 'Dětská nemocnice', 400), spot('place', 'Vozovna Husovice', 560), spot('place', 'Arcibiskupský zámek', 440), spot('square', 'náměstí Interbrigády', 10)];
-  assert.deepEqual(names(brno, { code: 'JMK' }, nearby), ['Brno-NamInterbri', 'Brno-DetskaNemoc', 'Brno-VozovnaHuso', 'Brno-Zamek', 'Brno-Lisen', 'Brno']);
+  assert.deepEqual(names(brno, { code: 'JMK' }, nearby), ['Brno-Interbrigad', 'Brno-DetskaNemoc', 'Brno-VozovnaHuso', 'Brno-Zamek', 'Brno-Lisen', 'Brno']);
 });
 
 test('farther places are last', () => {
@@ -180,7 +218,7 @@ test('namesakes', () => {
 test('landmarks from OpenStreetMap', () => {
   const here = { lat: 50, lon: 14 };
   const area = (id, lat, size, tags) => ({ type: 'way', id, tags, bounds: { minlat: lat, minlon: 14, maxlat: lat + size, maxlon: 14 } });
-  const read = elements => readLandmarks({ elements }, here);
+  const read = elements => readLandmarks({ elements }, here, ['man_made=mast']);
   const elements = [
     { type: 'way', id: 1 },
     area(1, 49.99, .02, { aeroway: 'aerodrome', name: 'Letiště Jihlava', wikipedia: 'cs:Letiště Jihlava' }),
@@ -193,6 +231,10 @@ test('landmarks from OpenStreetMap', () => {
   ];
   assert.deepEqual(read(elements).map(l => [l.type, l.name, l.distance, l.street ?? null]),
     [['place', 'Letiště Jihlava', 0, false], ['stop', 'Brno, Jírova', 111, true], ['peak', 'Letná', 223, null]]);
+
+  // Things without a name are used only when their kind says enough.
+  const things = [{ man_made: 'mast' }, { man_made: 'manhole' }].map((tags, id) => ({ type: 'node', id, tags, lat: 50.001, lon: 14 }));
+  assert.deepEqual(read(things).map(l => [l.type, l.kind, l.name]), [['tower', 'man_made=mast', undefined]]);
 
   // Known are places that people use and those that a stop is named after.
   const weight = (tags, ...others) => read([area(1, 50.001, .003, tags), ...others]).find(l => l.name === tags.name).weight;
@@ -215,7 +257,7 @@ test('countries', () => {
   for (const file of files) {
     assert.match(file, /^[a-z]{2}\.json$/);
     const {
-      status, checked, source, center, lang, example, area, areas = {}, town, townLength, towns = {}, short = {}, stations = {}, overrides = {},
+      status, checked, source, center, lang, example, area, areas = {}, town, townLength, townCut, towns = {}, short = {}, words = {}, overrides = {},
       analyzer, guides = {}, regions = [], steps = [], ...rest
     } = read(path.parse(file).name);
     assert.deepEqual(rest, {}, file);
@@ -223,13 +265,16 @@ test('countries', () => {
     assert.match(checked, /^\d{4}-\d\d-\d\d$/, file);
     assert.match(area ?? 'iso', /^(iso|ask|postcode)$/, file);
     assert.match(String(town), /^(undefined|true|false)$/, file);
-    assert.ok(Number.isInteger(townLength ?? 8), file);
+    assert.ok((townCut ?? 8) <= (townLength ?? 10), file);
     for (const more of Object.values(overrides)) assert.ok(Object.keys(more).every(key => key in cz || key === 'towns'), file);
     for (const code of Object.values(towns)) assert.equal(slug(code), code, file);
     assert.equal(center.length, 2, file);
     assert.match(lang ?? 'en', /^(cs|en)$/, file);
     for (const code of [areas, ...Object.values(overrides).map(more => more.areas ?? {})].flatMap(Object.values)) assert.match(code, /^[A-Z0-9-]{1,8}$/, file);
-    for (const word of Object.values(stations)) assert.match(word, /^\p{Lu}\p{L}{3,8}$/u, file);
+    for (const kind in words) {
+      assert.ok(kind in read('default').words, `${file}: add ${kind} to default.json first`);
+      assert.match(words[kind], /^\p{Lu}[\p{L} ]{2,12}$/u, file);
+    }
     for (const word of Object.values(short)) assert.match(word, /^[\p{L} ]{0,11}$/u, file);
     for (const region of regions) assert.match(region, /^[a-z0-9-]*(\{area\})?( [a-z0-9-]+)?$/, file);
     const links = steps.flatMap(step => step.links ?? []).map(link => link.url);

@@ -150,7 +150,7 @@ async function pick(picked) {
   marker.setLatLng(picked).addTo(map);
   showLoading();
   hills.clearLayers();
-  const nearby = findLandmarks(picked);
+  const nearby = findLandmarks(picked, Object.keys(defaults.words));
   try {
     const found = await findAddress(picked);
     if (position !== picked) return; // clicked elsewhere meanwhile

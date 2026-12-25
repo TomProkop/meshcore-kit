@@ -13,7 +13,18 @@
     "s.r.o.": "",
     "spol. s r.o.": ""
   },
-  "stations": { "train": "Stanica" },
+  "words": {
+    "railway=station": "Stanica",
+    "tower:type=communication": "Vysielač",
+    "tower:type=observation": "Rozhľadňa",
+    "man_made=mast": "Stožiar",
+    "man_made=water_tower": "Vodojem",
+    "man_made=reservoir_covered": "Vodojem",
+    "man_made=chimney": "Komín",
+    "man_made=windmill": "Mlyn",
+    "building=church": "Kostol",
+    "building=chapel": "Kaplnka"
+  },
   "areas": {
     "okres Banská Bystrica": "BB",
     "okres Banská Štiavnica": "BS",

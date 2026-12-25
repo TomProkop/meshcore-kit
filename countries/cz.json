@@ -18,6 +18,7 @@
   ],
   "short": {
     "náměstí": "Nám",
+    "nám.": "Nám",
     "hlavní nádraží": "Hl Nádraží",
     "hl.n.": "Hl Nádraží",
     "autobusové nádraží": "Aut Nádraží",
@@ -34,7 +35,19 @@
     "s.r.o.": "",
     "s. r. o.": ""
   },
-  "stations": { "train": "Nádraží" },
+  "words": {
+    "railway=station": "Nádraží",
+    "tower:type=communication": "Vysílač",
+    "tower:type=observation": "Rozhledna",
+    "man_made=mast": "Stožár",
+    "man_made=water_tower": "Vodojem",
+    "man_made=reservoir_covered": "Vodojem",
+    "man_made=chimney": "Komín",
+    "man_made=windmill": "Mlýn",
+    "generator:source=wind": "Větrník",
+    "building=church": "Kostel",
+    "building=chapel": "Kaple"
+  },
   "areas": {
     "CZ-10": "PHA",
     "CZ-20": "STC",

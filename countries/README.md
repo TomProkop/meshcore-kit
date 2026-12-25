@@ -22,11 +22,11 @@ These four are required, the rest is optional.
 | `areas` | what OpenStreetMap calls the area and the code that goes into the name. The key can be an ISO code (`CZ-64`), a name (`Bezirk Gänserndorf`) or a postcode (`1040`). The first match wins. |
 | `area` | what to use when nothing in `areas` matches: `iso` for the letters of ISO 3166-2, `postcode`, or `ask` if the codes are local and nobody has listed them here yet |
 | `town` | `false` leaves the town out, for countries where the area is a municipality or a postcode |
-| `townLength` | letters of the town |
+| `townLength`, `townCut` | a town up to `townLength` letters is written whole, a longer one is cut to `townCut` |
 | `towns` | codes of towns that people already use, `{ "Apeldoorn": "APD" }` |
 | `overrides` | the same keys for a part of the country. It is found like `areas`, [at.json](at.json) uses it for Vienna. |
 | `short` | words to shorten, `náměstí` to `Nám`. An empty string leaves the word out. |
-| `stations` | words for a `train` and a `subway` station. OpenStreetMap calls a station by its town only. |
+| `words` | words for things that the map often has without a name, such as a mast or a church, by their OpenStreetMap tag. A new tag has to be in [default.json](default.json) first. |
 | `example` | a name in a format this tool cannot make. It shows the example and the source instead. |
 | `lang` | language of the page, `cs` or `en` |
 | `analyzer` | a CoreScope analyzer to check whether a name is taken |

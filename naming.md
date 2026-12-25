@@ -14,14 +14,14 @@ Draft of voluntary rules, mainly for new repeaters and room servers. The [name g
 
 1. A name has at most 23 bytes, the firmware cuts longer ones in adverts with a position. It uses ASCII letters and digits. Hyphens separate the parts only, words of one part are joined, `NamSvobody`.
 2. Country, area and town have only one form, so that a list can be filtered by the beginning of the name. `CZ-JMK-Brno-` finds the nodes in Brno.
-3. The town ends before the first word in lower case and has at most 8 letters: `Zdar` for Žďár nad Sázavou, `HradecKr` for Hradec Králové. Where the area is a city, the quarter takes its place, `CZ-PHA-Vysocany`.
+3. The town ends before the first word in lower case, `Zdar` for Žďár nad Sázavou. Up to 10 letters it is written whole, `Chvalatice`, a longer one has the first 8, `HradecKr` for Hradec Králové. Where the area is a city, the quarter takes its place by its official borders, `CZ-PHA-Vysocany`.
 4. On a summit or a reservoir with no settlement within 1 km, the name of the hill or the reservoir replaces the town, `CZ-MSK-Praded`. A summit means within 300 m and at most 20 m below it.
 5. The place can be left out only in a village. Elsewhere the town alone does not say where the node is. The place can be shortened freely, but it never stands without the town, `CZ-JMK-Brno-Tugendhat`.
 6. If the area has more towns or hills of the same name, the place starts with the nearest known town, `CZ-STC-NovaVes-Kolin`.
 
 A country can change rule 3: use the codes of towns that people there already use, or leave the town out where the areas are small.
 
-The generator offers landmarks within about 600 m by distance and by how well known they are, such as a railway station, a castle, a square or a shopping centre. A Wikipedia article counts, and so does a bus stop named after the place. The stops themselves and streets come last. The weights are defined in [landmarks.js](nodename/landmarks.js).
+The generator offers landmarks within about 600 m by distance and by how well known they are, such as a railway station, a castle, a square or a shopping centre. A mast, a water tower or a church does not need a name on the map if it is the only one around, `CZ-VYS-Zdar-Vysilac`. A Wikipedia article counts, and so does a bus stop named after the place. The stops themselves and streets come last. Whole words have priority over cut ones. The weights are defined in [landmarks.js](nodename/landmarks.js).
 
 ## Other nodes
 
