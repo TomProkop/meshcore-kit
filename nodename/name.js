@@ -69,6 +69,7 @@ function suggestNames(address, area, landmarks = [], { short = {}, stations = {}
       ...squeeze(rest, left),
       [rest !== detail && !/ \p{Lu}/u.test(rest) && initials(rest), 3], // JE
     ];
+    if (/ [IVX]+$/.test(rest)) options.length = 2; // a shortened "Strejčkův VIII" says nothing
     const [name, penalty] = options.find(([n]) => n && slug(n).length <= left) ?? [];
     return name ? { ...front ? { place: front, suffix: name } : { place: name, suffix: '' }, penalty } : null;
   };
