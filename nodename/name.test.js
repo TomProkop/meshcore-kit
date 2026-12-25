@@ -107,6 +107,18 @@ test('one of more parks is not just a park', () => {
   assert.deepEqual(names({ city: 'Hradec Králové' }, { code: 'HKK' }, parks.slice(1)), ['HradecKr-Sady', 'HradecKr']);
 });
 
+test('famous places abroad', () => {
+  const inside = name => [spot('place', name, 0, { own: true, size: 180 }), settlement('Midtown')];
+  assert.equal(names({ city: 'New York', suburb: 'Manhattan' }, { code: 'NY', name: 'New York' }, inside('Empire State Building'))[0], 'Manhattan-Empire');
+  assert.deepEqual(names({ city: 'Barcelona' }, { code: 'CT' }, inside('Sagrada Família')), ['Barcelona-Sagrada', 'Barcelona-Familia', 'Barcelona']);
+  assert.equal(names({ city: 'Amsterdam' }, { code: 'NH' }, [spot('square', 'Dam', 0)])[0], 'Amsterdam-Dam');
+  assert.equal(names({ city: 'Kraków' }, null, inside('Wawel'))[0], 'Krakow-Wawel');
+  const vienna = [{ type: 'quarter', name: 'Schönbrunn', level: 10 }, ...inside('Schlosspark Schönbrunn')];
+  assert.equal(names({ city: 'Wien' }, { code: 'W13', name: 'Wien' }, vienna, { town: false })[0], 'Schonbrunn');
+  const hallstatt = { ...settlement('Hallstatt'), isVillage: true };
+  assert.equal(names({ city: 'Hallstatt', locality: 'Lahn' }, { code: 'GM' }, [hallstatt, spot('place', 'Museum', 20)])[0], 'Hallstatt');
+});
+
 test('no two choices for the same thing', () => {
   const ponds = ['Kačenec I', 'Kačenec II', 'Kačenec'].map(name => spot('place', name, 200));
   assert.deepEqual(names({ town: 'Vyškov' }, { code: 'JMK' }, ponds), ['Vyskov-Kacenec', 'Vyskov']);
@@ -169,7 +181,7 @@ test('spots in a city', () => {
   assert.deepEqual(names(brno, { code: 'JMK' }, around), ['Brno-NamSvobody', 'Brno-Omega', 'Brno-Lisen', 'Brno']);
   assert.deepEqual(names({ city: 'Ostrava' }, { code: 'MSK' }, [spot('place', 'Sběrný dvůr', 30), spot('square', 'Ostrava, náměstí', 60)]), ['Ostrava-Namesti', 'Ostrava']);
   const nearby = [spot('place', 'Dětská nemocnice', 400), spot('place', 'Vozovna Husovice', 560), spot('place', 'Arcibiskupský zámek', 440), spot('square', 'náměstí Interbrigády', 10)];
-  assert.deepEqual(names(brno, { code: 'JMK' }, nearby), ['Brno-Interbrigad', 'Brno-DetskaNemoc', 'Brno-VozovnaHuso', 'Brno-Zamek', 'Brno-Lisen', 'Brno']);
+  assert.deepEqual(names(brno, { code: 'JMK' }, nearby), ['Brno-Interbrigad', 'Brno-DetskaNemoc', 'Brno-Husovice', 'Brno-Zamek', 'Brno-Lisen', 'Brno']);
 });
 
 test('farther places are last', () => {

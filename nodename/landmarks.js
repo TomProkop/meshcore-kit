@@ -102,7 +102,7 @@ function readLandmarks({ elements }, position, kinds = []) {
     // Borders of the quarter, the most detailed ones have the highest level.
     if (/^(administrative|cadastral)$/.test(tags.boundary)) return { type: 'quarter', name: tags.name, level: Number(tags.admin_level ?? 99) };
     if (tags.natural === 'peak') return { ...landmark, elevation: parseInt(tags.ele) || null };
-    if (SETTLEMENT.test(tags.place)) return { ...landmark, type: 'settlement' };
+    if (SETTLEMENT.test(tags.place)) return { ...landmark, type: 'settlement', isVillage: tags.place === 'village' };
 
     const type = Object.keys(KINDS).find(kind =>
       Object.entries(KINDS[kind].tags).some(([key, values]) => values.includes(tags[key])))
@@ -119,7 +119,7 @@ function readLandmarks({ elements }, position, kinds = []) {
       ...landmark,
       type,
       distance: inside.has(id(element)) ? 0 : distance,
-      weight: known * (size > 100 || type === 'station' ? 1 : 1.5) * (KINDS[type]?.weight ?? 1),
+      weight: known * (size > 100 || type === 'station' || inside.has(id(element)) ? 1 : 1.5) * (KINDS[type]?.weight ?? 1),
       far: distance > (type === 'stop' ? 300 : RADIUS),
       chain: Boolean(tags.brand),
       subway: tags.station === 'subway',

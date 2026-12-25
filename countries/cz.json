@@ -45,6 +45,8 @@
     "man_made=chimney": "Komín",
     "man_made=windmill": "Mlýn",
     "generator:source=wind": "Větrník",
+    "castle_type=defensive": "Hrad",
+    "castle_type=stately": "Zámek",
     "building=church": "Kostel",
     "building=chapel": "Kaple"
   },

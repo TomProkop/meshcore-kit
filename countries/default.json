@@ -7,16 +7,18 @@
   "words": {
     "railway=station": "Station",
     "station=subway": "Metro",
-    "tower:type=communication": "Mast",
-    "tower:type=observation": "Tower",
-    "man_made=mast": "Mast",
-    "man_made=water_tower": "Water Tower",
-    "man_made=reservoir_covered": "Reservoir",
-    "man_made=chimney": "Chimney",
-    "man_made=silo": "Silo",
-    "man_made=windmill": "Windmill",
-    "generator:source=wind": "Wind Turbine",
-    "building=church": "Church",
-    "building=chapel": "Chapel"
+    "tower:type=communication": "",
+    "tower:type=observation": "",
+    "man_made=mast": "",
+    "man_made=water_tower": "",
+    "man_made=reservoir_covered": "",
+    "man_made=chimney": "",
+    "man_made=silo": "",
+    "man_made=windmill": "",
+    "generator:source=wind": "",
+    "castle_type=defensive": "",
+    "castle_type=stately": "",
+    "building=church": "",
+    "building=chapel": ""
   }
 }

@@ -26,7 +26,7 @@ These four are required, the rest is optional.
 | `towns` | codes of towns that people already use, `{ "Apeldoorn": "APD" }` |
 | `overrides` | the same keys for a part of the country. It is found like `areas`, [at.json](at.json) uses it for Vienna. |
 | `short` | words to shorten, `náměstí` to `Nám`. An empty string leaves the word out. |
-| `words` | words for things that the map often has without a name, such as a mast or a church, by their OpenStreetMap tag. A new tag has to be in [default.json](default.json) first. |
+| `words` | words for things that the map often has without a name, such as a mast or a church, by their OpenStreetMap tag. A new tag has to be in [default.json](default.json) first, empty if the word is not the same everywhere. |
 | `example` | a name in a format this tool cannot make. It shows the example and the source instead. |
 | `lang` | language of the page, `cs` or `en` |
 | `analyzer` | a CoreScope analyzer to check whether a name is taken |

@@ -22,6 +22,8 @@
     "man_made=reservoir_covered": "Vodojem",
     "man_made=chimney": "Komín",
     "man_made=windmill": "Mlyn",
+    "castle_type=defensive": "Hrad",
+    "castle_type=stately": "Kaštieľ",
     "building=church": "Kostol",
     "building=chapel": "Kaplnka"
   },

@@ -3,7 +3,7 @@
   "checked": "2026-12-25",
   "source": "https://meshcore.at/en/",
   "center": [47.6, 13.5],
-  "short": { "Katastralgemeinde": "", "Bezirk": "", "GmbH": "" },
+  "short": { "Platz": "Pl", "Katastralgemeinde": "", "Bezirk": "", "GmbH": "" },
   "words": {
     "railway=station": "Bahnhof",
     "tower:type=communication": "Sender",
@@ -13,6 +13,8 @@
     "man_made=chimney": "Schornstein",
     "man_made=windmill": "Windmühle",
     "generator:source=wind": "Windrad",
+    "castle_type=defensive": "Burg",
+    "castle_type=stately": "Schloss",
     "building=church": "Kirche",
     "building=chapel": "Kapelle"
   },
