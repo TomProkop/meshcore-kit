@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { findArea, isoArea, suggestNames, slug, nodeName, parsePosition } = require('./name.js');
+const { findArea, isoArea, suggestNames, slug, label, nodeName, parsePosition } = require('./name.js');
 const { KINDS, readLandmarks } = require('./landmarks.js');
 
 const zdar = {
@@ -29,7 +29,7 @@ test('area by default', () => {
 
 const vysocina = { code: 'VYS', name: 'Kraj Vysočina' };
 const prague = { code: 'PHA', name: 'Praha' };
-const names = (...args) => suggestNames(...args).map(n => slug(`${n.place} ${n.suffix}`));
+const names = (...args) => suggestNames(...args).map(label);
 
 test('town', () => {
   assert.deepEqual(names(zdar, vysocina), ['Zdar']);
@@ -38,7 +38,7 @@ test('town', () => {
 
 test('hill', () => {
   const hill = (distance, below) => [{ type: 'peak', name: 'Harusův kopec', distance, below }];
-  assert.deepEqual(names(zdar, vysocina, hill(90, 12)), ['Harusuv-Kopec', 'Zdar']);
+  assert.deepEqual(names(zdar, vysocina, hill(90, 12)), ['HarusuvKopec', 'Zdar']);
   assert.deepEqual(names(zdar, vysocina, hill(90, 35)), ['Zdar']);
   assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, hill(400, 5)), ['Blucina']);
   assert.deepEqual(names(zdar, vysocina, hill(3000)), ['Zdar']);
@@ -51,13 +51,13 @@ test('village that belongs to a town', () => {
 
 test('city', () => {
   const brno = { road: 'Úvoz', suburb: 'Staré Brno', borough: 'Brno-střed', city: 'Brno' };
-  assert.deepEqual(names(brno, { code: 'JMK' }), ['Stare-Brno', 'Brno-Stred', 'Brno-Uvoz', 'Brno']);
+  assert.deepEqual(names(brno, { code: 'JMK' }), ['StareBrno', 'Brno-Stred', 'Brno-Uvoz', 'Brno']);
   assert.deepEqual(names({ road: '2031', village: 'Plzeň 5-Křimice', city: 'Plzeň' }, { code: 'PLZ' }), ['Plzen-Krimice', 'Plzen']);
 });
 
 test('city with a long name', () => {
-  assert.deepEqual(names({ suburb: 'Kukleny', city: 'Hradec Králové' }, { code: 'HKK' }), ['HK-Kukleny', 'Hradec-Kralove']);
-  assert.deepEqual(names({ road: 'Gen. Janka', suburb: 'Mariánské Hory', city: 'Ostrava' }, { code: 'MSK' }), ['Marianske-Hory', 'Ostrava']);
+  assert.deepEqual(names({ suburb: 'Kukleny', city: 'Hradec Králové' }, { code: 'HKK' }), ['HK-Kukleny', 'HradecKralove']);
+  assert.deepEqual(names({ road: 'Gen. Janka', suburb: 'Mariánské Hory', city: 'Ostrava' }, { code: 'MSK' }), ['MarianskeHory', 'Ostrava-GenJanka', 'Ostrava']);
   assert.deepEqual(names({ suburb: 'Altstadt', city: 'Frankfurt am Main' }, { code: 'HE' }), ['Altstadt', 'Frankfurt']);
 });
 
@@ -70,27 +70,28 @@ test('city that is its own area', () => {
 });
 
 const spot = (type, name, distance, more) => ({ type, name, distance, ...KINDS[type], ...more });
-const short = { náměstí: 'Nám', 'vodní nádrž': 'VN', 'sběrný dvůr': '' };
+const short = { náměstí: 'Nám', 'vodní nádrž': 'Nádrž', 'sběrný dvůr': '' };
 
 test('interesting beats near', () => {
   const chodov = { suburb: 'Chodov', city: 'Praha' };
   const around = [spot('stop', 'Pod Chodovem', 90, { street: true }), spot('stop', 'Komerční zóna', 150), spot('castle', 'Chodovská tvrz', 300)];
-  assert.deepEqual(names(chodov, prague, around), ['Chodovska-Tvrz', 'Komercni-Zona', 'Chodov', 'Pod-Chodovem']);
+  assert.deepEqual(names(chodov, prague, around), ['ChodovskaTvrz', 'KomercniZona', 'Chodov', 'PodChodovem']);
 });
 
 test('spots in a town', () => {
   const jmk = { code: 'JMK' };
   const vyskov = [spot('factory', 'Pivovar Vyškov, a.s.', 210), spot('stop', 'Vyškov, Palánek', 100), spot('castle', 'Vyškov', 50)];
-  assert.deepEqual(names({ town: 'Vyškov' }, jmk, vyskov), ['Vyskov-Palanek', 'Pivovar-Vyskov', 'Vyskov']);
+  assert.deepEqual(names({ town: 'Vyškov' }, jmk, vyskov), ['Vyskov-Palanek', 'PivovarVyskov', 'Vyskov']);
+  assert.deepEqual(names({ town: 'Holešov' }, { code: 'ZLK' }, [spot('water', 'Holešovský rybník', 90)]), ['HolesovskyRybnik', 'Holesov']);
   assert.deepEqual(names({ town: 'Lanškroun' }, { code: 'PAK' }, [spot('stop', 'Pivovar', 90)]), ['Lanskroun']);
-  assert.deepEqual(names({ town: 'Lanškroun' }, { code: 'PAK' }, [spot('castle', 'Hrad Lanšperk', 90)]), ['Hrad-Lansperk', 'Lanskroun']);
+  assert.deepEqual(names({ town: 'Lanškroun' }, { code: 'PAK' }, [spot('castle', 'Hrad Lanšperk', 90)]), ['HradLansperk', 'Lanskroun']);
 });
 
 test('spots in a city', () => {
   const brno = { suburb: 'Líšeň', city: 'Brno' };
   const around = [spot('square', 'náměstí Svobody', 30), spot('mall', 'Omega', 200)];
-  assert.deepEqual(names(brno, { code: 'JMK' }, around, { short }), ['Brno-Nam-Svobody', 'Brno-Omega', 'Brno-Lisen', 'Brno']);
-  assert.equal(names(brno, { code: 'JMK' }, around, { short, reserved: 5 })[0], 'Nam-Svobody');
+  assert.deepEqual(names(brno, { code: 'JMK' }, around, { short }), ['Brno-NamSvobody', 'Brno-Omega', 'Brno-Lisen', 'Brno']);
+  assert.equal(names(brno, { code: 'JMK' }, around, { short, reserved: 5 })[0], 'NamSvobody');
   assert.deepEqual(names({ city: 'Ostrava' }, { code: 'MSK' }, [spot('factory', 'Sběrný dvůr', 30), spot('square', 'Ostrava, náměstí', 60)], { short }),
     ['Ostrava-Namesti', 'Ostrava']);
 });
@@ -98,9 +99,9 @@ test('spots in a city', () => {
 test('on a lake', () => {
   const lancov = { village: 'Lančov' };
   const lake = distance => [spot('water', 'vodní nádrž Vranov', distance)];
-  assert.deepEqual(names(lancov, { code: 'JMK' }, lake(0), { short }), ['VN-Vranov', 'Lancov']);
-  assert.deepEqual(names(lancov, { code: 'JMK' }, lake(300), { short }), ['Lancov', 'VN-Vranov']);
-  assert.deepEqual(names({ city: 'Brno' }, { code: 'JMK' }, [spot('water', 'Brněnská přehrada', 0, { aliases: ['Prýgl'] })]), ['Brno-Prygl', 'Brno']);
+  assert.deepEqual(names(lancov, { code: 'JMK' }, lake(0), { short }), ['NadrzVranov', 'Lancov']);
+  assert.deepEqual(names(lancov, { code: 'JMK' }, lake(300), { short }), ['Lancov', 'NadrzVranov']);
+  assert.deepEqual(names({ city: 'Brno' }, { code: 'JMK' }, [spot('water', 'Brněnská přehrada', 0, { aliases: ['Prýgl'] })]), ['BrnenskaPrehrada', 'Brno-Prygl', 'Brno']);
 });
 
 test('landmarks from OpenStreetMap', () => {
@@ -135,7 +136,7 @@ test('countries', () => {
     assert.equal(center.length, 2, file);
     assert.match(lang ?? 'en', /^(cs|en)$/, file);
     for (const code of Object.values(areas)) assert.match(code, /^[A-Z0-9-]{1,8}$/, file);
-    for (const word of Object.values(short)) assert.match(word, /^\p{L}{0,4}$/u, file);
+    for (const word of Object.values(short)) assert.match(word, /^\p{L}{0,6}$/u, file);
     for (const region of regions) assert.match(region, /^[a-z0-9-]*(\{area\})?( [a-z0-9-]+)?$/, file);
     const links = steps.flatMap(step => step.links ?? []).map(link => link.url);
     for (const url of [source, analyzer, ...Object.values(guides), ...links].filter(Boolean)) assert.match(url, /^https:\/\//, file);
@@ -143,23 +144,24 @@ test('countries', () => {
 });
 
 test('slug', () => {
-  assert.equal(slug('Žďár nad Sázavou'), 'Zdar-Nad-Sazavou');
-  assert.equal(slug('Łódź / Süd 🐓'), 'Lodz-Sud');
+  assert.equal(slug('Žďár nad Sázavou'), 'ZdarNadSazavou');
+  assert.equal(slug('Łódź / Süd 🐓'), 'LodzSud');
   assert.equal(slug('BLUCINA'), slug('blucina'));
-  assert.equal(slug('VUT fsi 2'), 'VUT-Fsi-2');
+  assert.equal(slug('VUT fsi 2'), 'VutFsi2');
+  assert.equal(slug('náměstí OSN'), 'NamestiOSN');
 });
 
 test('name', () => {
   const zdar = { country: 'cz', area: 'vys', place: 'Žďár' };
   assert.equal(nodeName(zdar), 'CZ-VYS-Zdar');
   assert.equal(nodeName({ ...zdar, suffix: 'Strojírny' }), 'CZ-VYS-Zdar-Strojirny');
-  assert.equal(nodeName({ ...zdar, place: 'VELKÉ meziříčí', suffix: 'a1b2' }), 'CZ-VYS-Velke-Mezir-A1B2');
-  assert.equal(nodeName({ ...zdar, place: 'Vrch svatého Kříže' }), 'CZ-VYS-Vrch-Svateho');
+  assert.equal(nodeName({ ...zdar, place: 'VELKÉ meziříčí', suffix: 'a1b2' }), 'CZ-VYS-VelkeMeziri-A1B2');
+  assert.equal(nodeName({ ...zdar, place: 'Vrch svatého Jana Křtitele' }), 'CZ-VYS-VrchSvatehoJana');
 });
 
 test('long names fit an advert and keep the suffix', () => {
   const name = nodeName({ country: 'CZ', area: 'VYS', place: 'Velké Meziříčí', suffix: 'Room' });
-  assert.equal(name, 'CZ-VYS-Velke-Mezir-Room');
+  assert.equal(name, 'CZ-VYS-VelkeMeziri-Room');
   assert.equal(name.length, 23);
 });
 

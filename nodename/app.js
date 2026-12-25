@@ -176,7 +176,7 @@ function suggest() {
     const button = document.createElement('button');
     const from = document.createElement('small');
     button.type = 'button';
-    button.value = slug(`${name.place} ${name.suffix}`);
+    button.value = label(name);
     from.textContent = origin(name.from);
     button.append(button.value, from);
     button.onclick = () => {
@@ -234,10 +234,10 @@ function render() {
   $('length').textContent = `${name.length}/${MAX_BYTES}`;
   $('cut').hidden = name.includes(slug(place));
   for (const button of $('choices').children) {
-    button.ariaPressed = slug(`${place} ${suffix}`).replace(/-Room$/, '') === button.value;
+    button.ariaPressed = label({ place, suffix }).replace(/-?Room$/, '') === button.value;
   }
   document.querySelector('.check').hidden = !rules.analyzer;
-  document.querySelector('.check a').href = `${rules.analyzer}/#/nodes?search=${name}`;
+  document.querySelector('.check a').href = `${rules.analyzer}/#/nodes?search=${encodeURIComponent(name)}`;
   $('commands').replaceChildren(...commands(name));
   $('old-firmware').hidden = !regions().length;
   $('steps').replaceChildren(...(rules.steps ?? []).map(step => showStep(step, name)));

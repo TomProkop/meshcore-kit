@@ -2,14 +2,15 @@
 
 Draft of a voluntary recommendation, mainly for new repeaters and room servers.
 
-    COUNTRY-AREA-Place            CZ-VYS-Harusuv-Kopec
+    COUNTRY-AREA-Place            CZ-VYS-HarusuvKopec
     COUNTRY-AREA-Place-Suffix     CZ-JMK-Brno-Prygl
 
 - **COUNTRY** – ISO 3166-1, two letters.
 - **AREA** – whatever nodes in that country already use, see below.
 - **Place** – the hill or lake if the node is right on it, otherwise the village or town.
-- **Suffix** – in towns the most interesting place around. Elsewhere optional. `Room` for a room server. A place that has a name of its own can stand without the town, `CZ-MSK-Bolt-Tower`.
-- ASCII letters, digits and hyphens, words with a capital letter, codes in capitals.
+- **Suffix** – in towns the most interesting place around. Elsewhere optional. `Room` for a room server. A place that has a name of its own can stand without the town, `CZ-MSK-BoltTower`.
+- Hyphens only between the parts, words of one place are joined, `CZ-JMK-Brno-NamSvobody`. Then it is clear what is a level and what is a name, and it saves bytes.
+- ASCII letters and digits, words with a capital letter, codes in capitals.
 - 23 bytes at most. The firmware silently cuts the rest from adverts that carry a position.
 
 The place should be small. `CZ-PHA-Letnany` is fine for the first repeater there and useless for the fifth, so the [page](nodename/index.html) offers `CZ-PHA-Letov` first, after the aircraft factory, and the quarter or a bare town last. It looks 600 m around, multiplies the distance by how dull the place is and takes the lowest number. A castle, rock or tower counts as is, a square 1.5 times, a factory, park or station twice, a stop 2.5 times. Stops and stations named after a street go behind the quarter, only locals know the street. The weights are in [landmarks.js](nodename/landmarks.js).

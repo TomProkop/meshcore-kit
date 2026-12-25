@@ -41,7 +41,10 @@ function suggestNames(address, area, landmarks = [], { reserved = 0, short = {} 
   // "Praha-Kbely" and "Plzeň 5-Křimice" repeat the city, "Praha 9" says little.
   const clean = names => names.filter(n => /\p{L}{4}/u.test(n ?? ''))
     .map(n => n.replace(/^Katastralgemeinde /, ''))
-    .map(n => n.startsWith(home) ? n.slice(home.length).replace(/^( \d+)?(-|, ?)/, '') : n)
+    .map(n => {
+      const rest = n.startsWith(home) && n.slice(home.length).match(/^(?: \d+)?(?:-|, ?|$)(.*)/);
+      return rest ? rest[1] : n;
+    })
     .filter(n => n && !/[\d,]/.test(n));
   const parts = clean([quarter, suburb, city && village, borough, neighbourhood]);
 
@@ -49,25 +52,24 @@ function suggestNames(address, area, landmarks = [], { reserved = 0, short = {} 
   const isArea = home === area?.name;
   const place = isArea ? parts.shift() ?? home : shortTown(home);
   const plain = { place, suffix: '' };
-  const fits = name => slug(name).length <= space;
+  const fits = (place, suffix = '') => label({ place, suffix }).length <= space;
   const withTown = detail => {
     if (slug(detail).includes(slug(place))) return fits(detail) ? { place: detail, suffix: '' } : null;
-    const town = [place, small ? place : initials(place)].find(p => fits(`${p} ${detail}`));
+    const town = [place, small ? place : initials(place)].find(p => fits(p, detail));
     return town ? { place: town, suffix: detail } : null;
   };
   const alone = detail => fits(detail) ? { place: detail, suffix: '' } : null;
 
-  // "Brno-Ceska" says more than "Nam-Svobody", every town has one.
+  // "Brno-NamSvobody" says more than "NamSvobody", every town has one.
   const nameSpot = spot => {
     const names = clean([spot.name, ...spot.aliases ?? []].map(name => shorten(name, short)));
-    for (const name of names) {
+    return names.map(name => {
       const cost = spot.distance * spot.weight * (spot.street ? 1.5 : 1);
-      if (isArea) return fits(name) ? { ...alone(name), from: spot, cost } : [];
-      if (small && spot.own && fits(name)) return { ...alone(name), from: spot, cost };
-      if (withTown(name)) return { ...withTown(name), from: spot, cost };
-      if (alone(name) && (city || spot.own)) return { ...alone(name), from: spot, cost: spot.own ? cost : cost * 2 };
-    }
-    return [];
+      const full = isArea || small && spot.own ? null : withTown(name);
+      if (full) return { ...full, from: spot, cost };
+      if (!fits(name) || !(isArea || city || spot.own)) return null;
+      return { place: name, suffix: '', from: spot, cost: isArea || spot.own ? cost : cost * 2 };
+    }).filter(Boolean);
   };
   const spots = landmarks.filter(l => l.type !== 'peak').flatMap(nameSpot).sort((a, b) => a.cost - b.cost);
   const isDull = n => n.from.type === 'stop' && n.from.street;
@@ -76,16 +78,16 @@ function suggestNames(address, area, landmarks = [], { reserved = 0, short = {} 
     .filter(l => l.type === 'peak' && l.distance <= (l.below === undefined ? 100 : 300) && !(l.below > 20))
     .map(l => ({ place: l.name.split(' / ')[0], suffix: '', from: l })); // Široký vrch / Płoniec
 
+  const inWider = wider && fits(shortTown(wider), place) ? { place: shortTown(wider), suffix: place } : null;
   const best = [...onHill, ...spots.filter(onWater)];
   const good = spots.filter(n => !isDull(n));
   const quarters = parts.map(part => withTown(part) ?? (city ? alone(part) : null));
   const streets = [...spots.filter(isDull), ...clean([road]).map(withTown)];
   const names = isArea ? [...best, ...good, plain, ...quarters, ...streets]
     : city ? [...best, ...good, ...quarters, ...streets, plain]
-    : small ? [...best, wider && alone(`${shortTown(wider)} ${place}`), plain, ...good, ...quarters, ...streets]
+    : small ? [...best, inWider, plain, ...good, ...quarters, ...streets]
     : [...best, ...good, ...quarters, plain, ...streets];
-  const text = n => slug(`${n.place} ${n.suffix}`);
-  return names.filter(n => n && text(n)).filter((n, i, all) => all.findIndex(other => text(other) === text(n)) === i);
+  return names.filter(n => n && label(n)).filter((n, i, all) => all.findIndex(other => label(other) === label(n)) === i);
 }
 
 // "náměstí Svobody" to "Nám Svobody", "Pivovar Vyškov, a.s." to "Pivovar Vyškov"
@@ -99,11 +101,12 @@ function shorten(name = '', short) {
 
 // Hradec Králové is HK to everybody there.
 function initials(town) {
-  const words = slug(town).split('-');
-  return words.length > 1 ? words.map(word => word[0]).join('') : town;
+  const words = town.split(/[^\p{L}]+/u);
+  return words.length > 1 ? words.map(word => slug(word)[0]).join('') : town;
 }
 
-// ASCII words with a capital letter. Codes such as VUT or A1B2 stay in capitals.
+// "Chodovská tvrz" to "ChodovskaTvrz", hyphens are only between the levels.
+// Codes such as A1B2 stay in capitals, OSN only at the end: "NamOSN", "OcLetnany".
 function slug(text) {
   return text
     .replace(/[ßøØłŁđĐæÆ]/g, c => LETTERS[c])
@@ -111,9 +114,13 @@ function slug(text) {
     .replace(/\p{M}/gu, '')
     .split(/[^A-Za-z0-9]+/)
     .filter(Boolean)
-    .map(word => /\d|^[A-Z]{1,3}$/.test(word) ? word.toUpperCase() : word[0].toUpperCase() + word.slice(1).toLowerCase())
-    .join('-');
+    .map((word, i, words) => /\d/.test(word) || /^[A-Z]{1,3}$/.test(word) && i === words.length - 1
+      ? word.toUpperCase()
+      : word[0].toUpperCase() + word.slice(1).toLowerCase())
+    .join('');
 }
+
+const label = ({ place, suffix }) => [place, suffix].map(slug).filter(Boolean).join('-');
 
 function nodeName({ country, area, place, suffix = '' }) {
   const head = `${country}-${area}-`.toUpperCase();
@@ -124,7 +131,7 @@ function nodeName({ country, area, place, suffix = '' }) {
 // Drops the last word when less than four letters of it would be left.
 function cut(text, length) {
   if (text.length <= length) return text;
-  return text.slice(0, Math.max(0, length)).replace(/-[^-]{0,3}$/, '');
+  return text.slice(0, Math.max(0, length)).replace(/(?!^)[A-Z][a-z]{0,2}$/, '');
 }
 
 // Accepts "49.08, 16.64" as well as "49.08N, 16.64E" from Mapy.com.
@@ -136,4 +143,4 @@ function parsePosition(text) {
   return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
 }
 
-if (typeof module !== 'undefined') module.exports = { findArea, isoArea, suggestNames, slug, nodeName, parsePosition };
+if (typeof module !== 'undefined') module.exports = { findArea, isoArea, suggestNames, slug, label, nodeName, parsePosition };

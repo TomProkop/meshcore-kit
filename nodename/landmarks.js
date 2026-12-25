@@ -9,7 +9,7 @@ const TERRAIN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 // a main square does not. "Known" kinds count only with a Wikidata entry, the
 // others are mostly phone masts and school buildings.
 const KINDS = {
-  water: { weight: 1, own: true, tags: { natural: ['water'], waterway: ['dam'] } },
+  water: { weight: 2, own: true, tags: { natural: ['water'], waterway: ['dam'] } },
   rock: { weight: 1, own: true, tags: { natural: ['rock', 'cliff', 'cave_entrance'] } },
   castle: { weight: 1, own: true, tags: { historic: ['castle', 'fort', 'ruins', 'city_gate'] } },
   view: { weight: 1, own: true, tags: { tourism: ['viewpoint'] } },
@@ -71,9 +71,10 @@ function readLandmarks({ elements }, position) {
     const kind = Object.keys(KINDS).find(k => Object.entries(KINDS[k].tags).some(([key, values]) => values.includes(tags[key])));
     const { weight, own, known } = KINDS[kind] ?? {};
     if (!kind || known && !tags.wikidata) return [];
+    if (kind !== 'water' && landmark.distance > 800) return [];
     const street = ['stop', 'station'].includes(kind) && streets.has(tags.name.split(/, ?/).pop());
     // The middle of a big lake may be far, its shore is not.
-    const distance = Math.min(landmark.distance, RADIUS);
+    const distance = kind === 'water' ? Math.min(landmark.distance, RADIUS) : landmark.distance;
     return { ...landmark, distance, type: kind, weight, own, street };
   }).sort((a, b) => a.distance - b.distance);
 }
