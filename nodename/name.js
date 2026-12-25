@@ -26,15 +26,14 @@ function shortTown(town) {
   return town.split(/ (?=\p{Ll})/u)[0];
 }
 
-// Names from the best one. "Reserved" are bytes for "-Room", "short" are words
-// that the country abbreviates and "namesakes" say how many other places in the
-// area have the same name.
-function suggestNames(address, area, landmarks = [], { reserved = 0, short = {}, namesakes = {} } = {}) {
+// Names from the best one. "Short" are words that the country abbreviates and
+// "namesakes" say how many other places in the area have the same name.
+function suggestNames(address, area, landmarks = [], { short = {}, namesakes = {} } = {}) {
   const { city, town, municipality, district, county, village, hamlet, quarter, suburb, borough, neighbourhood, road } = address;
   const home = city ?? village ?? hamlet ?? town ?? municipality ?? '';
   const wider = [town, municipality].find(w => w && w !== home);
   const small = !city && home === (village ?? hamlet);
-  const space = MAX_BYTES - `CZ-${area?.code}-`.length - reserved;
+  const space = MAX_BYTES - `CZ-${area?.code}-`.length;
 
   // "Praha-Kbely" and "Plzeň 5-Křimice" repeat the city, "Praha 9" says little.
   const clean = names => names.filter(n => /\p{L}{4}/u.test(n ?? ''))
@@ -128,7 +127,7 @@ function initials(town) {
 }
 
 // "Chodovská tvrz" to "ChodovskaTvrz", hyphens are only between the levels.
-// Codes like A1B2 stay in capitals. Short words do only at the end, "NamOSN" but
+// "PilsPub" stays as it is and codes like A1B2 in capitals. Short words do only at the end, "NamOSN" but
 // "OcLetnany", otherwise it would be hard to see where the next word starts.
 function slug(text) {
   return text
@@ -139,12 +138,14 @@ function slug(text) {
     .filter(Boolean)
     .map((word, i, words) => /\d/.test(word) || /^[A-Z]{1,3}$/.test(word) && i === words.length - 1
       ? word.toUpperCase()
+      : /[a-z][A-Z]/.test(word) ? word[0].toUpperCase() + word.slice(1)
       : word[0].toUpperCase() + word.slice(1).toLowerCase())
     .join('');
 }
 
-// The suffix can have more levels, "Omega-Room".
-const levels = text => text.split('-').map(slug).filter(Boolean).join('-');
+// The suffix can have more levels, "Omega-OBS", and the band of a forwarder.
+const levels = text => text.split('-')
+  .map(part => /^g[48]\/[48]$/i.test(part) ? part.toUpperCase() : slug(part)).filter(Boolean).join('-');
 const label = ({ place, suffix }) => [slug(place), levels(suffix)].filter(Boolean).join('-');
 
 function nodeName({ country, area, place, suffix = '' }) {

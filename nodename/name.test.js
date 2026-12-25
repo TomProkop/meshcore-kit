@@ -91,7 +91,6 @@ test('spots in a city', () => {
   const brno = { suburb: 'Líšeň', city: 'Brno' };
   const around = [spot('square', 'náměstí Svobody', 30), spot('mall', 'Omega', 200)];
   assert.deepEqual(names(brno, { code: 'JMK' }, around, { short }), ['Brno-NamSvobody', 'Brno-Omega', 'Brno-Lisen', 'Brno']);
-  assert.equal(names(brno, { code: 'JMK' }, around, { short, reserved: 5 })[0], 'NamSvobody');
   assert.deepEqual(names({ city: 'Ostrava' }, { code: 'MSK' }, [spot('factory', 'Sběrný dvůr', 30), spot('square', 'Ostrava, náměstí', 60)], { short }),
     ['Ostrava-Namesti', 'Ostrava']);
 });
@@ -195,10 +194,12 @@ test('name', () => {
 });
 
 test('long names fit an advert and keep the suffix', () => {
-  const name = nodeName({ country: 'CZ', area: 'VYS', place: 'Velké Meziříčí', suffix: 'Room' });
-  assert.equal(name, 'CZ-VYS-VelkeMeziri-Room');
+  const name = nodeName({ country: 'CZ', area: 'VYS', place: 'Velké Meziříčí', suffix: 'West' });
+  assert.equal(name, 'CZ-VYS-VelkeMeziri-West');
   assert.equal(name.length, 23);
-  assert.equal(nodeName({ country: 'CZ', area: 'JMK', place: 'Brno', suffix: 'Omega-Room' }), 'CZ-JMK-Brno-Omega-Room');
+  assert.equal(nodeName({ country: 'CZ', area: 'JMK', place: 'Brno', suffix: 'Omega-OBS' }), 'CZ-JMK-Brno-Omega-OBS');
+  assert.equal(nodeName({ country: 'CZ', area: 'MSK', place: 'Lysá hora', suffix: 'g4/8' }), 'CZ-MSK-LysaHora-G4/8');
+  assert.equal(nodeName({ country: 'CZ', area: 'JMK', place: 'OpenAlt' }), 'CZ-JMK-OpenAlt');
   assert.equal(nodeName({ country: 'be', area: 'žď', place: 'Lhota' }), 'BE-ZD-Lhota');
 });
 

@@ -10,7 +10,7 @@ A draft of voluntary rules, mainly for new repeaters and room servers. The [map]
 | Country | two letters of ISO 3166-1 |
 | Area | what nodes in that country already use, see [Areas](#areas) |
 | Place | the hill or lake the node is on, otherwise the village or town |
-| Suffix | a spot in the town, `Room` for a room server; optional |
+| Suffix | a spot in the town, optional |
 
 Hyphens separate the parts and nothing else. Words of one place are joined, `CZ-JMK-Brno-NamSvobody`. Use only ASCII letters and digits.
 
@@ -28,17 +28,23 @@ The name should lead back to one place. If the area has another one of that name
 
 ## Other nodes
 
-| Node | Name | |
+No community has rules for all of them. These come from different places, are in use there and fit together.
+
+| Node | Name | Comes from |
 |---|---|---|
-| companion | `OK1ABC`, `Alice` | it moves, so no place |
-| second companion | `OK1ABC-2`, `OK1ABC-Mobile` | |
-| room server | `CZ-JMK-Brno-Omega-Room` | half of them worldwide have "room" in the name |
-| observer | `CZ-JMK-Blucina-OBS` | only if it does nothing else |
-| forwarder | `CZ-JMK-Blucina-FWD` | both sides share the name |
+| room server | `CZ-PHA-Hackerspace` | [Austria](https://meshcore.at/en/) |
+| forwarder between bands | `CZ-MSK-LysaHora-G4/8` and `CZ-MSK-LysaHora-G8/4` | [Portugal](https://www.meshcore.pt/en/docs/help/nomenclature), 233 nodes |
+| forwarder between networks | `CZ-MSK-LysaHora-CZ` and `CZ-MSK-LysaHora-SK` | [ZephCore](https://github.com/recrof/ZephCore/blob/forwarder/docs/FORWARDER.md) |
+| observer | `CZ-JMK-Blucina-OBS`, optional | about 1100 nodes worldwide, as `OBS` or `Observer` |
+| companion | `OK1ABC`, `Alice` | most countries |
 
-About 1100 names on map.meshcore.io already have `OBS` or `Observer`, mostly at the end. Forwarders have no habit to follow. `GW` would clash with Welsh callsigns and `433` or `868` usually only tell the band.
+What stays in one place starts with the country and area, what moves does not.
 
-Austria puts the area in front of companions too, Portugal has [its own suffixes](https://www.meshcore.pt/en/docs/help/nomenclature) for everything.
+A room has its own name after the area, people pick it by what it is about. Without one it is named like a repeater. Share of rooms that start with the country: AT 65 %, BE 51 %, NL 41 %, DE 23 %, CZ 4 %.
+
+Both sides of a forwarder have the same name and the end tells them apart. The first number is the band of that radio, 4 for 433 MHz and 8 for 868 MHz, the second one is the other side. The Portuguese map pairs them by it, so it has to be at the very end.
+
+A second companion gets anything that tells it from the first, `OK1ABC-2` or `OK1ABC-Mobile`. Austria and the Netherlands put the country and area in front of companions too, 39 % and 24 % of them have the country.
 
 ## Areas
 
@@ -73,7 +79,8 @@ The name has no effect on routing. Whether it could have one is in [transit.md](
 - Czech districts, `CZ-VYS-ZR-`. They push 247 of the 866 names to the limit of 23 bytes instead of 118.
 - [UN/LOCODE](https://en.wikipedia.org/wiki/UN/LOCODE), which was [proposed for regions](https://github.com/meshcore-dev/MeshCore/issues/2495). It has codes for towns worldwide, but nobody would guess that Žďár is `ZNS`.
 - IATA codes of airports. Analyzers sort observers by them, but Plzeň has none.
-- `RPT`. It is in 31 % of repeater names, but the advert already says what the node is.
+- `RPT` and `Room`. They are in 31 % of repeater names and half of room names, but the advert already says what the node is.
+- `GW` for a forwarder clashes with Welsh callsigns, and `433` or `868` alone usually only tell the band.
 - [A code of the position](transit.md#position-in-the-name). The advert has the exact one.
 
 ## Open questions

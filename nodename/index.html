@@ -53,8 +53,8 @@
 </label>
 
 <div id="companion" hidden>
-  <p lang="cs">Stačí přezdívka nebo volačka. Druhému zařízení přidej třeba <code>-2</code> nebo <code>-Mobile</code>. Místo do jména nedávej, zítra budeš jinde.</p>
-  <p lang="en">Your nickname or callsign will do. Add <code>-2</code> or <code>-Mobile</code> to a second device. Leave the place out, tomorrow you will be elsewhere.</p>
+  <p lang="cs">Pojmenuj ho přezdívkou nebo volačkou. Místo do jména nedávej, zítra budeš jinde. Když jich máš víc, rozliš je, jak chceš, třeba <code>OK1ABC-2</code>.</p>
+  <p lang="en">Use your nickname or callsign. Leave the place out, tomorrow you will be elsewhere. If you have more of them, tell them apart any way you like, for example <code>OK1ABC-2</code>.</p>
   <p class="guide"><a data-guide="companion"><span lang="cs">Jak nastavit companion</span><span lang="en">How to set up a companion</span></a></p>
 </div>
 
@@ -85,6 +85,11 @@
   </p>
 
   <div id="result" hidden>
+    <label id="ask-room">
+      <span lang="cs">Jak se roomka jmenuje? Když nijak, použije se místo.</span>
+      <span lang="en">What is the room called? Without a name it gets the place.</span>
+      <input id="room" placeholder="Hackerspace" autocomplete="off">
+    </label>
     <div id="named">
       <output id="name"></output>
       <p id="meaning"></p>
@@ -126,8 +131,8 @@
         <input id="place" autocomplete="off">
       </label>
       <label>
-        <span lang="cs">Přípona, nepovinná. Rozliší víc uzlů v jedné obci: čtvrť, budova, Room u room serveru nebo začátek veřejného klíče.</span>
-        <span lang="en">Suffix, optional. Tells apart more nodes in one town: quarter, building, Room for a room server or the start of the public key.</span>
+        <span lang="cs">Přípona, nepovinná. Rozliší víc uzlů v jedné obci: čtvrť, budova nebo začátek veřejného klíče.</span>
+        <span lang="en">Suffix, optional. Tells apart more nodes in one town: quarter, building or the start of the public key.</span>
         <input id="suffix" maxlength="12" autocomplete="off">
       </label>
     </details>

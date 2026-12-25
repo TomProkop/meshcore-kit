@@ -196,7 +196,6 @@ function getNames() {
   // Whoever shifts the position does not want the street in the name either.
   const known = isExact() ? address : { ...address, road: undefined };
   return suggestNames(known, area, landmarks, {
-    reserved: kind() === 'room' ? '-Room'.length : 0,
     short: rules.short,
     namesakes,
   });
@@ -212,6 +211,7 @@ function getNamed() {
 // Offers names, but keeps the one that somebody has already chosen.
 function suggest() {
   const names = getNames();
+  $('ask-room').hidden = kind() !== 'room' || Boolean(rules.example);
   const more = showAll ? 0 : names.length - 5;
   $('more').hidden = more < 1;
   $('more').textContent = translate({ cs: `Zobrazit další (${more})`, en: `Show more (${more})` });
@@ -224,6 +224,7 @@ function suggest() {
     button.append(button.value, from);
     button.onclick = () => {
       edited = true;
+      $('room').value = '';
       use(name);
     };
     return button;
@@ -234,7 +235,13 @@ function suggest() {
     en: `${hill.name} is ${hill.below} m higher, so it is not offered.`,
   }) : '';
   if (edited) render();
-  else use(names[0] ?? { place: '', suffix: '' });
+  else use(roomName() ?? names[0] ?? { place: '', suffix: '' });
+}
+
+// People pick a room by what it is about, so its own name beats the place.
+function roomName() {
+  const place = $('room').value;
+  return kind() === 'room' && slug(place) ? { place, suffix: '' } : null;
 }
 
 function origin(landmark) {
@@ -250,7 +257,7 @@ function repeats({ namesakes }) {
 
 function use({ place, suffix }) {
   $('place').value = place;
-  $('suffix').value = [suffix, kind() === 'room' && 'Room'].filter(Boolean).join('-');
+  $('suffix').value = suffix;
   render();
 }
 
@@ -282,7 +289,7 @@ function render() {
   $('length').textContent = `${name.length}/${MAX_BYTES}`;
   $('cut').hidden = name.includes(slug(place));
   for (const button of $('choices').children) {
-    button.ariaPressed = label({ place, suffix }).replace(/-Room$/, '') === button.value;
+    button.ariaPressed = label({ place, suffix }) === button.value;
   }
   document.querySelector('.check').hidden = !rules.analyzer;
   document.querySelector('.check a').href = `${rules.analyzer}/#/nodes?search=${encodeURIComponent(name)}`;
@@ -426,5 +433,9 @@ $('more').onclick = () => {
 for (const radio of document.querySelectorAll('[name=exact]')) radio.onchange = suggest;
 
 $('edit').oninput = () => edited = true;
+$('room').oninput = () => {
+  edited = false;
+  suggest();
+};
 $('result').oninput = render;
 start();
