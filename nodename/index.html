@@ -2,8 +2,8 @@
 <html lang="cs">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>Názvy zařízení MeshCore</title>
-<meta name="description" content="Generátor názvů zařízení MeshCore podle polohy, včetně příkazů pro nastavení.">
+<title>Jména zařízení MeshCore</title>
+<meta name="description" content="Generátor jmen zařízení MeshCore podle polohy, včetně příkazů pro nastavení.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
   integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -14,12 +14,12 @@
   <button type="button" lang="en" data-to="cs">Česky</button>
 </nav>
 
-<h1><span lang="cs">Názvy zařízení MeshCore</span><span lang="en">MeshCore device names</span></h1>
-<p lang="cs">Generátor názvů pro repeatery a další zařízení v síti MeshCore. Název obsahuje zemi, oblast a místo, například kopec, náměstí nebo obec.</p>
-<p lang="en">Generates names for repeaters and other devices in a MeshCore network. A name contains the country, the area and a place, such as a hill, square or village.</p>
+<h1><span lang="cs">Jména zařízení MeshCore</span><span lang="en">MeshCore node names</span></h1>
+<p lang="cs">Generátor jmen pro repeatery a další zařízení v síti MeshCore. Jméno obsahuje zemi, oblast a místo, například kopec, náměstí nebo obec.</p>
+<p lang="en">Generates names for repeaters and other MeshCore nodes. A name contains the country, the area and a place, such as a hill, square or village.</p>
 
 <details class="step" name="step" id="what" open>
-<summary><span lang="cs">Typ zařízení</span><span lang="en">Device type</span> <output></output></summary>
+<summary><span lang="cs">Typ zařízení</span><span lang="en">Node type</span> <output></output></summary>
 <label>
   <span lang="cs">Země</span><span lang="en">Country</span>
   <select id="country"></select>
@@ -38,22 +38,23 @@
 </p>
 <label class="option">
   <input type="radio" name="kind" value="repeater" checked>
-  <span lang="cs"><b>Repeater</b>, přeposílá zprávy ostatních a zvětšuje dosah sítě</span>
-  <span lang="en"><b>Repeater</b>, relays messages of others and extends the range of the network</span>
+  <span lang="cs"><b>Repeater</b>, přijímá zprávy a posílá je dál, zvětšuje dosah sítě</span>
+  <span lang="en"><b>Repeater</b>, relays messages and extends the range of the network</span>
 </label>
 <label class="option">
   <input type="radio" name="kind" value="room">
-  <span lang="cs"><b>Room server</b>, uchovává zprávy skupiny, aby se daly přečíst i později</span>
-  <span lang="en"><b>Room server</b>, keeps the messages of a group so that they can be read later</span>
+  <span lang="cs"><b>Room server</b>, chatovací místnost s historií zpráv</span>
+  <span lang="en"><b>Room server</b>, a chat room with message history</span>
 </label>
 <label class="option">
   <input type="radio" name="kind" value="companion">
-  <span lang="cs"><b>Companion</b>, zařízení pro psaní a čtení zpráv</span>
-  <span lang="en"><b>Companion</b>, a device for writing and reading messages</span>
+  <span lang="cs"><b>Companion</b>, klientské zařízení pro psaní a čtení zpráv</span>
+  <span lang="en"><b>Companion</b>, a client for writing and reading messages</span>
 </label>
 
+<p class="guide"><a data-guide="glossary"><span lang="cs">Slovníček pojmů</span><span lang="en">Glossary (Czech)</span></a></p>
 <div id="companion" hidden>
-  <p lang="cs">Název tvoří přezdívka nebo volací značka bez místa. Další zařízení se rozliší číslem, například <code>OK1ABC-2</code>.</p>
+  <p lang="cs">Jméno tvoří přezdívka nebo volací značka bez místa. Další zařízení se rozliší číslem, například <code>OK1ABC-2</code>.</p>
   <p lang="en">The name is a nickname or callsign without a place. Further devices get a number, for example <code>OK1ABC-2</code>.</p>
   <p class="guide"><a data-guide="companion"><span lang="cs">Návod na companion</span><span lang="en">Companion guide</span></a></p>
 </div>
@@ -94,7 +95,7 @@
 
   <div id="result" hidden>
     <label id="ask-room">
-      <span lang="cs">Název room serveru (bez vyplnění se použije místo)</span>
+      <span lang="cs">Jméno room serveru (bez vyplnění se použije místo)</span>
       <span lang="en">Name of the room server (the place is used if empty)</span>
       <input id="room" placeholder="Hackerspace" autocomplete="off">
     </label>
@@ -105,12 +106,12 @@
         <span id="length"></span>
         <span lang="cs">znaků.</span><span lang="en">characters.</span>
         <b id="cut">
-          <span lang="cs">Název byl zkrácen, vhodnější je ruční úprava.</span>
+          <span lang="cs">Jméno bylo zkráceno, vhodnější je ruční úprava.</span>
           <span lang="en">The name was cut, editing it by hand is better.</span>
         </b>
       </p>
       <p class="check">
-        <a target="_blank"><span lang="cs">Ověřit, zda název není obsazený</span><span lang="en">Check whether the name is taken</span></a>
+        <a target="_blank"><span lang="cs">Ověřit, zda jméno není obsazené</span><span lang="en">Check whether the name is taken</span></a>
       </p>
     </div>
 
@@ -152,10 +153,10 @@
     <details class="step" name="step">
       <summary><span lang="cs">Nastavení</span><span lang="en">Setup</span></summary>
       <p lang="cs">Příkazy se zadávají po jednom. Zařízení připojené k&nbsp;počítači přes USB se nastavuje na stránce <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> v&nbsp;části Console, vzdálené zařízení v&nbsp;aplikaci MeshCore v&nbsp;části Manage, Command Line.</p>
-      <p lang="en">Commands are entered one by one. A device connected to a computer over USB is set up at <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> under Console, a remote device in the MeshCore app under Manage, Command Line.</p>
+      <p lang="en">Commands are entered one by one. A node connected to a computer over USB is set up at <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> under Console, a remote node in the MeshCore app under Manage, Command Line.</p>
       <p>
-        <span lang="cs">Repeater lze nastavit také na <a data-guide="flasher">stránce místní komunity</a>.</span>
-        <span lang="en">A repeater can also be set up on a <a data-guide="flasher">page of the local community</a>.</span>
+        <span lang="cs">Repeater lze nastavit také přes <a data-guide="flasher">komunitní flasher</a>.</span>
+        <span lang="en">A repeater can also be set up with the <a data-guide="flasher">community flasher</a>.</span>
       </p>
       <p class="guide"><a data-guide="repeater"><span lang="cs">Návod na repeater</span><span lang="en">Repeater guide</span></a></p>
       <label class="option">
@@ -170,15 +171,15 @@
       </label>
       <ul id="commands"></ul>
       <p id="old-firmware" class="note">
-        <span lang="cs">Firmware (program v zařízení) starší než 1.15 vyžaduje pro každý region také příkaz <code>region allowf</code> s názvem regionu.</span>
-        <span lang="en">Firmware older than 1.15 also needs <code>region allowf</code> with the name of each region.</span>
+        <span lang="cs">Regiony určují, které zprávy repeater přepošle dál. Firmware starší než 1.15 vyžaduje pro každý region také příkaz <code>region allowf</code> s názvem regionu.</span>
+        <span lang="en">Regions determine which messages the repeater relays. Firmware older than 1.15 also needs <code>region allowf</code> with the name of each region.</span>
       </p>
       <template id="help">
-        <p data-for="name"><span lang="cs">název</span><span lang="en">name</span></p>
+        <p data-for="name"><span lang="cs">jméno</span><span lang="en">name</span></p>
         <p data-for="lat"><span lang="cs">zeměpisná šířka</span><span lang="en">latitude</span></p>
         <p data-for="lon"><span lang="cs">zeměpisná délka</span><span lang="en">longitude</span></p>
-        <p data-for="region"><span lang="cs">povolí přeposílání zpráv pro region</span><span lang="en">allows relaying messages for the region</span> <b></b></p>
-        <p data-for="save"><span lang="cs">uloží nastavení regionů</span><span lang="en">saves the region settings</span></p>
+        <p data-for="region"><span lang="cs">přidá region</span><span lang="en">adds the region</span> <b></b></p>
+        <p data-for="save"><span lang="cs">uloží regiony</span><span lang="en">saves the regions</span></p>
         <button type="button"><span lang="cs">Kopírovat</span><span lang="en">Copy</span></button>
       </template>
     </details>
@@ -188,16 +189,16 @@
   <details class="why">
   <summary><span lang="cs">Zdůvodnění</span><span lang="en">Reasons</span></summary>
   <div lang="cs">
-    <p>Aplikace MeshCore zobrazuje <a href="https://meshcore.cz/reference:routovani">repeatery, přes které zpráva prošla</a>. Z názvu <code>CZ-JMK-Blucina</code> je zřejmé, kde repeater je, z názvu <code>Repeater 2</code> nikoli.</p>
-    <p>Název kopce se použije pouze pro zařízení na vrcholu. V ostatních případech se vybírá z míst zhruba do 600 m podle vzdálenosti a typu. Hrad nebo věž má přednost před zastávkou, ulice jsou poslední. Pokud je v oblasti více míst stejného názvu, doplní se město.</p>
-    <p>České zkratky krajů odpovídají <a href="https://meshcore.cz/reference:regiony">regionům MeshCore</a>. Podobné názvy se používají na Slovensku, v&nbsp;Rakousku a v&nbsp;Maďarsku. Název může mít nejvýše 23 znaků bez diakritiky, delší se ostatním zobrazí zkrácený.</p>
-    <p>Pravidla jsou doporučená. Název nemá vliv na to, kudy zprávy procházejí. <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Úplná pravidla</a> (anglicky)</p>
+    <p>Aplikace MeshCore zobrazuje <a href="https://meshcore.cz/reference:routovani">repeatery, přes které zpráva prošla</a>. Ze jména <code>CZ-JMK-Blucina</code> je zřejmé, kde repeater je, ze jména <code>Repeater 2</code> nikoli.</p>
+    <p>Název kopce se použije pouze pro zařízení na vrcholu. V ostatních případech se vybírá z míst zhruba do 600 m podle vzdálenosti a typu. Zastávky a stanice jsou v&nbsp;pořadí až za nimi, ulice jsou poslední. Pokud je v oblasti více míst stejného názvu, doplní se město.</p>
+    <p>České zkratky krajů odpovídají <a href="https://meshcore.cz/reference:regiony">regionům MeshCore</a>. Podobná jména se používají na Slovensku, v&nbsp;Rakousku a v&nbsp;Maďarsku. Jméno může mít nejvýše 23 znaků bez diakritiky, delší se v advertu zkrátí.</p>
+    <p>Pravidla jsou doporučená. Jméno nemá vliv na routování zpráv. <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Úplná pravidla</a> (anglicky)</p>
   </div>
   <div lang="en">
     <p>The MeshCore app shows the repeaters a message went through. The name <code>CZ-JMK-Blucina</code> says where the repeater is, <code>Repeater 2</code> does not.</p>
-    <p>The name of a hill is used only for a device on the summit. Otherwise a place within about 600 m is chosen by distance and type. A castle or a tower has priority over a stop, streets come last. If the area has more places of the same name, the town is added.</p>
-    <p>Similar names are used in Slovakia, Austria and Hungary. A name can have at most 23 characters without accents, others see longer names cut.</p>
-    <p>The rules are a recommendation. The name does not affect the route of messages. <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Full rules</a></p>
+    <p>The name of a hill is used only for a node on the summit. Otherwise a place within about 600 m is chosen by distance and type. Stops and stations come after them, streets come last. If the area has more places of the same name, the town is added.</p>
+    <p>Similar names are used in Slovakia, Austria and Hungary. A name can have at most 23 characters without accents, longer names are cut in adverts.</p>
+    <p>The rules are a recommendation. The name does not affect routing. <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Full rules</a></p>
   </div>
   </details>
 </div>

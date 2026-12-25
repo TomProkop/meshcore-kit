@@ -4,8 +4,8 @@
 const OVERPASS = ['https://overpass.openstreetmap.fr/api/interpreter', 'https://overpass-api.de/api/interpreter'];
 const TERRAIN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 
-// Distance is multiplied by the weight, so a castle 300 m away beats a bus stop
-// around the corner. "Own" names make sense without the town, a castle has one,
+// Distance is multiplied by the weight, so a castle 300 m away beats a factory
+// 200 m away. Stops and stations come after all of them. "Own" names make sense without the town, a castle has one,
 // a main square does not. "Known" kinds count only with a Wikidata entry,
 // otherwise every phone mast would get in.
 const KINDS = {

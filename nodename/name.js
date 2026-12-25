@@ -73,7 +73,7 @@ function suggestNames(address, area, landmarks = [], { short = {}, namesakes = {
     });
   };
   const spots = landmarks.filter(l => l.weight).flatMap(nameSpot).sort((a, b) => a.cost - b.cost);
-  const isDull = n => n.from.type === 'stop' && n.from.street;
+  const isStop = n => ['stop', 'station'].includes(n.from.type);
   const onWater = n => n.from.type === 'water' && n.from.distance === 0;
   const onHill = landmarks
     .filter(l => l.type === 'peak' && l.distance <= (l.below === undefined ? 100 : 300) && !(l.below > 20))
@@ -83,12 +83,13 @@ function suggestNames(address, area, landmarks = [], { short = {}, namesakes = {
   // Out in the fields the village says little.
   const isOutside = small && landmarks.length > 0 && !landmarks.some(l => l.name === home && l.type !== 'peak');
   const best = [...onHill, ...spots.filter(onWater)];
-  const good = spots.filter(n => !isDull(n));
+  const good = [...spots.filter(n => !isStop(n)), ...spots.filter(n => isStop(n) && !n.from.street)];
   const quarters = parts.map(part => withTown(part) ?? (city ? alone(part) : null));
-  const streets = [...spots.filter(isDull), ...clean([road]).map(withTown)];
+  const streets = [...spots.filter(n => isStop(n) && n.from.street), ...clean([road]).map(withTown)];
 
-  // There will be more repeaters in the quarter one day, so it comes after the
-  // spots. Streets are last, only locals know them.
+  // Stops and stations come after the other spots. There will be more repeaters
+  // in the quarter one day, so it comes after both. Streets are last, only
+  // locals know them.
   let names;
   if (isArea) names = [...best, ...good, plain, ...quarters, ...streets];
   else if (city) names = [...best, ...good, ...quarters, ...streets, plain];

@@ -20,7 +20,7 @@ A name has at most 23 bytes, the firmware cuts longer ones in adverts with a pos
 
 A hill is used only for nodes on the summit, that is within 300 m and at most 20 m below it.
 
-In a town the place is a castle, tower, factory, square or another landmark within about 600 m, chosen by distance and type. A castle has priority over a stop, streets and stops named after them come last. Names of whole quarters are not specific enough. In a village the name of the village is used.
+In a town the place is a castle, tower, factory, square or another landmark within about 600 m, chosen by distance and type. Stops and stations come after them, streets come last. Names of whole quarters are not specific enough. In a village the name of the village is used.
 
 If the area has more places of the same name, the town or the district goes in front, `CZ-OLK-Prostejov-Skalka`.
 

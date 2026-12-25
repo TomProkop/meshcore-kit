@@ -23,7 +23,7 @@ These four are required, the rest is optional.
 | `example` | a name in a format this tool cannot make. It shows the example and the source instead. |
 | `lang` | language of the page, `cs` or `en` |
 | `analyzer` | a CoreScope analyzer to check whether a name is taken |
-| `guides` | links for `repeater`, `companion` and a `flasher` that can also configure the node |
+| `guides` | links for `repeater`, `companion`, a `glossary` and a `flasher` that can also configure the node |
 | `regions` | each item becomes a `region put` command, `{area}` is the code from `areas` |
 | `steps` | further steps for the country, texts by language. `{name}` is the name in lower case. |
 

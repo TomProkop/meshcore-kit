@@ -192,7 +192,7 @@ async function pick(picked) {
     });
   } else if (!same) {
     $('above').textContent += translate({
-      cs: ' Jedinečnost názvu v oblasti se nepodařilo ověřit.',
+      cs: ' Jedinečnost jména v oblasti se nepodařilo ověřit.',
       en: ' Could not verify that the name is unique in the area.',
     });
   }

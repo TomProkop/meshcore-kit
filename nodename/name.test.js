@@ -80,8 +80,9 @@ test('interesting beats near', () => {
 
 test('spots in a town', () => {
   const jmk = { code: 'JMK' };
+  assert.equal(names({ city: 'Praha', suburb: 'Chodov' }, { code: 'PHA', name: 'Praha' }, [spot('stop', 'Komerční zóna', 20), spot('castle', 'Chodovská tvrz', 600)])[0], 'ChodovskaTvrz');
   const vyskov = [spot('factory', 'Pivovar Vyškov, a.s.', 210), spot('stop', 'Vyškov, Palánek', 100), spot('castle', 'Vyškov', 50)];
-  assert.deepEqual(names({ town: 'Vyškov' }, jmk, vyskov), ['Vyskov-Palanek', 'PivovarVyskov', 'Vyskov']);
+  assert.deepEqual(names({ town: 'Vyškov' }, jmk, vyskov), ['PivovarVyskov', 'Vyskov-Palanek', 'Vyskov']);
   assert.deepEqual(names({ town: 'Holešov' }, { code: 'ZLK' }, [spot('water', 'Holešovský rybník', 90)]), ['HolesovskyRybnik', 'Holesov']);
   assert.deepEqual(names({ town: 'Lanškroun' }, { code: 'PAK' }, [spot('stop', 'Pivovar', 90)]), ['Lanskroun']);
   assert.deepEqual(names({ town: 'Lanškroun' }, { code: 'PAK' }, [spot('castle', 'Hrad Lanšperk', 90)]), ['HradLansperk', 'Lanskroun']);
