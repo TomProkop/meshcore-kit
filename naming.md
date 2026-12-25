@@ -15,7 +15,7 @@ Draft of a voluntary recommendation, mainly for new repeaters and room servers.
 
 The place should be small. `CZ-PHA-Letnany` is fine for the first repeater there and useless for the fifth, so the [page](nodename/index.html) offers `CZ-PHA-Letov` first, after the aircraft factory, and the quarter or a bare town last. It looks 600 m around, multiplies the distance by how dull the place is and takes the lowest number. A castle, rock or tower counts as is, a square 1.5 times, a factory, park, church or station twice, a stop 2.5 times. Stops and stations named after a street go behind the quarter, only locals know the street. The weights are in [landmarks.js](nodename/landmarks.js).
 
-A name should lead back to one place. Those that stand without the town are looked up in OpenStreetMap across the area. If another place there has the same name, the town goes in front, for a village its district, `CZ-STC-Kolin-NovaVes`. If that does not fit, the name goes to the end of the list with the number of the others. A node more than 1 km from the middle of its village is named after the nearest spot first, `CZ-ZLK-DlouhyGrun`.
+A name should lead back to one place. Those that stand without the town are looked up in OpenStreetMap across the area. If another place there has the same name, the town goes in front, for a village its district, `CZ-OLK-Prostejov-Skalka`. If that does not fit, the name goes to the end of the list with the number of the others. A node more than 1 km from the middle of its village is named after the nearest spot first, `CZ-ZLK-DlouhyGrun`.
 
 If the town does not fit, it is shortened: `Zdar` for Žďár nad Sázavou, `HK` for Hradec Králové. In Prague it is left out, the area already says it.
 
