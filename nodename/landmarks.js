@@ -119,6 +119,7 @@ function readLandmarks({ elements: found }, position, kinds = []) {
     // "hrad Trosky" with the article "cs:Trosky (hrad)" is known as "Trosky".
     const title = tags.wikipedia?.replace(/^\w+:| \(.*\)$/g, '');
     if (title && (tags.natural || tags.historic || tags.tourism === 'attraction')) landmark.knownAs = tags.name?.endsWith(title) ? title : tags.name;
+    landmark.isVisited = tags.tourism === 'attraction' || Boolean(tags.opening_hours || tags.website);
     if (tags.boundary === 'administrative' && tags.admin_level === '8') return { type: 'municipality', name: tags.name };
     // Borders of the quarter, the most detailed ones have the highest level.
     if (/^(administrative|cadastral)$/.test(tags.boundary)) return { type: 'quarter', name: tags.name, level: Number(tags.admin_level ?? 99) };

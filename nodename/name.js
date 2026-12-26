@@ -74,7 +74,9 @@ function applyRules(defaults, country = {}, address = {}) {
   }, defaults);
 }
 
-const TOWN = ['city', 'town', 'township', 'municipality', 'village', 'hamlet'];
+// "Municipality" is the last one, next to a village it is a district in France or
+// Hungary and an association of municipalities in Germany.
+const TOWN = ['city', 'town', 'township', 'village', 'municipality', 'hamlet'];
 const townOf = address => address[TOWN.find(key => address[key])] ?? '';
 
 // Joins two answers of Nominatim. Zoom 10 follows the borders of municipalities.
@@ -272,17 +274,25 @@ function summitNames(here) {
   // A rock on the slope of Bořeň is still Bořeň.
   const whole = onTop.length ? here.landmarks.filter(l => l.type === 'peak' && l.knownAs && l.distance <= ON_HILL && !onTop.includes(l)) : [];
   const hills = [...onTop, ...whole].sort((a, b) => Boolean(b.knownAs) - Boolean(a.knownAs));
+  // "Neuschwanstein" is enough for Schloss Neuschwanstein, "Jiljí" not for a church.
+  const isWhole = ({ name, isVisited }) => {
+    const short = fit(name, '', here.space);
+    return short?.name === name || isVisited && short && !short.isCut;
+  };
   const known = here.landmarks
     .filter(l => l.knownAs && l.type !== 'peak' && l.distance <= AT_LANDMARK && !hasTown(here, l.knownAs))
     .map(l => ({ ...l, name: l.knownAs }))
-    .find(l => !here.isCity && slug(l.name).length <= here.space && /^\p{Lu}/u.test(l.name) && isOutside(here, l));
-  return [hills[0]?.knownAs ? null : known, ...hills].filter(Boolean).map(l => summitName(here, l)).filter(Boolean);
+    .find(l => !here.isCity && isWhole(l) && /^\p{Lu}/u.test(l.name) && isOutside(here, l));
+  // A hill goes before what stands on it, but not before Spišský hrad all over it.
+  const isFirst = known && (!hills[0]?.knownAs || known.isVisited && isInside(known));
+  return [isFirst && known, ...hills].filter(Boolean).map(l => summitName(here, l)).filter(Boolean);
 }
 
 // Everybody knows Praděd or Trosky, but not the municipality they belong to. An
 // unknown hill replaces it only if there is nothing else around.
-function isOutside({ landmarks, rules: { namesakes = {} } }, { name, knownAs }) {
-  return !namesakes[name] && !landmarks.some(l => l.type === 'settlement' && l.distance <= (l.isVillage && knownAs ? IN_VILLAGE : IN_TOWN));
+function isOutside({ landmarks, rules: { namesakes = {} } }, { name, knownAs, isVisited }) {
+  const isSame = l => isVisited && l.name === name; // the castle of Pernštejn above the village of Pernštejn
+  return !namesakes[name] && !landmarks.some(l => l.type === 'settlement' && !isSame(l) && l.distance <= (l.isVillage && knownAs ? IN_VILLAGE : IN_TOWN));
 }
 
 // "Homolka" for Velká Homolka and "ZelKopec" for Zelený kopec, as on maps.
@@ -459,8 +469,9 @@ const nameHead = (country, area) => `${[country, levels(area ?? '')].filter(Bool
 function nodeName({ country, area, place, suffix = '' }) {
   const head = nameHead(country, area);
   const space = MAX_BYTES - head.length;
-  const town = cut(slug(place), Math.min(space, Math.max(8, space - levels(suffix).length - 1)));
-  const rest = cut(levels(suffix), space - town.length - 1).replace(/-$/, '');
+  const end = levels(suffix);
+  const town = cut(slug(place), Math.min(space, Math.max(8, space - (end ? end.length + 1 : 0))));
+  const rest = cut(end, space - town.length - 1).replace(/-$/, '');
   return head + town + (rest && `-${rest}`);
 }
 

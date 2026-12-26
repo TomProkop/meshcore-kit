@@ -118,8 +118,10 @@ async function nominatim(query) {
 }
 
 async function getAddress({ lat, lon }, zoom, language) {
-  const place = await nominatim(`reverse?format=jsonv2&zoom=${zoom}&accept-language=${language}&lat=${lat}&lon=${lon}`);
-  return place.address ?? {};
+  const { address = {}, addresstype, extratags } = await nominatim(`reverse?format=jsonv2&extratags=1&zoom=${zoom}&accept-language=${language}&lat=${lat}&lon=${lon}`);
+  // Nominatim says "city" also when it does not know the size, Schwangau is a village.
+  if (addresstype !== 'city' || extratags?.linked_place || extratags?.place) return address;
+  return Object.fromEntries(Object.entries(address).map(([key, name]) => [key === 'city' ? 'town' : key, name]));
 }
 
 const pause = ms => new Promise(done => setTimeout(done, ms));

@@ -72,6 +72,9 @@ test('address by the borders of the municipality', () => {
   assert.equal(rudka.locality, 'Rudka');
   assert.equal(rudka.suburb, 'Sychotín');
   assert.equal(joinAddress({ municipality: 'Obecnice', county: 'okres Příbram' }, { village: 'Strašice', county: 'okres Rokycany' }).county, 'okres Příbram');
+  const home = border => names(joinAddress(border, border), { code: 'XX' })[0];
+  assert.equal(home({ village: 'Avelin', municipality: 'Lille', county: 'Nord' }), 'Avelin');
+  assert.equal(home({ village: 'Bisingen', municipality: 'VVG der Gemeinde Bisingen' }), 'Bisingen');
   assert.deepEqual(findArea(joinAddress({ county: 'Milano', 'ISO3166-2-lvl6': 'IT-MI' }, { postcode: '20121' }), { 'IT-MI': 'MI' }), { code: 'MI', name: 'Milano' });
 });
 
@@ -185,6 +188,11 @@ test('known landmark outside settlements', () => {
   assert.equal(first({ village: 'Trosky' }, { type: 'peak', name: 'Trosky', distance: 80 }, trosky), 'Trosky-Hrad');
   assert.equal(first({ city: 'Liberec' }, trosky), 'Liberec-Trosky');
   assert.equal(first({ village: 'Nedvědice' }, { ...trosky, name: 'Pernštejn', knownAs: 'Pernštejn' }, village('Pernštejn', 289)), 'Nedvedice-Hrad');
+  const visited = (name, more) => ({ ...trosky, name, knownAs: name, isVisited: true, ...more });
+  assert.equal(first({ village: 'Nedvědice' }, visited('Pernštejn'), village('Pernštejn', 289)), 'Pernstejn');
+  assert.equal(first({ village: 'Schwangau' }, visited('Schloss Neuschwanstein')), 'Neuschwanstein');
+  const spis = { type: 'peak', name: 'Spišský hradný vrch', knownAs: 'Spišský hradný vrch', distance: 92 };
+  assert.equal(first({ village: 'Žehra' }, spis, visited('Spišský hrad', { distance: 0, size: 300 })), 'SpisskyHrad');
   const rock = { type: 'peak', name: 'Malá skála', distance: 80 };
   assert.equal(first({ village: 'Troskovice' }, rock, trosky), 'Trosky');
   assert.equal(first({ village: 'Troskovice' }, trosky, { ...rock, name: 'Kozákov', knownAs: 'Kozákov' }), 'Kozakov');
@@ -467,6 +475,7 @@ test('name', () => {
   assert.equal(nodeName({ ...zdar, suffix: 'Strojírny' }), 'CZ-VYS-Zdar-Strojirny');
   assert.equal(nodeName({ ...zdar, place: 'VELKÉ meziříčí', suffix: 'a1b2' }), 'CZ-VYS-VelkeMeziri-A1B2');
   assert.equal(nodeName({ ...zdar, place: 'Vrch svatého Jana Křtitele' }), 'CZ-VYS-VrchSvatehoJana');
+  assert.equal(nodeName({ country: 'fr', area: '41', place: 'ChateauDeChambord' }), 'FR-41-ChateauDeChambord');
 });
 
 test('long names fit an advert and keep the suffix', () => {
