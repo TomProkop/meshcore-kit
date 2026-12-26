@@ -3,7 +3,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 const { applyRules, getArea, findArea, isoArea, joinAddress, suggestNames, slug, label, nodeName, parsePosition } = require('./name.js');
-const { KINDS, readLandmarks, countNamesakes } = require('./landmarks.js');
+const { KINDS, isLatin, readLandmarks, countNamesakes } = require('./landmarks.js');
 
 const zdar = {
   suburb: 'Žďár nad Sázavou 6', town: 'Žďár nad Sázavou',
@@ -241,6 +241,24 @@ test('city that is its own area', () => {
   assert.deepEqual(names({ suburb: 'Ružinov', city: 'Bratislava' }, { code: 'BA', name: 'okres Bratislava II' }), ['Ruzinov']);
 });
 
+test('country without codes of areas', () => {
+  const [name] = suggestNames({ city: 'Kraków', suburb: 'Stare Miasto' }, null, [], { town: false, townLength: 10, townCut: 8 });
+  assert.equal(label(name), 'Krakow-StareMiasto');
+});
+
+test('town with names in two languages', () => {
+  const [name] = suggestNames({ city: 'Bruxelles - Brussel', suburb: 'Marolles' }, null, [], { town: true, townLength: 10, townCut: 8 });
+  assert.equal(label(name), 'Bruxelles-Marolles');
+});
+
+test('names in another script', () => {
+  assert.ok(isLatin('Žďár nad Sázavou 4') && isLatin('Schweiz/Suisse/Svizzera/Svizra'));
+  assert.ok(!isLatin('София') && !isLatin("San'en-zan 増上寺"));
+  const church = tags => readLandmarks({ elements: [{ type: 'node', id: 1, lat: 42, lon: 23, tags: { amenity: 'place_of_worship', ...tags } }] }, { lat: 42, lon: 23 }).map(l => l.name);
+  assert.deepEqual(church({ name: 'Света София', 'name:en': 'St. Sophia' }), ['St. Sophia']);
+  assert.deepEqual(church({ name: 'Света София' }), []);
+});
+
 test('interesting beats near', () => {
   const chodov = { suburb: 'Chodov', city: 'Praha' };
   const around = [spot('stop', 'Pod Chodovem', 90), spot('stop', 'Komerční zóna', 150), spot('castle', 'Chodovská tvrz', 300)];
@@ -451,6 +469,7 @@ test('long names fit an advert and keep the suffix', () => {
   assert.equal(nodeName({ country: 'CZ', area: 'MSK', place: 'Lysá hora', suffix: 'EU' }), 'CZ-MSK-LysaHora-EU');
   assert.equal(nodeName({ country: 'CZ', area: 'JMK', place: 'OpenAlt' }), 'CZ-JMK-OpenAlt');
   assert.equal(nodeName({ country: 'be', area: 'žď', place: 'Lhota' }), 'BE-ZD-Lhota');
+  assert.equal(nodeName({ country: 'pl', place: 'Kraków', suffix: 'Wawel' }), 'PL-Krakow-Wawel');
 });
 
 test('position', () => {

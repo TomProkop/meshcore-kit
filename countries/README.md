@@ -20,8 +20,8 @@ These four are required, the rest is optional.
 | Key | |
 |---|---|
 | `areas` | what OpenStreetMap calls the area and the code that goes into the name. The key can be an ISO code (`CZ-64`), a name (`Bezirk Gänserndorf`) or a postcode (`1040`). The first match wins. |
-| `area` | what to use when nothing in `areas` matches: `iso` for the letters of ISO 3166-2, `postcode`, or `ask` if the codes are local and nobody has listed them here yet |
-| `town` | `false` leaves the town out, for countries where the area is a municipality or a postcode |
+| `area` | what to use when nothing in `areas` matches: `iso` for the letters of ISO 3166-2, `postcode`, or `ask` if the codes are local and nobody has listed them here yet. The name is then without the area until somebody types the code in. |
+| `town` | `false` leaves the town out, for countries where the area is a municipality or a postcode. It stays if the code of the area is not known. |
 | `townLength`, `townCut` | a town up to `townLength` letters is written whole, a longer one is cut to `townCut` by rule 3 in [naming.md](../naming.md) |
 | `townShort` | words to shorten in names of towns, `Wiener` to `Wr` |
 | `towns` | short names of towns that people already use, `{ "Valašské Meziříčí": "Valmez" }` |

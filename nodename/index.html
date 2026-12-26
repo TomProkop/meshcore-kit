@@ -2,8 +2,14 @@
 <html lang="cs">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>Jména zařízení MeshCore</title>
-<meta name="description" content="Generátor jmen zařízení MeshCore podle polohy, včetně příkazů pro nastavení.">
+<title>Generátor jmen repeaterů MeshCore</title>
+<meta name="description" content="Stačí ukázat bod na mapě. Generátor najde v okolí kopec, hrad, přehradu nebo jiné místo, které lidé znají, a složí z něj jméno do 23 znaků. Připraví i příkazy pro nastavení.">
+<meta property="og:title" content="Generátor jmen repeaterů MeshCore">
+<meta property="og:description" content="Stačí ukázat bod na mapě. Generátor najde v okolí kopec, hrad, přehradu nebo jiné místo, které lidé znají, a složí z něj jméno do 23 znaků. Připraví i příkazy pro nastavení.">
+<meta property="og:url" content="https://mesh.prokopus.com/nodename/">
+<link rel="canonical" href="https://mesh.prokopus.com/nodename/?lang=cs">
+<link rel="alternate" hreflang="cs" href="https://mesh.prokopus.com/nodename/?lang=cs">
+<link rel="alternate" hreflang="en" href="https://mesh.prokopus.com/nodename/?lang=en">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
   integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -14,9 +20,17 @@
   <button type="button" lang="en" data-to="cs">Česky</button>
 </nav>
 
-<h1><span lang="cs">Jména zařízení MeshCore</span><span lang="en">MeshCore node names</span></h1>
-<p lang="cs">Generátor jmen pro repeatery a další zařízení v síti MeshCore. Jméno obsahuje zemi, oblast, obec a místo, například nádraží nebo náměstí.</p>
-<p lang="en">Generates names for repeaters and other MeshCore nodes. A name contains the country, the area, the town and a place, such as a station or a square.</p>
+<h1><span lang="cs">Generátor jmen repeaterů MeshCore</span><span lang="en">MeshCore repeater name generator</span></h1>
+<p>
+  <span lang="cs">Aplikace MeshCore ukazuje, přes které repeatery zpráva prošla. Když se jmenují podle místa, je vidět, kudy šla:</span>
+  <span lang="en">The MeshCore app shows the repeaters a message went through. When they are named after places, you can see its way:</span>
+</p>
+<p lang="cs"><code>CZ-MSK-Praded</code> → <code>CZ-JMK-Macocha</code> → <code>CZ-JMK-Brno-Spilberk</code></p>
+<p lang="en"><code>DE-BY-Zugspitze</code> → <code>AT-IL-Patscherkofel</code> → <code>AT-I-Altstadt-Hofburg</code></p>
+<p id="summary">
+  <span lang="cs">Stačí ukázat bod na mapě. Generátor najde v okolí kopec, hrad, přehradu nebo jiné místo, které lidé znají, a složí z něj jméno do 23 znaků. Připraví i příkazy pro nastavení.</span>
+  <span lang="en">Point at the map. The generator finds a hill, a castle, a lake or another place that people there know and makes a name of up to 23 characters. It also prepares the setup commands.</span>
+</p>
 
 <details class="step" name="step" id="what" open>
 <summary><span lang="cs">Typ zařízení</span><span lang="en">Node type</span> <output></output></summary>
@@ -52,11 +66,11 @@
   <span lang="en"><b>Companion</b>, a client for writing and reading messages</span>
 </label>
 
-<p><a data-guide="glossary"><span lang="cs">Slovníček pojmů</span><span lang="en">Glossary (Czech)</span></a></p>
+<p><a data-guide="glossary"><span lang="cs">Slovníček pojmů</span><span lang="en">Glossary</span></a></p>
 <div id="companion" hidden>
   <p lang="cs">Jméno tvoří přezdívka nebo volací značka bez místa. Další zařízení se rozliší číslem, například <code>OK1ABC-2</code>.</p>
   <p lang="en">The name is a nickname or callsign without a place. Further devices get a number, for example <code>OK1ABC-2</code>.</p>
-  <p><a data-guide="companion"><span lang="cs">Návod na companion</span><span lang="en">Companion guide (Czech)</span></a></p>
+  <p><a data-guide="companion"><span lang="cs">Návod na companion</span><span lang="en">Companion guide</span></a></p>
 </div>
 
 <button type="button" class="next"><span lang="cs">Pokračovat</span><span lang="en">Continue</span></button>
@@ -105,7 +119,6 @@
     </label>
     <div id="named">
       <output id="name"></output>
-      <span id="copy"></span>
       <p id="meaning"></p>
       <p class="note">
         <span id="length"></span>
@@ -115,6 +128,7 @@
           <span lang="en">The name was cut, editing it by hand is better.</span>
         </b>
       </p>
+      <button type="button" id="copy"><span lang="cs">Kopírovat jméno</span><span lang="en">Copy the name</span></button>
       <p class="check">
         <a target="_blank"><span lang="cs">Ověřit, zda jméno není obsazené</span><span lang="en">Check whether the name is taken</span></a>
       </p>
@@ -131,14 +145,18 @@
       <code></code>. <a><span lang="cs">Popis formátu</span><span lang="en">Description</span></a>.
     </p>
     <p id="unnamed">
-      <span lang="cs">Kód této oblasti není v seznamu, je nutné ho doplnit.</span>
-      <span lang="en">The code of this area is not listed and has to be filled in.</span>
+      <span lang="cs">V okolí není v mapě žádný název zapsaný latinkou. Jméno lze zadat ručně.</span>
+      <span lang="en">The map has no name in Latin letters around here. It can be entered by hand.</span>
+    </p>
+    <p id="no-area" class="note">
+      <span lang="cs">Kód této oblasti zatím nikdo nezapsal, jméno je proto bez něj. Pokud ho okolní repeatery používají, lze ho doplnit v ruční úpravě.</span>
+      <span lang="en">Nobody has listed the code of this area yet, so the name is without it. If nearby repeaters use one, it can be added in the manual edit.</span>
     </p>
     <details id="edit">
       <summary><span lang="cs">Ruční úprava</span><span lang="en">Manual edit</span></summary>
       <label id="ask-area">
-        <span lang="cs">Kód oblasti používaný okolními repeatery</span>
-        <span lang="en">Area code used by nearby repeaters</span>
+        <span lang="cs">Kód oblasti, pokud ho okolní repeatery používají</span>
+        <span lang="en">Area code, if nearby repeaters use one</span>
         <input id="area" maxlength="8" autocomplete="off">
       </label>
       <label>
@@ -166,7 +184,7 @@
         <span lang="cs">Repeater lze nastavit také přes <a data-guide="flasher">komunitní flasher</a>.</span>
         <span lang="en">A repeater can also be set up with the <a data-guide="flasher">community flasher</a>.</span>
       </p>
-      <p><a data-guide="repeater"><span lang="cs">Návod na repeater</span><span lang="en">Repeater guide (Czech)</span></a></p>
+      <p><a data-guide="repeater"><span lang="cs">Návod na repeater</span><span lang="en">Repeater guide</span></a></p>
       <label class="option">
         <input type="radio" name="exact" value="yes" checked>
         <span lang="cs">Zveřejnit přesnou polohu</span>
@@ -195,22 +213,18 @@
   </div>
 
   <details class="why">
-  <summary><span lang="cs">Zdůvodnění</span><span lang="en">Reasons</span></summary>
+  <summary><span lang="cs">Proč tento nástroj existuje</span><span lang="en">Why this tool exists</span></summary>
   <div lang="cs">
-    <p>Aplikace MeshCore zobrazuje <a href="https://meshcore.cz/reference:routovani">repeatery, přes které zpráva prošla</a>. Ze jména <code>CZ-JMK-Blucina</code> je zřejmé, kde repeater je, ze jména <code>Repeater 2</code> nikoli.</p>
-    <p>Země, oblast a obec mají vždy jen jednu podobu, seznam zařízení proto lze filtrovat podle začátku jména. <code>CZ-JMK-Brno-</code> odpovídá zařízením v&nbsp;Brně. Název obce končí před prvním slovem s&nbsp;malým písmenem, například <code>Zdar</code> pro Žďár nad Sázavou, a pokud má více než 10 písmen, použijí se první 4 písmena z&nbsp;každého z&nbsp;prvních dvou slov, <code>HavlBrod</code> pro Havlíčkův Brod. Z&nbsp;jednoho dlouhého slova se použije prvních 8. Zažité zkratky mají přednost, <code>Valmez</code> pro Valašské Meziříčí. Kde je oblastí město, například v&nbsp;Praze, uvádí se místo obce čtvrť.</p>
-    <p>Obec se určuje podle hranic obcí na mapě. Mimo zástavbu ji nahrazuje název kopce, vodní plochy nebo známého místa, například <code>CZ-LBK-Trosky</code>.</p>
-    <p>Zařízení na kopci má jméno kopce. Jinak se místo vybírá z&nbsp;okolí zhruba 600&nbsp;m podle vzdálenosti a podle toho, jak je známé. Přednost mají nádraží, hrady, vyhlídky, náměstí, místa s&nbsp;článkem na Wikipedii a místa, podle kterých se jmenuje zastávka. Není-li nic takového blízko, použije se část obce. Firmy, restaurace, obchody a místa podobná předchozím jsou níže, ulice až na konci. Vysílač, vodojem, kostel nebo škola nemusí mít v&nbsp;mapě název, pokud jsou do 100&nbsp;m nebo v&nbsp;okolí jediné. Čím víc jich ve městě je, tím je takové jméno níž, škola ve větším městě má proto vlastní název, <code>Zdar-4ZS</code>.</p>
-    <p>České zkratky krajů odpovídají <a href="https://meshcore.cz/reference:regiony">regionům MeshCore</a>. Podobná jména se používají na Slovensku, v&nbsp;Rakousku a v&nbsp;Maďarsku. Jméno může mít nejvýše 23 znaků bez diakritiky, delší se v advertu zkrátí.</p>
-    <p>Pravidla jsou doporučená. Jméno nemá vliv na routování zpráv. <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Úplná pravidla</a> (anglicky)</p>
+    <p>Na Slovensku, v&nbsp;Maďarsku, Rakousku a Slovinsku začíná kódem země více než 90&nbsp;% repeaterů, v&nbsp;Česku 4&nbsp;%. Ze jména <code>Repeater 2</code> nikdo nepozná, kde zařízení je. Cílem je společný tvar jmen, kterému porozumí i lidé v&nbsp;sousední zemi.</p>
+    <p>Jméno tvoří země, oblast, obec a místo. Začátek je pro všechna zařízení v&nbsp;obci stejný, proto <code>CZ-JMK-Brno-</code> vyhledá v&nbsp;seznamu ta brněnská. České kódy oblastí odpovídají <a href="https://meshcore.cz/reference:regiony">regionům MeshCore</a>.</p>
+    <p>Názvy pocházejí z&nbsp;OpenStreetMap. Přednost má kopec, na kterém zařízení stojí, potom známá místa do 600&nbsp;m, část obce a nakonec ulice. Mimo obce stačí samotný kopec, přehrada nebo hrad, například <code>CZ-LBK-Trosky</code>. Dlouhé názvy obcí se zkracují, <code>HavlBrod</code> nebo <code>Valmez</code>.</p>
+    <p>Pravidla jsou doporučená a jméno nemá vliv na routování zpráv. <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Úplná pravidla</a> (anglicky)</p>
   </div>
   <div lang="en">
-    <p>The MeshCore app shows the repeaters a message went through. The name <code>CZ-JMK-Blucina</code> says where the repeater is, <code>Repeater 2</code> does not.</p>
-    <p>The country, the area and the town have only one form, so a list of nodes can be filtered by the beginning of the name. <code>CZ-JMK-Brno-</code> matches the nodes in Brno. The town ends before the first word in lower case, <code>Zdar</code> for Žďár nad Sázavou, and if it has more than 10 letters, the first 4 letters of each of its first two words are used, <code>HavlBrod</code> for Havlíčkův Brod. A single long word has the first 8. Short names that people already use go first, <code>Valmez</code> for Valašské Meziříčí. Where the area is a city, such as Prague, the quarter takes its place.</p>
-    <p>The town is found by the borders of municipalities. Outside settlements the name of a hill, a lake or a known landmark replaces it, for example <code>CZ-LBK-Trosky</code>.</p>
-    <p>A node on a hill has the name of the hill. Otherwise the place is chosen within about 600&nbsp;m by distance and by how well known it is. Railway stations, castles, viewpoints, squares, places with a Wikipedia article and places that a bus stop is named after have priority. If nothing like that is close, the part of the town is used. Companies, restaurants, shops and places similar to the previous ones are lower, streets come last. A transmitter, a water tower, a church or a school does not need a name on the map if it is within 100&nbsp;m or the only one around. The more of them the town has, the lower such a name is, so a school in a larger town has its own name, <code>Zdar-4ZS</code>.</p>
-    <p>The Czech codes match the <a href="https://meshcore.cz/reference:regiony">MeshCore regions</a>. Similar names are used in Slovakia, Austria and Hungary. A name can have at most 23 characters without accents, longer names are cut in adverts.</p>
-    <p>The rules are a recommendation. The name does not affect routing. <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Full rules</a></p>
+    <p>In Slovakia, Hungary, Austria and Slovenia more than 90&nbsp;% of the repeaters have names that start with the country code, in Czechia 4&nbsp;%. Nobody can tell where <code>Repeater 2</code> is. The aim is one form of names that people in the next country understand too.</p>
+    <p>A name consists of the country, the area, the town and a place. The beginning is the same for all nodes in a town, so <code>CZ-JMK-Brno-</code> finds those in Brno. Where the local community has its own codes of areas, they are used.</p>
+    <p>The places come from OpenStreetMap. The hill on which the node stands goes first, then well known places within 600&nbsp;m, the part of the town and streets at the end. Outside towns a hill, a lake or a castle is enough, for example <code>CZ-LBK-Trosky</code>. Long names of towns are shortened, <code>HavlBrod</code> for Havlíčkův Brod.</p>
+    <p>The rules are a recommendation and the name does not affect routing. <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Full rules</a></p>
   </div>
   </details>
 </div>

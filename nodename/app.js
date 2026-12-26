@@ -42,6 +42,9 @@ function flag(country) {
 
 function setLanguage(lang) {
   page.lang = lang;
+  document.title = document.querySelector(`h1 [lang=${lang}]`).textContent;
+  document.querySelector('[name=description]').content = document.querySelector(`#summary [lang=${lang}]`).textContent;
+  document.querySelector('[rel=canonical]').href = document.querySelector(`[hreflang=${lang}]`).href;
   const names = new Intl.DisplayNames(lang, { type: 'region' });
   for (const option of $('country').options) {
     option.text = option.value
@@ -99,9 +102,17 @@ function showCountry() {
   else map.setView([49, 14], 4);
 }
 
-async function getAddress({ lat, lon }, zoom) {
-  const res = await fetch(`${NOMINATIM}/reverse?format=jsonv2&zoom=${zoom}&accept-language=und&lat=${lat}&lon=${lon}`);
-  const place = await res.json();
+// A busy server refuses some requests, so there is one more try.
+async function nominatim(query) {
+  const ask = async () => (await fetch(`${NOMINATIM}/${query}`)).json();
+  return ask().catch(async () => {
+    await pause(3000);
+    return ask();
+  });
+}
+
+async function getAddress({ lat, lon }, zoom, language) {
+  const place = await nominatim(`reverse?format=jsonv2&zoom=${zoom}&accept-language=${language}&lat=${lat}&lon=${lon}`);
   return place.address ?? {};
 }
 
@@ -109,15 +120,21 @@ const pause = ms => new Promise(done => setTimeout(done, ms));
 
 // Nominatim allows one request per second.
 async function findAddress(position) {
-  const border = await getAddress(position, 10);
+  let language = 'und';
+  let border = await getAddress(position, 10, language);
   await pause(1000);
-  return joinAddress(border, await getAddress(position, 17));
+  if (border.country && !isLatin(border.country)) {
+    language = 'en';
+    border = await getAddress(position, 10, language);
+    await pause(1000);
+  }
+  const joined = joinAddress(border, await getAddress(position, 17, language));
+  return Object.fromEntries(Object.entries(joined).filter(([, name]) => name && isLatin(name)));
 }
 
 async function findPlace(text) {
   const country = $('country').value && `&countrycodes=${$('country').value}`;
-  const res = await fetch(`${NOMINATIM}/search?format=jsonv2&limit=1${country}&q=${encodeURIComponent(text)}`);
-  const [place] = await res.json();
+  const [place] = await nominatim(`search?format=jsonv2&limit=1${country}&q=${encodeURIComponent(text)}`);
   await pause(1000);
   return place && { lat: Number(place.lat), lon: Number(place.lon) };
 }
@@ -176,7 +193,6 @@ async function pick(picked) {
   area = getArea(address, rules);
   $('area').value = area?.code ?? '';
   $('ask-area').hidden = area !== null;
-  $('edit').open = area === null;
   landmarks = [];
   namesakes = {};
   shown = 10;
@@ -284,7 +300,7 @@ function render() {
   const code = $('area').value.trim();
   const place = $('place').value;
   const suffix = $('suffix').value;
-  $('named').hidden = !code || !slug(place) || Boolean(rules.example);
+  $('named').hidden = !slug(place) || Boolean(rules.example);
   $('other').hidden = !rules.example;
   document.querySelector('#other code').textContent = rules.example ?? '';
   document.querySelector('#other a').href = rules.source ?? '';
@@ -293,13 +309,15 @@ function render() {
   $('above').hidden = $('edit').hidden = Boolean(rules.example);
   $('choices').hidden = Boolean(rules.example) || !choices.length;
   $('unnamed').hidden = !$('named').hidden || Boolean(rules.example);
+  if (!$('unnamed').hidden) $('edit').open = true;
+  $('no-area').hidden = Boolean(code) || $('named').hidden;
   $('setup').hidden = document.querySelector('#where .next').hidden = $('named').hidden;
   document.querySelector('#where output').textContent = '';
   if ($('named').hidden) return;
 
   const name = nodeName({ country: address.country_code, area: code, place, suffix });
   $('name').textContent = document.querySelector('#where output').textContent = name;
-  $('copy').replaceChildren(copyButton(name));
+  $('copy').className = '';
   const whole = names.find(n => label(n) === label({ place, suffix })) ?? { town: place, detail: suffix };
   // The station has often only the name of the town.
   const detail = whole.detail && whole.detail === whole.town ? `${translate(ORIGIN[whole.from?.type] ?? {})} ${whole.detail}` : whole.detail;
@@ -345,17 +363,15 @@ function row(kind, command, region) {
   const help = $('help').content.querySelector(`[data-for=${kind}]`).cloneNode(true);
   if (region) help.querySelector('b').textContent = region;
   const li = document.createElement('li');
-  li.append(copyButton(command), code, help);
+  const button = $('help').content.querySelector('button').cloneNode(true);
+  button.onclick = () => copy(button, command);
+  li.append(button, code, help);
   return li;
 }
 
-function copyButton(text) {
-  const copy = $('help').content.querySelector('button').cloneNode(true);
-  copy.onclick = async () => {
-    await navigator.clipboard.writeText(text);
-    copy.textContent = '✓';
-  };
-  return copy;
+async function copy(button, text) {
+  await navigator.clipboard.writeText(text);
+  button.className = 'copied';
 }
 
 function showStep({ title, text, links = [] }, name) {
@@ -464,7 +480,15 @@ $('more').onclick = () => {
 };
 for (const radio of document.querySelectorAll('[name=exact]')) radio.onchange = suggest;
 
+$('copy').onclick = () => copy($('copy'), $('name').textContent);
+
 $('edit').oninput = () => edited = true;
+$('area').oninput = event => {
+  event.stopPropagation(); // it is not the name that was edited
+  const code = $('area').value.trim();
+  area = code ? { code } : null;
+  suggest();
+};
 $('room').oninput = () => {
   edited = false;
   suggest();

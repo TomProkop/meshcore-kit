@@ -51,7 +51,7 @@ function isoArea(address) {
   return code ? findArea(address, { [code]: code.slice(3) }) : null;
 }
 
-// The code of the area by the rules of the country, null if the user has to enter it.
+// The code of the area by the rules of the country, null if nobody has listed it.
 function getArea(address, rules) {
   const found = findArea(address, rules.areas);
   if (found) return found;
@@ -127,7 +127,7 @@ function suggestNames(address, area, landmarks = [], rules = {}) {
 
 // The town by the rules of the country and the room that is left for the place.
 function findTown(address, area, landmarks, rules) {
-  const { town, towns = {}, namesakes = {} } = rules;
+  const { towns = {}, namesakes = {} } = rules;
   const { locality, suburb, quarter, borough, neighbourhood } = address;
   const home = townOf(address);
   const here = { address, landmarks, rules, home };
@@ -153,8 +153,8 @@ function findTown(address, area, landmarks, rules) {
   here.quarters = (official.length ? official : labels).filter(name => name !== here.place);
 
   const main = slug(mainPart(here.place));
-  here.front = town ? towns[here.place] ?? shortTown(here.place, rules) : '';
-  here.space = MAX_BYTES - `CZ-${area?.code ?? 'XXX'}-`.length;
+  here.front = rules.town || !area ? towns[here.place] ?? shortTown(here.place, rules) : '';
+  here.space = MAX_BYTES - nameHead('CZ', area?.code).length;
   here.left = here.space - (here.front ? here.front.length + 1 : 0);
   here.plain = { place: here.front || cut(main, here.space), suffix: '', town: here.place, namesakes: isArea ? 0 : namesakes[home] };
   return here;
@@ -358,7 +358,7 @@ const strip = name => name.replace(/\([^)]*\)/g, ' ').replace(/(?<!\p{L})\p{Lu}\
 
 // "Žďár" says enough inside one area, no need for "Žďár nad Sázavou".
 // "City of Edinburgh" and "Greater London" are official names of Edinburgh and London.
-const mainPart = town => strip(town).replace(/^(Greater|(City|Town|Township|Village|Borough) of) (?=\p{Lu})/u, '').split(/[\s-]+(?=\p{Ll})/u)[0];
+const mainPart = town => strip(town).split(/ [-–/] /)[0].replace(/^(Greater|(City|Town|Township|Village|Borough) of) (?=\p{Lu})/u, '').split(/[\s-]+(?=\p{Ll})/u)[0];
 
 const literal = text => text.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 
@@ -454,8 +454,11 @@ function slug(text) {
 const levels = text => text.split('-').map(slug).filter(Boolean).join('-');
 const label = ({ place, suffix }) => [slug(place), levels(suffix)].filter(Boolean).join('-');
 
+// The area is left out where nobody has agreed on the codes.
+const nameHead = (country, area) => `${country}-${area ? `${levels(area)}-` : ''}`.toUpperCase();
+
 function nodeName({ country, area, place, suffix = '' }) {
-  const head = `${country}-${levels(area)}-`.toUpperCase();
+  const head = nameHead(country, area);
   const space = MAX_BYTES - head.length;
   const town = cut(slug(place), Math.min(space, Math.max(8, space - levels(suffix).length - 1)));
   const rest = cut(levels(suffix), space - town.length - 1).replace(/-$/, '');

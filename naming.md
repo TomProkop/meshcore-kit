@@ -8,11 +8,11 @@ Draft of voluntary rules, mainly for new repeaters and room servers. The [name g
 | Part | |
 |---|---|
 | Country | two letters of ISO 3166-1 |
-| Area | one level, the code from the [country file](countries), otherwise the letters of ISO 3166-2 |
+| Area | one level, the code from the [country file](countries), otherwise the letters of ISO 3166-2. Where the codes are only numbers, as in Poland, it is left out, `PL-Krakow-Wawel`. |
 | Town | the municipality on whose territory the node stands |
 | Place | a spot that people there know, chosen by the owner |
 
-1. A name has at most 23 bytes, the firmware cuts longer ones in adverts with a position. It uses ASCII letters and digits. Hyphens separate the parts only, words of one part are joined, `NamSvobody`.
+1. A name has at most 23 bytes, the firmware cuts longer ones in adverts with a position. It uses ASCII letters and digits. Where people write in another script, the English name is used, `BG-Sofia`. Hyphens separate the parts only, words of one part are joined, `NamSvobody`.
 2. Country, area and town have only one form, so that a list can be filtered by the beginning of the name. `CZ-JMK-Brno-` finds the nodes in Brno.
 3. The town ends before the first word in lower case or a bracket, `Zdar` for Žďár nad Sázavou. Up to 10 letters it is written whole, `Chvalatice`, a longer one has the first 4 letters of each of its first two words, `HavlBrod` for Havlíčkův Brod. If one of them is shorter, the other one gets its letters, `BadSalzu`, and a single word has the first 8, `Troskoto`. Saint, Sankt and Sint are written `St`, `StPolten`. Short names that people already use go first, `Valmez` for Valašské Meziříčí, they are listed in [countries](countries). Where the area is a city, the quarter takes its place by its official borders, `CZ-PHA-Vysocany`.
 4. Outside settlements the name of a hill, a lake or a known landmark replaces the town, `CZ-MSK-Praded`, `CZ-LBK-Trosky`. The node stands on the summit, on the lake or within 100 m of the landmark, and more than 1 km from the middle of the nearest settlement. If the place has a Wikipedia article, 500 m from a village is enough. The name must be the only one in the area, otherwise the town stays, `CZ-ULK-Vysluni-LysaHora`.
@@ -41,7 +41,8 @@ There is no worldwide list, countries use what they already have.
 | Area | Where | Example |
 |---|---|---|
 | ISO 3166-2 letters | DE, CH, RO, HU and countries without other rules | `DE-HE-` |
-| number plates | [AT](https://meshcore.at/en/), SK, SI | `AT-GF-` |
+| number plates | [AT](https://meshcore.at/en/), [SK](https://mesh.om3kff.sk/settings.html), SI | `AT-GF-` |
+| county, the largest town apart | LT | `LT-VM-` is Vilnius, `LT-VA-` the rest of its county |
 | postcode | NO, DK | `NO-1426-` |
 | [MeshCore regions](https://meshcore.cz/reference:regiony) | CZ | `CZ-JMK-` is in `cz-jmk` |
 | municipality | [SE](https://github.com/MrBengt666/Meshcore-naming-convention-in-Sweden), BE | `SE-BST-` |

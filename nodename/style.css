@@ -26,8 +26,10 @@ label { display: block; margin: .75rem 0 }
 
 #name { display: block; margin-top: 1rem; font: 600 min(1.6rem, (100vw - 2rem) / 14.4) ui-monospace, monospace; overflow-wrap: anywhere } /* 23 characters on a phone */
 #name, #commands code { -webkit-user-select: all; user-select: all }
-#copy { float: right; margin: .35rem 0 0 .5rem }
-#copy, #commands button { position: relative; z-index: 1 } /* the text next to it would catch the taps */
+#copy { margin-bottom: .5rem }
+.copied::after { content: " ✓" }
+p code { white-space: nowrap }
+#commands button { position: relative; z-index: 1 } /* the text next to it would catch the taps */
 #meaning { margin: 0; opacity: .75 }
 #meaning + .note { margin-top: .25rem }
 #choices { margin: 1rem 0 .75rem; padding: 0; border: 0 }

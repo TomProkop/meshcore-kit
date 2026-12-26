@@ -87,7 +87,17 @@ function measure({ bounds, lat, lon }, position) {
   };
 }
 
-function readLandmarks({ elements }, position, kinds = []) {
+// A node name has only Latin letters, elsewhere people know the English name.
+const isLatin = text => !/[^\P{L}\p{Script=Latin}]/u.test(text);
+function inLatin(element) {
+  const { tags } = element;
+  if (!tags?.name || isLatin(tags.name)) return element;
+  const name = [tags['name:en'], tags.int_name].find(other => other && isLatin(other));
+  return { ...element, tags: { ...tags, name } };
+}
+
+function readLandmarks({ elements: found }, position, kinds = []) {
+  const elements = found.map(inLatin);
   const kindOf = tags => kinds.find(kind => tags[kind.split('=')[0]] === kind.split('=')[1]);
   const id = e => `${e.type}/${e.id}`;
   const inside = new Set(elements.filter(e => !e.tags).map(id));
@@ -101,7 +111,7 @@ function readLandmarks({ elements }, position, kinds = []) {
     const landmark = {
       kind: kindOf(tags),
       name: tags.name,
-      aliases: [tags.short_name, tags.alt_name, tags.loc_name].filter(Boolean).flatMap(names => names.split(';')),
+      aliases: [tags.short_name, tags.alt_name, tags.loc_name].filter(names => names && isLatin(names)).flatMap(names => names.split(';')),
       ...measure(element, position),
     };
     const { size, distance } = landmark;
@@ -230,4 +240,4 @@ async function findNamesakes(places, area, position) {
   return found && countNamesakes(found, places);
 }
 
-if (typeof module !== 'undefined') module.exports = { KINDS, readLandmarks, countNamesakes };
+if (typeof module !== 'undefined') module.exports = { KINDS, isLatin, readLandmarks, countNamesakes };
