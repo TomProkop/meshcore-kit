@@ -16,6 +16,7 @@ The rules and the generator follow these principles and change only within them.
 | Country, area and town always have the same form and order. | Lists can be filtered and grouped by the beginning of the name. |
 | The shape is the same in all countries, the codes of areas are those that people there already use. Where most repeaters follow their own rules, the country file is adapted to them. | People there have little or nothing to change. |
 | No spaces, hyphens only between the parts. | The parts can be told apart. |
+| An address on the web is not a part of the name. In Czechia a repeater should have a page on the wiki, which also [gives it an address](https://meshcore.cz/komunita:prispivani), `cz-vys-zdar-nadrazi.meshcore.cz`. | The pages are a register of repeaters. In the name `.meshcore.cz` would take 12 of 23 bytes. |
 | The rules are voluntary and mainly for new nodes. | People know the established names. |
 | The generator has one general algorithm without exceptions for single towns. Differences between countries are data in [countries](countries). | It has to work everywhere, also where nobody has prepared anything. |
 | The generator needs no keys, server of its own or scheduled jobs. | Anybody can run it or build it into another tool. |
@@ -92,4 +93,4 @@ The name does not affect routing.
 - A code of the position. The advert contains the position.
 - The power source, `SOL` or `Solar`. There is no common mark and it takes characters from the place.
 
-One in five Czech repeaters is named `something.meshcore.cz`, which is also the address of its wiki page. Names by these rules are not addresses.
+One in five Czech repeaters has the address in its name, `something.meshcore.cz`.

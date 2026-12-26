@@ -64,12 +64,12 @@
   "steps": [
     {
       "title": {
-        "cs": "Stránka na wiki",
-        "en": "Wiki page"
+        "cs": "Stránka a adresa na wiki",
+        "en": "Wiki page and address"
       },
       "text": {
-        "cs": "Stránka obsahuje umístění repeateru, použitý hardware, správce a fotografie. Údaje přebírá komunitní mapa. Adresa je meshcore.cz/repeatery:{name} a při přejmenování repeateru se nemění.",
-        "en": "The page lists the location, hardware, operator and photos of the repeater. The community map uses the data. The address is meshcore.cz/repeatery:{name} and stays the same when the repeater is renamed."
+        "cs": "Komunita vede na wiki evidenci repeaterů. Stránka obsahuje jméno v síti, umístění, použitý hardware, správce a fotografie, údaje z ní přebírá komunitní mapa. Den po založení stránky začne fungovat adresa {name}.meshcore.cz, která se při přejmenování repeateru nemění. Do jména repeateru ji není potřeba uvádět, .meshcore.cz zabere 12 z 23 znaků.",
+        "en": "The community keeps a register of repeaters on its wiki. The page contains the name in the network, location, hardware, operator and photos, the community map uses the data. The address {name}.meshcore.cz starts to work the day after the page is created and stays the same when the repeater is renamed. It does not need to be in the name of the repeater, .meshcore.cz takes 12 of 23 characters."
       },
       "links": [
         {
