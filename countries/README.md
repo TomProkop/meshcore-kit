@@ -4,7 +4,7 @@ Naming rules by country, as the local communities use them or as proposed here.
 
 Corrections and new countries: a [form](https://github.com/TomProkop/meshcore-kit/issues/new?template=country.yml) or a pull request, with a link to where the rules were agreed. Without a link they are recorded as `common` or `proposed`.
 
-[default.json](default.json) applies everywhere. A country file contains only what is different, and `overrides` in it only what is different in a part of the country. Tables such as `short` are joined, other values are replaced.
+[default.json](default.json) applies everywhere. A country file contains only what is different, and `overrides` in it only what is different in a part of the country. Tables such as `replace` are joined, other values are replaced.
 
 A new file also needs its code in `index.json`.
 
@@ -26,8 +26,8 @@ These four are required, the rest is optional.
 | `townShort` | words to shorten in names of towns, `Wiener` to `Wr` |
 | `towns` | short names of towns that people already use, `{ "Valašské Meziříčí": "Valmez" }` |
 | `overrides` | the same keys for a part of the country. It is found like `areas`, [at.json](at.json) uses it for Vienna. |
-| `short` | words to shorten, `náměstí` to `Nám`. An empty string leaves the word out. |
-| `abbreviations` | words to replace only if the name would be too long, `Hauptbahnhof` with `Hbf`, `vysílač` with `Věž` |
+| `replace` | words that are always replaced, `náměstí` with `Nám`. An empty string leaves the word out. |
+| `replaceIfLong` | words replaced only if the name would be too long, `Hauptbahnhof` with `Hbf`, `vysílač` with `Věž` |
 | `words` | words for things that the map often has without a name, such as a mast, a church or a school, by their OpenStreetMap tag. The words for stations are added to their names. An empty word switches the tag off. A new tag has to be in [default.json](default.json) first, empty if the word is not the same everywhere. |
 | `example` | a name in a format this tool cannot make. It shows the example and the source instead. |
 | `lang` | language of the page, `cs` or `en` |

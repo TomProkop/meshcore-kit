@@ -4,7 +4,7 @@
   "source": "https://t.me/meshcore_cz/28394",
   "lang": "cs",
   "center": [48.7, 19.5],
-  "short": {
+  "replace": {
     "mesta": "",
     "námestie": "Nám",
     "vodná nádrž": "Nádrž",

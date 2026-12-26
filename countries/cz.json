@@ -17,7 +17,7 @@
     "cs"
   ],
   "towns": { "Valašské Meziříčí": "Valmez", "Velké Meziříčí": "Velmez" },
-  "short": {
+  "replace": {
     "náměstí": "Nám",
     "města": "",
     "nám.": "Nám",
@@ -44,7 +44,7 @@
     "s.r.o.": "",
     "s. r. o.": ""
   },
-  "abbreviations": { "nádraží": "Nádr", "vysílač": "Věž" },
+  "replaceIfLong": { "nádraží": "Nádr", "vysílač": "Věž" },
   "words": {
     "railway=station": "Nádraží",
     "tower:type=communication": "Vysílač",

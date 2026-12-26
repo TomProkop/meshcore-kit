@@ -3,8 +3,8 @@
   "checked": "2026-12-25",
   "source": "https://map.meshcore.io",
   "center": [46.8, 8.2],
-  "short": { "Platz": "Pl", "GmbH": "", "AG": "" },
-  "abbreviations": { "Hauptbahnhof": "HB", "Bahnhof": "Bhf", "Strasse": "Str" },
+  "replace": { "Platz": "Pl", "GmbH": "", "AG": "" },
+  "replaceIfLong": { "Hauptbahnhof": "HB", "Bahnhof": "Bhf", "Strasse": "Str" },
   "words": {
     "railway=station": "Bahnhof",
     "tower:type=communication": "Sender",

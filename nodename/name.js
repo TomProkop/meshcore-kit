@@ -176,7 +176,7 @@ function clean({ home, rules }, names) {
   return names.map(n => strip(n ?? '')).filter(n => /\p{L}{4}|^\p{Lu}\p{Ll}{2}$/u.test(n) || ordinal.test(n))
     .map(n => {
       const rest = n.startsWith(home) && n.slice(home.length).match(/^(?: (?:\d+|[IVX]+))?(?: ?- ?|, ?|$)(.*)/);
-      return shorten(rest ? rest[1] : n, rules.short).replace(/(?<=\p{L}{4}.*) [-–] .*/u, '');
+      return shorten(rest ? rest[1] : n, rules.replace).replace(/(?<=\p{L}{4}.*) [-–] .*/u, '');
     })
     .filter(n => n && !/[\d,]/.test(n.replace(ordinal, '')))
     .map(n => n.replaceAll('-', ' '));
@@ -194,10 +194,10 @@ function withoutTown({ home, front, place, rules: { townShort } }, name) {
 
 // The town is always there, "Brno-Tugendhat" says more than "VilaTugendhat".
 function inTown(here, detail, spot = {}) {
-  const { front, place, left, landmarks, rules: { short } } = here;
-  const rest = withoutTown(here, shorten(detail, short));
-  const bare = !spot.own && spot.type !== 'station' && withoutTown(here, shorten(spot.name ?? detail, short, true));
-  const { name, penalty, isCut } = fit(rest, bare, left, isInside(spot), here.rules.abbreviations) ?? {};
+  const { front, place, left, landmarks, rules } = here;
+  const rest = withoutTown(here, shorten(detail, rules.replace));
+  const bare = !spot.own && spot.type !== 'station' && withoutTown(here, shorten(spot.name ?? detail, rules.replace, true));
+  const { name, penalty, isCut } = fit(rest, bare, left, isInside(spot), rules.replaceIfLong) ?? {};
   if (!name || /^\S{1,3} \p{Ll} /u.test(name)) return null; // ZŠ a SŠ Kupeckého
   if (penalty > 1 && !isCut && isVague(name) && !detail.endsWith(name) && /^\p{Lu}/u.test(name)) return null; // Areál Nový Chomutov
   // One of three parks cannot be just "Park".
@@ -251,9 +251,9 @@ function stationName(here, { subway }, name) {
   const word = here.rules.words[subway ? 'station=subway' : 'railway=station'];
   const rest = withoutTown(here, clean(here, [name])[0] ?? '');
   const fits = text => slug(text).length <= here.left;
-  const { abbreviations } = here.rules;
+  const { replaceIfLong } = here.rules;
   const hasWord = rest.toLowerCase().includes(word.toLowerCase()); // Hauptbahnhof
-  if (hasWord && (fits(rest) || fits(abbreviate(rest, abbreviations)))) return rest;
+  if (hasWord && (fits(rest) || fits(abbreviate(rest, replaceIfLong)))) return rest;
   if (!rest || hasWord || /^\p{Ll}{1,3} /u.test(rest)) return word; // Vyškov na Moravě
   return fits(`${word} ${rest}`) ? `${word} ${rest}` : rest;
 }
@@ -291,7 +291,7 @@ function shortHill(name, length) {
 
 function summitName(here, hill) {
   const [town] = hill.name.split(/ [/–-] /); // Široký vrch / Płoniec
-  const whole = shorten(town, here.rules.short);
+  const whole = shorten(town, here.rules.replace);
   const place = slug(fit(whole, '', here.space)?.name ?? cut(slug(whole), here.space));
   if (isOutside(here, hill) && place !== here.front) return { place, suffix: '', town, from: hill };
   const name = inTown(here, shortHill(town, here.left));
@@ -389,16 +389,16 @@ function dropTown(name, ...towns) {
 }
 
 // "Hbf" for Hauptbahnhof, only if the whole word does not fit.
-const abbreviate = (name, abbreviations = {}) => Object.entries(abbreviations).reduce((text, [word, short]) =>
+const abbreviate = (name, words = {}) => Object.entries(words).reduce((text, [word, short]) =>
   text.replace(new RegExp(`(?<!\\p{L})${literal(word)}(?!\\p{L})`, 'giu'), short), name);
 
 // The form of a name that fits and a penalty for what is missing in it. "Bare" is
 // the name without words that can be left out, "Tugendhat" of "náměstí Tugendhat".
-function fit(name, bare, length, isInside, abbreviations) {
+function fit(name, bare, length, isInside, replaceIfLong) {
   const fits = text => text && slug(text).length <= length;
   if (!name) return null;
   if (fits(name)) return { name, penalty: 1 };
-  const abbreviated = abbreviate(name, abbreviations);
+  const abbreviated = abbreviate(name, replaceIfLong);
   if (fits(abbreviated)) return { name: abbreviated, penalty: 1 };
   [name, bare] = [name, bare].map(text => text && text.replace(/ [IVX]+$/, '')); // Labská kotlina II
   if (fits(bare)) return { name: bare, penalty: isVague(bare) ? LAST_NAME : 1 };

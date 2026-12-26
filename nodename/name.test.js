@@ -48,11 +48,11 @@ const spot = (type, name, distance, more) => ({
 const settlement = name => ({ type: 'settlement', name, distance: 300 });
 
 test('rules: defaults, country, its part', () => {
-  const at = { town: true, short: { a: '1' }, areas: { 'AT-9': 'W' }, overrides: { 'AT-9': { town: false, areas: { 1010: 'W01' } } } };
-  const rules = applyRules({ town: true, townLength: 8, short: { b: '2' } }, at, { city: 'Wien', iso: 'AT-9' });
+  const at = { town: true, replace: { a: '1' }, areas: { 'AT-9': 'W' }, overrides: { 'AT-9': { town: false, areas: { 1010: 'W01' } } } };
+  const rules = applyRules({ town: true, townLength: 8, replace: { b: '2' } }, at, { city: 'Wien', iso: 'AT-9' });
   assert.equal(rules.townLength, 8);
   assert.equal(rules.town, false);
-  assert.deepEqual(rules.short, { a: '1', b: '2' });
+  assert.deepEqual(rules.replace, { a: '1', b: '2' });
   assert.deepEqual(rules.areas, { 1010: 'W01', 'AT-9': 'W' });
   assert.equal(applyRules({ town: true }, at, { city: 'Linz' }).town, true);
   assert.deepEqual(applyRules({ area: 'iso' }), { area: 'iso' });
@@ -399,7 +399,7 @@ test('countries', () => {
   for (const file of files) {
     assert.match(file, /^[a-z]{2}\.json$/);
     const {
-      status, checked, source, center, lang, example, area, areas = {}, town, townLength, townCut, townShort = {}, towns = {}, short = {}, abbreviations = {}, words = {}, overrides = {},
+      status, checked, source, center, lang, example, area, areas = {}, town, townLength, townCut, townShort = {}, towns = {}, replace = {}, replaceIfLong = {}, words = {}, overrides = {},
       analyzer, guides = {}, regions = [], steps = [], ...rest
     } = read(path.parse(file).name);
     assert.deepEqual(rest, {}, file);
@@ -417,8 +417,8 @@ test('countries', () => {
       assert.ok(kind in read('default').words, `${file}: add ${kind} to default.json first`);
       assert.match(words[kind], /^\p{Lu}[\p{L} ]{2,12}$/u, file);
     }
-    for (const word of Object.values(short)) assert.match(word, /^[\p{L} ]{0,11}$/u, file);
-    for (const word of Object.values(abbreviations)) assert.match(word, /^\p{Lu}\p{L}{1,4}$/u, file);
+    for (const word of Object.values(replace)) assert.match(word, /^[\p{L} ]{0,11}$/u, file);
+    for (const word of Object.values(replaceIfLong)) assert.match(word, /^\p{Lu}\p{L}{1,4}$/u, file);
     for (const region of regions) assert.match(region, /^[a-z0-9-]*(\{area\})?( [a-z0-9-]+)?$/, file);
     const links = steps.flatMap(step => step.links ?? []).map(link => link.url);
     for (const url of [source, analyzer, ...Object.values(guides), ...links].filter(Boolean)) assert.match(url, /^https:\/\//, file);

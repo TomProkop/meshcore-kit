@@ -3,8 +3,8 @@
   "checked": "2026-12-25",
   "source": "https://map.meshcore.io",
   "center": [51.2, 10.4],
-  "short": { "Platz": "Pl", "GmbH": "", "Landkreis": "", "Kreis": "" },
-  "abbreviations": { "Hauptbahnhof": "Hbf", "Bahnhof": "Bhf", "Straße": "Str" },
+  "replace": { "Platz": "Pl", "GmbH": "", "Landkreis": "", "Kreis": "" },
+  "replaceIfLong": { "Hauptbahnhof": "Hbf", "Bahnhof": "Bhf", "Straße": "Str" },
   "words": {
     "railway=station": "Bahnhof",
     "tower:type=communication": "Sender",

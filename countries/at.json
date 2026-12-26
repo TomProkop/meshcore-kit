@@ -4,8 +4,8 @@
   "source": "https://meshcore.at/en/",
   "center": [47.6, 13.5],
   "townShort": { "Wiener": "Wr" },
-  "short": { "Platz": "Pl", "Katastralgemeinde": "", "Bezirk": "", "GmbH": "" },
-  "abbreviations": { "Hauptbahnhof": "Hbf", "Bahnhof": "Bhf", "Straße": "Str" },
+  "replace": { "Platz": "Pl", "Katastralgemeinde": "", "Bezirk": "", "GmbH": "" },
+  "replaceIfLong": { "Hauptbahnhof": "Hbf", "Bahnhof": "Bhf", "Straße": "Str" },
   "words": {
     "railway=station": "Bahnhof",
     "tower:type=communication": "Sender",
