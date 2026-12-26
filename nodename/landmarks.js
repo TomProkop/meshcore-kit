@@ -61,6 +61,7 @@ function landmarkQuery({ lat, lon }, kinds = []) {
     nwr${around(RADIUS)}[~"^(tourism|historic)$"~"^(viewpoint|castle|fort|ruins|alpine_hut)$"];
     node${near(5000)}[natural~"^(peak|volcano)$"][~"^name"~"."];
     node${around(1000)}[place];
+    node${around(4000)}[place~"^(city|town|village)$"];
     node${around(RADIUS)}[natural][natural!=tree];
     node${around(RADIUS)}[wikidata][!highway][!public_transport];
     node${around(RADIUS)}[railway~"^(station|halt)$"];
@@ -93,6 +94,14 @@ function measure({ bounds, lat, lon }, position) {
     size: metresBetween({ lat: minlat, lon: minlon }, { lat: maxlat, lon: maxlon }),
     distance: Math.round(Math.max(metresBetween(position, edge), least)),
   };
+}
+
+function sideOf(middle, position) {
+  if (metresBetween(middle, position) <= 150) return 'middle';
+  const north = position.lat - middle.lat;
+  const east = (position.lon - middle.lon) * Math.cos(position.lat * Math.PI / 180);
+  if (Math.abs(north) > Math.abs(east)) return north > 0 ? 'north' : 'south';
+  return east > 0 ? 'east' : 'west';
 }
 
 // A node name has only Latin letters, elsewhere people know the English name.
@@ -145,7 +154,7 @@ function readLandmarks({ elements: found }, position, kinds = []) {
     if (tags.boundary === 'administrative' && tags.admin_level === '8') return { type: 'municipality', name: tags.name };
     // Borders of the quarter, the most detailed ones have the highest level.
     if (/^(administrative|cadastral)$/.test(tags.boundary)) return { type: 'quarter', name: tags.name, level: Number(tags.admin_level ?? 99), isCadastral: tags.boundary === 'cadastral' };
-    if (SETTLEMENT.test(tags.place)) return { ...landmark, type: 'settlement', isVillage: tags.place === 'village', isMember: members.has(id(element)) };
+    if (SETTLEMENT.test(tags.place)) return { ...landmark, type: 'settlement', isVillage: tags.place === 'village', side: sideOf(landmark, position), isMember: members.has(id(element)) };
 
     // A river runs through many towns, its name does not say where.
     const isRiver = /^(river|stream|canal)$/.test(tags.water);

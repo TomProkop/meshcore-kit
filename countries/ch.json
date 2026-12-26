@@ -5,6 +5,7 @@
   "center": [46.8, 8.2],
   "replace": { "Platz": "Pl", "GmbH": "", "AG": "" },
   "replaceIfLong": { "Hauptbahnhof": "HB", "Bahnhof": "Bhf", "Strasse": "Str" },
+  "sides": { "north": "Nord", "east": "Ost", "south": "Süd", "west": "West", "middle": "Mitte" },
   "words": {
     "railway=station": "Bahnhof",
     "aeroway=aerodrome": "Flugplatz",

@@ -22,6 +22,7 @@ const ORIGIN = {
   street: { cs: 'ulice', en: 'street' },
   district: { cs: 'okres', en: 'district' },
   town: { cs: 'obec', en: 'municipality' },
+  side: { cs: 'poloha v obci', en: 'position in the town' },
 };
 
 const $ = id => document.getElementById(id);

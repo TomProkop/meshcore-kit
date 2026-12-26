@@ -160,7 +160,7 @@ test('famous places abroad', () => {
   const vienna = [{ type: 'quarter', name: 'Schönbrunn', level: 10 }, ...inside('Schlosspark Schönbrunn')];
   assert.equal(names({ city: 'Wien' }, { code: 'W13', name: 'Wien' }, vienna, { town: false })[0], 'Schonbrunn');
   const hallstatt = { ...settlement('Hallstatt'), isVillage: true };
-  assert.equal(names({ city: 'Hallstatt', locality: 'Lahn' }, { code: 'GM' }, [hallstatt, spot('place', 'Museum', 20)])[0], 'Hallstatt');
+  assert.equal(names({ city: 'Hallstatt', locality: 'Lahn' }, { code: 'GM' }, [hallstatt, spot('place', 'Museum', 20)])[0], 'Hallstatt-Museum');
 });
 
 test('no two choices for the same thing', () => {
@@ -240,7 +240,7 @@ test('unknown hill replaces the town only where nothing else is', () => {
   assert.equal(list(hill, village(1100))[0], 'Kostelik');
   assert.equal(list({ ...hill, name: 'Homole' }, village(700))[0], 'Kladruby-Homole');
   assert.equal(list(hill, village(700))[0], 'Kostelik'); // the two do not fit
-  assert.deepEqual(list(hill, village(400), spot('water', 'Broďák', 300)), ['Kladruby', 'Kladruby-Brodak']);
+  assert.deepEqual(list(hill, village(400), spot('water', 'Broďák', 300)), ['Kladruby-Brodak', 'Kladruby']);
   assert.equal(list({ ...hill, knownAs: 'Kostelík' }, village(700))[0], 'Kostelik');
   const more = names({ village: 'Kladruby' }, { code: 'STC' }, [hill], { namesakes: { Kostelík: 2 } });
   assert.ok(more.every(name => name.startsWith('Kladruby')), more.join());
@@ -263,7 +263,7 @@ test('lake', () => {
   const lake = distance => spot('water', 'vodní nádrž Vranov', distance);
   const vranov = { township: 'Vranov nad Dyjí' };
   assert.deepEqual(names(vranov, { code: 'JMK' }, [lake(0)]).slice(0, 1), ['NadrzVranov']);
-  assert.deepEqual(names(vranov, { code: 'JMK' }, [lake(300), settlement('Vranov nad Dyjí')]), ['Vranov', 'Vranov-Nadrz']);
+  assert.deepEqual(names(vranov, { code: 'JMK' }, [lake(300), settlement('Vranov nad Dyjí')]), ['Vranov-Nadrz', 'Vranov']);
   const prygl = spot('water', 'Brněnská přehrada', 0, { aliases: ['Prýgl'] });
   assert.deepEqual(names({ city: 'Brno' }, { code: 'JMK' }, [prygl, settlement('Bystrc')]), ['Brno-Prehrada', 'Brno-Prygl', 'Brno']);
 });
@@ -377,11 +377,17 @@ test('farther places are last', () => {
   assert.deepEqual(names({ town: 'Beroun' }, { code: 'STC' }, around), ['Beroun-Vyhlidka', 'Beroun', 'Beroun-HradSokol']);
 });
 
-test('a village needs no spot, the fields around it do', () => {
-  const hrozenkov = { township: 'Nový Hrozenkov' };
-  const fields = [spot('stop', 'Kohútka', 100)];
-  assert.deepEqual(names(hrozenkov, { code: 'ZLK' }, fields), ['NovyHroz-Kohutka', 'NovyHroz']);
-  assert.deepEqual(names(hrozenkov, { code: 'ZLK' }, [...fields, settlement('Nový Hrozenkov')]), ['NovyHroz', 'NovyHroz-Kohutka']);
+test('a village has a spot too, at least its side', () => {
+  const middle = { ...settlement('Nový Hrozenkov'), isVillage: true, side: 'south' };
+  const list = (...landmarks) => names({ township: 'Nový Hrozenkov' }, { code: 'ZLK' }, landmarks);
+  assert.deepEqual(list(middle), ['NovyHroz-Jih', 'NovyHroz']);
+  assert.deepEqual(list(middle, spot('stop', 'Kohútka', 100)), ['NovyHroz-Kohutka', 'NovyHroz-Jih', 'NovyHroz']);
+  assert.deepEqual(list({ ...middle, side: undefined }), ['NovyHroz']);
+  assert.deepEqual(names({ city: 'Brno' }, { code: 'JMK' }, [{ ...settlement('Brno'), side: 'east' }]), ['Brno']);
+  assert.equal(names({ village: 'Chvalatice' }, { code: 'JMK' }, [{ ...settlement('Chvalatice'), side: 'east' }])[0], 'Chvalatice-Vych');
+
+  const sideOf = (lat, lon) => readLandmarks({ elements: [{ type: 'node', id: 1, lat: 50, lon: 15, tags: { place: 'village', name: 'Lhota' } }] }, { lat, lon })[0].side;
+  assert.deepEqual([sideOf(50.001, 15), sideOf(50.004, 15.004), sideOf(49.996, 15), sideOf(50, 15.004), sideOf(50, 14.996)], ['middle', 'north', 'south', 'east', 'west']);
 });
 
 test('villages with the same name', () => {
@@ -464,7 +470,7 @@ test('countries', () => {
   for (const file of files) {
     assert.match(file, /^[a-z]{2}\.json$/);
     const {
-      status, checked, source, center, lang, example, area, areas = {}, town, townLength, townCut, townShort = {}, towns = {}, replace = {}, replaceIfLong = {}, words = {}, overrides = {},
+      status, checked, source, center, lang, example, area, areas = {}, town, townLength, townCut, townShort = {}, towns = {}, replace = {}, replaceIfLong = {}, sides, words = {}, overrides = {},
       analyzer, guides = {}, regions = [], steps = [], ...rest
     } = read(path.parse(file).name);
     assert.deepEqual(rest, {}, file);
@@ -484,6 +490,7 @@ test('countries', () => {
       assert.match(words[kind], /^\p{Lu}[\p{L} ]{2,12}$/u, file);
     }
     for (const word of Object.values(replace)) assert.match(word, /^[\p{L} ]{0,11}$/u, file);
+    if (sides) assert.deepEqual(Object.keys(sides), Object.keys(read('default').sides), file);
     for (const word of Object.values(replaceIfLong)) assert.match(word, /^\p{Lu}\p{L}{1,5}$/u, file);
     for (const region of regions) assert.match(region, /^[a-z0-9-]*(\{area\})?( [a-z0-9-]+)?$/, file);
     const links = steps.flatMap(step => step.links ?? []).map(link => link.url);

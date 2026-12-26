@@ -26,6 +26,7 @@
     "s.r.o.": "",
     "spol. s r.o.": ""
   },
+  "sides": { "north": "Sever", "east": "Východ", "south": "Juh", "west": "Západ", "middle": "Stred" },
   "words": {
     "railway=station": "Stanica",
     "aeroway=aerodrome": "Letisko",

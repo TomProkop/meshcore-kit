@@ -44,7 +44,8 @@
     "s.r.o.": "",
     "s. r. o.": ""
   },
-  "replaceIfLong": { "nádraží": "Nádr", "vysílač": "Věž", "hasičárna": "Hasiči", "svatý": "Sv", "svatá": "Sv", "svaté": "Sv", "svatého": "Sv" },
+  "replaceIfLong": { "východ": "Vých", "nádraží": "Nádr", "vysílač": "Věž", "hasičárna": "Hasiči", "svatý": "Sv", "svatá": "Sv", "svaté": "Sv", "svatého": "Sv" },
+  "sides": { "north": "Sever", "east": "Východ", "south": "Jih", "west": "Západ", "middle": "Střed" },
   "words": {
     "railway=station": "Nádraží",
     "aeroway=aerodrome": "Letiště",
