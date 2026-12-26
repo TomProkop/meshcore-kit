@@ -222,9 +222,10 @@ async function pick(picked) {
   if (position !== picked) return;
   landmarks = found ?? [];
   showHills();
-  // Nominatim does not say which municipality a village in Belgium belongs to.
-  const municipality = landmarks.find(l => l.type === 'municipality')?.name;
-  if (!area && municipality && rules.area === 'municipality') showArea(getArea({ ...address, municipality }, rules));
+  // Nominatim does not say which municipality a village in Belgium or Croatia belongs to.
+  const [municipality, district] = ['municipality', 'district'].map(type => landmarks.find(l => l.type === type)?.name);
+  if (rules.area !== 'municipality' && district) showArea(getArea({ ...address, district }, rules));
+  else if (!area && municipality) showArea(getArea({ ...address, municipality }, rules));
   showLoading('unique');
   const same = area?.name ? await inTime(findNamesakes(getNamed(), area.name, picked), 8) : {};
   if (position !== picked) return;

@@ -141,7 +141,7 @@ function suggestNames(address, area, found = [], rules = {}) {
   return unique([
     ...whole,
     ...spots.filter(n => isInside(n.from)),
-    ...isInVillage && plain.namesakes ? namesOf('district', mainPart(address.district ?? address.county ?? '')) : [],
+    ...isInVillage && plain.namesakes ? namesOf('district', mainPart(withoutKind(address.district ?? address.county ?? '', rules))) : [],
     isInVillage && !isHome && !village.isCut && village,
     ...spots,
     village,
@@ -155,14 +155,15 @@ function suggestNames(address, area, found = [], rules = {}) {
 function findTown(address, area, landmarks, rules) {
   const { towns = {}, namesakes = {} } = rules;
   const { suburb, quarter, borough, neighbourhood } = address;
-  const home = townOf(address);
+  const whole = townOf(address);
+  const home = withoutKind(whole, rules);
   const here = { address, landmarks, rules, home };
   const settlements = landmarks.filter(l => l.type === 'settlement');
   here.near = settlements.filter(l => l.distance <= IN_VILLAGE);
   // The village goes before the hamlet if the node is in the middle of it.
   const isNear = here.near.some(l => l.name === address.around);
   // The address does not always say that Hoření Paseky belongs to Světlá pod Ještědem.
-  const isKnown = landmarks.some(l => l.type === 'municipality' && l.name === home);
+  const isKnown = landmarks.some(l => l.type === 'municipality' && l.name === whole);
   const member = settlements.find(l => isKnown && l.isMember && l.name !== home)?.name;
   const [locality = member, around] = isNear ? [address.around, address.locality] : [address.locality, address.around];
   here.locality = locality;
@@ -178,7 +179,7 @@ function findTown(address, area, landmarks, rules) {
   const official = clean(here, borders.map(l => mainPart(shorten(l.name, rules.replace)))).filter(name => !hasTown(here, name) || labels.includes(name));
 
   // Where the area is a city or a part of it, the quarter takes the place of the town.
-  const isArea = home === area?.name || new RegExp(`^\\p{Ll}+ ${literal(home)} [IVX]+$`, 'u').test(area?.name);
+  const isArea = whole === area?.name || new RegExp(`^\\p{Ll}+ ${literal(home)} [IVX]+$`, 'u').test(area?.name);
   const [part] = isArea ? [...official, ...clean(here, [suburb, quarter, locality, borough])] : []; // Mitte, not Spandauer Vorstadt
   here.place = part ?? home;
   here.isCity = isArea || Boolean(!here.isVillage && address.city);
@@ -198,6 +199,13 @@ function findTown(address, area, landmarks, rules) {
 
 // "HavlBrod" for Havlíčkův Brod, half of the letters from each of the first two
 // words. What one word does not need is left to the others, "BadSalzu".
+// "City of Edinburgh", "Greater London" and "Grad Zagreb" are official names of
+// Edinburgh, London and Zagreb.
+function withoutKind(town, { townDrop = [] }) {
+  const word = townDrop.find(word => town.startsWith(`${word} `));
+  return word ? town.slice(word.length + 1) : town;
+}
+
 function shortTown(town, { townLength, townCut, townShort = {} }) {
   const words = mainPart(town).split(/[^\p{L}\p{M}\d]+/u).filter(Boolean).map(word => slug(townShort[word] ?? word));
   if (words.join('').length <= townLength) return words.join('');
@@ -243,6 +251,7 @@ function inTown(here, detail, spot = {}) {
   const bare = !spot.own && !hasOwnWord(spot) && withoutTown(here, shorten(spot.name ?? detail, rules.replace, true));
   const { name, penalty, isCut } = fit(rest, bare, left, isInside(spot), rules.replaceIfLong) ?? {};
   if (!name || /^\S{1,3} \p{Ll} /u.test(name)) return null; // ZŠ a SŠ Kupeckého
+  if (rules.townDrop?.includes(name)) return null; // "Grad Đakovo" is the town hall
   if (isCut && Object.values(rules.words ?? {}).some(word => slug(word) === name)) return null; // "Kostel" of Kostelík
   if (penalty > 1 && !isCut && isVague(name) && !detail.endsWith(name) && /^\p{Lu}/u.test(name)) return null; // Areál Nový Chomutov
   // One of three parks cannot be just "Park".
@@ -429,8 +438,7 @@ const strip = name => name.replace(/\([^)]*\)/g, ' ')
   .replace(/(?<!\p{L})\p{Lu}\.\s?(?=\p{Lu}[\p{Ll}.])/gu, '').replace(/\s+/g, ' ').trim();
 
 // "Žďár" says enough inside one area, no need for "Žďár nad Sázavou".
-// "City of Edinburgh" and "Greater London" are official names of Edinburgh and London.
-const mainPart = town => strip(town).split(/ [-–/] /)[0].replace(/^(Greater|(City|Town|Township|Village|Borough) of) (?=\p{Lu})/u, '').split(/[\s-]+(?=\p{Ll})/u)[0];
+const mainPart = town => strip(town).split(/ [-–/] /)[0].split(/[\s-]+(?=\p{Ll})/u)[0];
 
 const literal = text => text.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 

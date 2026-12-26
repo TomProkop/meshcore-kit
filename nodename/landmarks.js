@@ -52,7 +52,7 @@ function landmarkQuery({ lat, lon }, kinds = []) {
   area.here[boundary=administrative][admin_level=8]->.town;
   node(area.town)${near(1000)}[place];out ids;(
     .inside;
-    rel(pivot.here)[name][boundary=administrative][admin_level~"^([89]|1[0-9])$"];
+    rel(pivot.here)[name][boundary=administrative][admin_level~"^([789]|1[0-9])$"];
     rel(pivot.here)[name][boundary=cadastral];
     way${around(RADIUS)}[!highway](if: is_closed() && ${notable});
     rel${around(RADIUS)}[type=multipolygon](if: ${notable});
@@ -151,6 +151,8 @@ function readLandmarks({ elements: found }, position, kinds = []) {
     const title = tags.wikipedia?.replace(/^\w+:| \(.*\)$/g, '');
     if (title && (tags.natural || tags.historic || tags.tourism === 'attraction')) landmark.knownAs = tags.name?.endsWith(title) ? title : tags.name;
     landmark.isVisited = tags.tourism === 'attraction' || Boolean(tags.opening_hours || tags.website);
+    // Croatian municipalities have level 7, in most countries those are districts.
+    if (tags.boundary === 'administrative' && tags.admin_level === '7') return { type: 'district', name: tags.name };
     if (tags.boundary === 'administrative' && tags.admin_level === '8') return { type: 'municipality', name: tags.name };
     // Borders of the quarter, the most detailed ones have the highest level.
     if (/^(administrative|cadastral)$/.test(tags.boundary)) return { type: 'quarter', name: tags.name, level: Number(tags.admin_level ?? 99), isCadastral: tags.boundary === 'cadastral' };

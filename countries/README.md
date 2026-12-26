@@ -26,6 +26,7 @@ These four are required, the rest is optional.
 | `town` | `false` leaves the town out, for countries where the area is a municipality or a postcode. It stays if the code of the area is not known. |
 | `townLength`, `townCut` | a town up to `townLength` letters is written whole, a longer one is cut to `townCut` by rule 3 in [naming.md](../naming.md) |
 | `townShort` | words to shorten in names of towns, `Wiener` to `Wr` |
+| `townDrop` | words that an official name of a town starts with and people leave out, `Grad` in Grad Zagreb |
 | `towns` | short names of towns that people already use, `{ "Valašské Meziříčí": "Valmez" }` |
 | `overrides` | the same keys for a part of the country. It is found like `areas`, [at.json](at.json) uses it for Vienna. |
 | `replace` | words that are always replaced, `náměstí` with `Nám`. An empty string leaves the word out. |

@@ -4,6 +4,7 @@
   "town": true,
   "townLength": 10,
   "townCut": 8,
+  "townDrop": ["Greater", "City of", "Town of", "Township of", "Village of", "Borough of"],
   "townShort": { "Saint": "St", "Sankt": "St", "Sint": "St" },
   "sides": { "north": "North", "east": "East", "south": "South", "west": "West", "middle": "Center" },
   "words": {

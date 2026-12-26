@@ -498,6 +498,21 @@ test('words in the language of the place', () => {
   assert.equal(languageOf({}, { country_code: 'hr' }), 'hr'); // without words, it gets the defaults
 });
 
+test('Croatia', () => {
+  const zagreb = { city: 'Grad Zagreb', 'ISO3166-2-lvl4': 'HR-21' };
+  const area = address => getArea(address, rulesOf('hr', address))?.code;
+  assert.deepEqual(area(zagreb), 'ZG');
+  assert.equal(area({ village: 'Brela', municipality: 'Općina Brela', county: 'Splitsko-dalmatinska županija', 'ISO3166-2-lvl4': 'HR-17' }), 'MA');
+  assert.equal(area({ village: 'Šljivoševci', county: 'Osječko-baranjska županija', 'ISO3166-2-lvl4': 'HR-14', district: 'Općina Magadenovac' }), 'NA');
+  assert.equal(area({ village: 'Privlaka', municipality: 'Općina Privlaka', 'ISO3166-2-lvl4': 'HR-13' }), 'ZD');
+  assert.equal(area({ village: 'Privlaka', municipality: 'Općina Privlaka', 'ISO3166-2-lvl4': 'HR-16' }), 'VK');
+
+  const list = (address, landmarks) => suggestNames(address, getArea(address, rulesOf('hr', address)), landmarks, rulesOf('hr', address)).map(label);
+  assert.equal(list({ ...zagreb, suburb: 'Mjesni odbor Jarun' }, [spot('place', 'Malo jezero', 20)])[0], 'Jarun-MaloJezero');
+  assert.equal(list({ town: 'Grad Zaprešić', 'ISO3166-2-lvl4': 'HR-01' }, [spot('place', 'Silos', 20)])[0], 'Zapresic-Silos');
+  assert.deepEqual(list({ town: 'Grad Đakovo', 'ISO3166-2-lvl4': 'HR-14' }, [spot('place', 'Grad Đakovo', 20)]), ['Djakovo']);
+});
+
 test('countries', () => {
   const dir = path.join(__dirname, '../countries');
   const files = fs.readdirSync(dir).filter(f => !['README.md', 'index.json', 'default.json', 'words'].includes(f));
@@ -507,7 +522,7 @@ test('countries', () => {
   for (const file of files) {
     assert.match(file, /^[a-z]{2}\.json$/);
     const {
-      status, checked, source, center, lang, example, area, areas = {}, town, townLength, townCut, townShort = {}, towns = {}, replace = {}, replaceIfLong = {}, localLanguage, sides, words = {}, overrides = {},
+      status, checked, source, center, lang, example, area, areas = {}, town, townLength, townCut, townDrop = [], townShort = {}, towns = {}, replace = {}, replaceIfLong = {}, localLanguage, sides, words = {}, overrides = {},
       analyzer, guides = {}, regions = [], steps = [], ...rest
     } = read(path.parse(file).name);
     assert.deepEqual(rest, {}, file);
