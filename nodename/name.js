@@ -10,6 +10,7 @@ const AT_LANDMARK = 100;
 const BELOW_SUMMIT = 20;
 const BELOW_NEAR_SUMMIT = 40; // up to 200 m from the summit, outside towns
 const ON_HILL = 300;
+const ON_KNOWN_HILL = 500; // the top of Schöckl is wide, outside towns
 
 // Far and little known spots come later in the list, see "weight" in landmarks.js.
 // Twice as far is more than twice as bad, people say what is right next to them.
@@ -106,16 +107,39 @@ function joinAddress(border, detail) {
   return { ...border, ...Object.fromEntries(keys.map(key => [key, detail[key]])), locality, around };
 }
 
-// Names from the best one. The rules are in naming.md. "Namesakes" says how many
-// other places of the area have the same name, { 'Nová Ves': 6 }.
 // "Śnieżka / Sněžka" is Sněžka in Czechia and Śnieżka in Poland.
 function inLanguage(landmark, country) {
   const own = country && landmark.names?.[mainLanguage(country)];
   return own ? { ...landmark, name: own, knownAs: landmark.knownAs && own } : landmark;
 }
 
+// Names from the best one. The rules are in naming.md. "Namesakes" says how many
+// other places of the area have the same name, { 'Nová Ves': 6 }.
 function suggestNames(address, area, found = [], rules = {}) {
   const landmarks = found.map(landmark => inLanguage(landmark, address.country_code));
+  const seen = new Map();
+  const write = value => respell(value, rules.letters, seen);
+  const names = sortNames(write(address), write(area), landmarks.map(l => ({ ...write(l), original: l })), write(rules));
+  const read = text => text?.replace(/\p{L}+/gu, word => seen.get(word) ?? word);
+  return names.map(name => ({ ...name, from: name.from.original ?? name.from, town: read(name.town), detail: read(name.detail) }));
+}
+
+// German has "Sued" for Süd where Turkish or Hungarian only drop the dots. It
+// makes the names longer, so it comes before they are measured and cut.
+function respell(value, letters, seen = new Map()) {
+  if (!letters || !value) return value;
+  if (typeof value === 'string') {
+    return value.replace(/\p{L}+/gu, word => {
+      const written = word.replace(/[^a-z]/gi, c => letters[c] ?? c);
+      if (written !== word) seen.set(written, word);
+      return written;
+    });
+  }
+  if (Array.isArray(value)) return value.map(item => respell(item, letters, seen));
+  return typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(pair => respell(pair, letters, seen))) : value;
+}
+
+function sortNames(address, area, landmarks, rules) {
   const here = findTown(address, area, landmarks, rules);
   const { plain, near } = here;
   const summits = summitNames(here);
@@ -179,7 +203,8 @@ function findTown(address, area, landmarks, rules) {
   const official = clean(here, borders.map(l => mainPart(shorten(l.name, rules.replace)))).filter(name => !hasTown(here, name) || labels.includes(name));
 
   // Where the area is a city or a part of it, the quarter takes the place of the town.
-  const isArea = whole === area?.name || new RegExp(`^\\p{Ll}+ ${literal(home)} [IVX]+$`, 'u').test(area?.name);
+  // The district of Görlitz has the name of a town, but more towns are in it.
+  const isArea = whole === area?.name ? whole !== address.county : new RegExp(`^\\p{Ll}+ ${literal(home)} [IVX]+$`, 'u').test(area?.name);
   const [part] = isArea ? [...official, ...clean(here, [suburb, quarter, locality, borough])] : []; // Mitte, not Spandauer Vorstadt
   here.place = part ?? home;
   here.isCity = isArea || Boolean(!here.isVillage && address.city);
@@ -209,7 +234,7 @@ function withoutKind(town, { townDrop = [] }) {
 function shortTown(town, { townLength, townCut, townShort = {} }) {
   const words = mainPart(town).split(/[^\p{L}\p{M}\d]+/u).filter(Boolean).map(word => slug(townShort[word] ?? word));
   if (words.join('').length <= townLength) return words.join('');
-  const [first, second = '', ...others] = words;
+  const [first, second = '', ...others] = words.filter((word, i) => !i || word.length > 2); // Milbertshofen-Am Hart
   const end = second.slice(0, Math.max(townCut / 2, townCut - first.length));
   return (first.slice(0, townCut - end.length) + end + others.join('')).slice(0, townCut);
 }
@@ -327,7 +352,7 @@ function stationName(here, { type, subway, international }, name) {
 function summitNames(here) {
   const isInCountry = !here.landmarks.some(l => l.type === 'settlement' && !l.isVillage && l.distance <= IN_TOWN);
   const isOn = l => l.type === 'peak'
-    ? (l.below === undefined ? l.distance <= AT_LANDMARK : l.below <= (isInCountry && l.distance <= 200 ? BELOW_NEAR_SUMMIT : BELOW_SUMMIT))
+    ? (l.below === undefined ? l.distance <= AT_LANDMARK : l.distance <= (isInCountry && l.knownAs ? ON_KNOWN_HILL : ON_HILL) && l.below <= (isInCountry && l.distance <= 200 ? BELOW_NEAR_SUMMIT : BELOW_SUMMIT))
     : l.type === 'water' && l.name && l.distance === 0;
   const onTop = here.landmarks.filter(isOn);
   // A rock on the slope of Bořeň is still Bořeň.
@@ -574,4 +599,4 @@ function parsePosition(text) {
   return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
 }
 
-if (typeof module !== 'undefined') module.exports = { applyRules, languageOf, getArea, findArea, isoArea, joinAddress, suggestNames, slug, label, nodeName, parsePosition };
+if (typeof module !== 'undefined') module.exports = { applyRules, languageOf, getArea, findArea, isoArea, joinAddress, suggestNames, respell, slug, label, nodeName, parsePosition };

@@ -1,9 +1,10 @@
 {
   "status": "agreed",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "source": "https://meshcore.at/en/",
   "center": [47.6, 13.5],
   "townShort": { "Wiener": "Wr" },
+  "towns": { "Zwettl-Niederösterreich": "Zwettl" },
   "replace": { "Platz": "Pl", "Katastralgemeinde": "", "Bezirk": "", "GmbH": "" },
   "replaceIfLong": { "Hauptbahnhof": "Hbf", "Bahnhof": "Bhf", "Straße": "Str" },
   "overrides": {

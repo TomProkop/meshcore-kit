@@ -209,7 +209,7 @@ async function heightAt({ lat, lon }) {
 
 // How far below the summit the node stands, for hills it could be on.
 async function addDepth(landmarks, position) {
-  const hills = landmarks.filter(l => l.type === 'peak' && l.distance <= 300);
+  const hills = landmarks.filter(l => l.type === 'peak' && l.distance <= 500);
   if (!hills.length) return;
   try {
     const [here, ...tops] = await Promise.all([position, ...hills].map(heightAt));

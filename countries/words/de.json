@@ -1,4 +1,5 @@
 {
+  "letters": { "ä": "ae", "ö": "oe", "ü": "ue", "Ä": "Ae", "Ö": "Oe", "Ü": "Ue" },
   "sides": { "north": "Nord", "east": "Ost", "south": "Süd", "west": "West", "middle": "Mitte" },
   "words": {
     "railway=station": "Bahnhof",

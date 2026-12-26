@@ -330,8 +330,7 @@ function showHills() {
 }
 
 function render() {
-  const place = $('place').value;
-  const suffix = $('suffix').value;
+  const [place, suffix] = ['place', 'suffix'].map(id => respell($(id).value, rules.letters));
   $('named').hidden = !slug(place) || Boolean(rules.example);
   $('other').hidden = !rules.example;
   document.querySelector('#other code').textContent = rules.example ?? '';

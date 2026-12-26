@@ -8,20 +8,20 @@ Draft of voluntary rules, mainly for new repeaters and room servers. The [name g
 | Part | |
 |---|---|
 | Country | two letters of ISO 3166-1 |
-| Area | one level, the code from the [country file](countries), otherwise the letters of ISO 3166-2. Where the codes are only numbers and nobody has listed others, it is left out, `BG-Samokov-Borovets`. |
+| Area | the code from the [country file](countries), otherwise the letters of ISO 3166-2. It has one level, in Germany two. Where the codes are only numbers and nobody has listed others, it is left out, `BG-Samokov-Borovets`. |
 | Town | the municipality on whose territory the node stands, in Poland the village |
 | Place | a spot that people there know, chosen by the owner |
 
-1. A name has at most 23 bytes, the firmware cuts longer ones in adverts with a position. It uses ASCII letters and digits. Where people write in another script, the English name is used, `BG-Sofia`. Hyphens separate the parts only, words of one part are joined, `NamSvobody`.
+1. A name has at most 23 bytes, the firmware cuts longer ones in adverts with a position. It uses ASCII letters and digits, an accent is dropped and a German umlaut is written with an `e`, `Fuerth`. Where people write in another script, the English name is used, `BG-Sofia`. Hyphens separate the parts only, words of one part are joined, `NamSvobody`.
 2. Country, area and town have only one form whatever comes after them, so that a list can be filtered and grouped by the beginning of the name. `CZ-JMK-Brno-` finds the nodes in Brno. The number of a second node in the same place is at the very end, `CZ-JMK-Brno-Spilberk2`.
-3. The town ends before the first word in lower case or a bracket, `Zdar` for Žďár nad Sázavou. Up to 10 letters it is written whole, `Chvalatice`, a longer one has the first 4 letters of each of its first two words, `HavlBrod` for Havlíčkův Brod. If one of them is shorter, the other one gets its letters, `BadSalzu`, and a single word has the first 8, `Troskoto`. Saint, Sankt and Sint are written `St`, `StPolten`. Short names that people already use go first, `Valmez` for Valašské Meziříčí, they are listed in [countries](countries). Where the area is a city, the quarter takes its place by its official borders, `CZ-PHA-Vysocany`.
+3. The town ends before the first word in lower case or a bracket, `Zdar` for Žďár nad Sázavou. Up to 10 letters it is written whole, `Chvalatice`, a longer one has the first 4 letters of each of its first two words, `HavlBrod` for Havlíčkův Brod. If one of them is shorter, the other one gets its letters, `BadSalzu`, and a single word has the first 8, `Troskoto`. A second word of two letters is skipped. Saint, Sankt and Sint are written `St`, `StPoelten`. Short names that people already use go first, `Valmez` for Valašské Meziříčí, they are listed in [countries](countries). Where the area is a city, the quarter takes its place by its official borders, `CZ-PHA-Vysocany`.
 4. Outside settlements the name of a hill, a lake or a known landmark replaces the town, `CZ-MSK-Praded`, `CZ-LBK-Trosky`. The node stands on the summit, on the lake or within 100 m of the landmark, and more than 1 km from the middle of the nearest settlement. 500 m from a village is enough if the place has a Wikipedia article or if its name does not fit after the town, `CZ-LBK-KyselinciKopec`. The name must be the only one in the area, otherwise the town stays, `CZ-ULK-Vysluni-LysaHora`. A village of the same name does not matter if the place is open to visitors, `CZ-JMK-Pernstejn`.
 5. The place is in every name, also in a village, where another node may come later. If there is nothing to name it after, it is the side of the town, `SK-MA-Stupava-Sever`. The place can be shortened freely, but it never stands without the town, `CZ-JMK-Brno-Tugendhat`.
 6. If the area has more municipalities of the same name, the place starts with the district, `CZ-STC-NovaVes-Kolin`.
 
-In rule 4 the summit means within 300 m of it and at most 20 m below, more than 1 km from a town also within 200 m and at most 40 m below. A summit on a border has its name in the language of the country, `CZ-HKK-Snezka` and not `Sniezka`. A known landmark is a natural or historic place or a tourist attraction with a Wikipedia article. It does not replace a city, `CZ-JMK-Brno-Veveri`, or a municipality of the same name.
+In rule 4 the summit means within 300 m of it and at most 20 m below. More than 1 km from a town it is also within 200 m and at most 40 m below, or within 500 m of a hill with a Wikipedia article and at most 20 m below. A summit on a border has its name in the language of the country, `CZ-HKK-Snezka` and not `Sniezka`. A known landmark is a natural or historic place or a tourist attraction with a Wikipedia article. It does not replace a city, `CZ-JMK-Brno-Veveri`, or a municipality of the same name.
 
-A country can change rule 3: use the codes of towns that people there already use, or leave the town out where the areas are small.
+A country can change rule 3: use the codes of towns that people there already use, leave the town out where the areas are small, or shorten it more where the code of the area is long, `DE-BW-SIG-BadSau-Rathau`.
 
 The generator puts the hill first if the node stands on it, `CZ-PLZ-Plzen-Homolka`. A long name of a hill is shortened as on maps, `ZelKopec` for Zelený kopec. Then it offers landmarks within about 600 m by distance and by how well known they are, such as a railway station, a castle, a transmitter or a fire station. A Wikipedia article counts, and so does a bus stop named after the place. The part of the town comes before everything that is not close or well known. Companies, restaurants and shops are lower. A name also goes down if it has the same word as one before it or if it is the third one of its kind. Streets come last. A cut name counts for less than a whole one. Of a long famous name the first word can be used, `US-NY-Manhattan-Empire`. A transmitter, a water tower, a church or a school does not need a name on the map if it is within 100 m or the only one around, `CZ-HKK-Chlumec-Skola`, in countries that have listed the words. The more of them the town has within 2 km, the lower the word is, so a school in a larger town has its own name, `CZ-VYS-Zdar-4ZS`. Outside cities, if nothing is near, it is the side of the town where the node stands, or its middle up to 150 m from the centre. The town alone is one of the last choices because of rule 5. The weights are in [landmarks.js](nodename/landmarks.js), the order in [name.js](nodename/name.js).
 
@@ -36,12 +36,13 @@ The generator puts the hill first if the node stands on it, `CZ-PLZ-Plzen-Homolk
 
 ## Areas
 
-There is no worldwide list, countries use what they already have.
+There is no worldwide list, countries use what they already have. The shape of the name is the same everywhere. Where most repeaters already follow their own rules, the country file is adapted to them, so that people there have little or nothing to change.
 
 | Area | Where | Example |
 |---|---|---|
-| ISO 3166-2 letters | DE, CH, RO, HU and countries without other rules | `DE-HE-` |
+| ISO 3166-2 letters | CH, RO, HU and countries without other rules | `CH-ZH-` |
 | number plates | [AT](https://meshcore.at/en/), [SK](https://mesh.om3kff.sk/settings.html), PL | `AT-GF-` |
+| ISO 3166-2 letters and the number plate | [DE](https://meshcore-hessen.de/wp-content/uploads/2026/10/MeshCore_Hessen_Repeater_Handbuch_2026.pdf) | `DE-HE-GI-` |
 | county, the largest town apart | LT | `LT-VM-` is Vilnius, `LT-VA-` the rest of its county |
 | department | FR, where people write `FR29-` | `FR-29-` |
 | [shortened region](https://www.meshcoreitalia.it/regional-scope/) | IT | `IT-LOM-` |
@@ -55,13 +56,13 @@ The codes listed so far are in [countries](countries).
 
 ## Current use
 
-Three parts, `SK-KE-Zelezniky`, are the most common in Slovakia, Hungary and Austria. Four parts, `IT-LOM-Milano-Duomo`, are the most common in Italy and the Netherlands. The third part is mostly a village, a town or its quarter, so most of these names fit the rules.
+Three parts, `SK-KE-Zelezniky`, are the most common in Slovakia, Hungary and Austria. Four parts, `IT-LOM-Milano-Duomo`, are the most common in Italy and the Netherlands. The third part is mostly a village, a town or its quarter, so most of these names fit the rules. In Germany four of five names with the state have the number plate of the district after it, `DE-NW-DO-`. In Poland 40 % of names start with the number plate of the district, mostly without the country, `LPU` or `KRA`.
 
 Share of repeaters whose name starts with the country code (map.meshcore.io, December 2026, heard in the last 90 days):
 
 | HU | SI | AT | SK | NL | IT | DE | PL | CZ |
 |---|---|---|---|---|---|---|---|---|
-| 97 % | 96 % | 94 % | 93 % | 78 % | 53 % | 45 % | 17 % | 4 % |
+| 97 % | 96 % | 94 % | 92 % | 75 % | 53 % | 42 % | 16 % | 3 % |
 
 The name does not affect routing.
 

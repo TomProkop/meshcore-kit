@@ -175,6 +175,20 @@ test('no two choices for the same thing', () => {
   assert.deepEqual(names({ city: 'Tábor' }, { code: 'JHC' }, [spot('place', 'Tabačka', 90)]), ['Tabor-Tabacka', 'Tabor']);
 });
 
+test('German districts', () => {
+  const at = address => {
+    const rules = rulesOf('de', address);
+    const area = getArea(address, rules);
+    return nodeName({ country: 'de', area: area.code, ...suggestNames(address, area, [spot('place', 'Rathaus', 50)], rules)[0] });
+  };
+  assert.equal(at({ village: 'Fernwald', county: 'Landkreis Gießen', state: 'Hessen', 'ISO3166-2-lvl4': 'DE-HE' }), 'DE-HE-GI-Fernwald-Ratha');
+  assert.equal(at({ suburb: 'Beuel', city: 'Bonn', state: 'Nordrhein-Westfalen', 'ISO3166-2-lvl4': 'DE-NW' }), 'DE-NW-BN-Beuel-Rathaus');
+  assert.equal(at({ suburb: 'Biesnitz', town: 'Görlitz', county: 'Görlitz', state: 'Sachsen', 'ISO3166-2-lvl4': 'DE-SN' }), 'DE-SN-GR-Goerlitz-Ratha');
+  // Hamm is a city too, but not this one.
+  assert.equal(at({ suburb: 'Hamm', city: 'Hamburg', 'ISO3166-2-lvl4': 'DE-HH' }), 'DE-HH-Hamm-Rathaus');
+  assert.equal(at({ city: 'Bremerhaven', state: 'Bremen', 'ISO3166-2-lvl4': 'DE-HB' }), 'DE-HB-Bremerha-Rathaus');
+});
+
 test('hill', () => {
   const hill = (distance, below) => ({ type: 'peak', name: 'Harusův kopec', distance, below });
   assert.deepEqual(names(zdar, vysocina, [hill(90, 12)]), ['HarusuvKopec', 'Zdar']);
@@ -336,7 +350,7 @@ test('spots in a city', () => {
 test('a long town has four letters of each of its first two words', () => {
   const towns = {
     'Havlíčkův Brod': 'HavlBrod', 'Kostelní Hlavno': 'KostHlav', 'Frýdek-Místek': 'FrydMist', 'Moravská Nová Ves': 'MoraNova', 'Vranovská Ves': 'VranoVes',
-    'Bad Salzuflen': 'BadSalzu', 'New York Mills': 'NewYorkM', 'Troskotovice': 'Troskoto', 'Chvalatice': 'Chvalatice', 'Žďár nad Sázavou': 'Zdar', "L'Hospitalet": 'LHospita',
+    'Bad Salzuflen': 'BadSalzu', 'Bury St Edmunds': 'BuryEdmu', 'New York Mills': 'NewYorkM', 'Troskotovice': 'Troskoto', 'Chvalatice': 'Chvalatice', 'Žďár nad Sázavou': 'Zdar', "L'Hospitalet": 'LHospita',
   };
   for (const town in towns) assert.deepEqual(names({ village: town }, { code: 'STC' }), [towns[town]]);
   const read = town => suggestNames({ village: town }, { code: 'NO' }, [], { town: true, townLength: 10, townCut: 8, townShort: { Sankt: 'St' }, towns: { 'Wiener Neustadt': 'WrNeustadt' } })[0].place;
@@ -347,7 +361,7 @@ test('short names of towns from the files of countries', () => {
   const inCountry = (code, address, around = []) => suggestNames(address, { code: 'XX' }, around, rulesOf(code, address)).map(label);
   assert.deepEqual(inCountry('cz', { town: 'Valašské Meziříčí' }), ['Valmez']);
   assert.deepEqual(inCountry('at', { town: 'Wiener Neudorf' }), ['WrNeudorf']);
-  assert.deepEqual(inCountry('at', { town: 'Sankt Pölten' }, [spot('station', 'St. Pölten Hauptbahnhof', 90)]), ['StPolten-Hbf', 'StPolten']);
+  assert.deepEqual(inCountry('at', { town: 'Sankt Pölten' }, [spot('station', 'St. Pölten Hauptbahnhof', 90)]), ['StPoelten-Hbf', 'StPoelten']);
 });
 
 test('the centre of a town is not a village', () => {
@@ -483,11 +497,21 @@ test('languages', () => {
   const { languages } = read('index');
   assert.deepEqual(fs.readdirSync(path.join(__dirname, '../countries/words')).sort(), languages.map(language => `${language}.json`));
   for (const language of languages) {
-    const { words, sides, ...rest } = read(`words/${language}`);
+    const { words, sides, letters = {}, ...rest } = read(`words/${language}`);
     assert.deepEqual(rest, {}, language);
+    for (const [letter, written] of Object.entries(letters)) assert.match(letter + written, /^\p{L}[A-Za-z]{1,2}$/u, language);
     checkWords(words, language);
     checkSides(sides, language);
   }
+});
+
+test('German umlauts', () => {
+  const at = (code, name, address) => suggestNames(address, null, [spot('place', name, 50)], rulesOf(code, address))[0];
+  const inFulda = at('de', 'Großes Südtor', { country_code: 'de', town: 'Fulda' });
+  assert.equal(label(inFulda), 'Fulda-GrossesSuedtor');
+  assert.equal(inFulda.detail, 'Großes Südtor'); // people read it as it is in the map
+  assert.equal(inFulda.from.name, 'Großes Südtor');
+  assert.equal(label(at('hu', 'Győr', { country_code: 'hu', town: 'Sümeg' })), 'Sumeg-Gyor');
 });
 
 test('words in the language of the place', () => {
