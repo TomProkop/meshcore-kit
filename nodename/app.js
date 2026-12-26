@@ -299,6 +299,7 @@ function render() {
 
   const name = nodeName({ country: address.country_code, area: code, place, suffix });
   $('name').textContent = document.querySelector('#where output').textContent = name;
+  $('copy').replaceChildren(copyButton(name));
   const whole = names.find(n => label(n) === label({ place, suffix })) ?? { town: place, detail: suffix };
   // The station has often only the name of the town.
   const detail = whole.detail && whole.detail === whole.town ? `${translate(ORIGIN[whole.from?.type] ?? {})} ${whole.detail}` : whole.detail;
@@ -343,14 +344,18 @@ function row(kind, command, region) {
   code.textContent = command;
   const help = $('help').content.querySelector(`[data-for=${kind}]`).cloneNode(true);
   if (region) help.querySelector('b').textContent = region;
+  const li = document.createElement('li');
+  li.append(copyButton(command), code, help);
+  return li;
+}
+
+function copyButton(text) {
   const copy = $('help').content.querySelector('button').cloneNode(true);
   copy.onclick = async () => {
-    await navigator.clipboard.writeText(command);
+    await navigator.clipboard.writeText(text);
     copy.textContent = '✓';
   };
-  const li = document.createElement('li');
-  li.append(copy, code, help);
-  return li;
+  return copy;
 }
 
 function showStep({ title, text, links = [] }, name) {
