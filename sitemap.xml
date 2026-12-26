@@ -2,4 +2,6 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://mesh.prokopus.com/nodename/?lang=cs</loc></url>
   <url><loc>https://mesh.prokopus.com/nodename/</loc></url>
+  <url><loc>https://mesh.prokopus.com/nodename/about.html?lang=cs</loc></url>
+  <url><loc>https://mesh.prokopus.com/nodename/about.html</loc></url>
 </urlset>

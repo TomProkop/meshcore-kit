@@ -3,9 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>MeshCore node name generator and repeater naming convention</title>
-<meta name="description" content="The generator suggests a name from the position of the node. It finds a hill, a castle, a lake or another well known place nearby, shortens it to the length that MeshCore allows and prepares the setup commands.">
+<meta name="description" content="When repeaters are named after places, you can see which way a message went. The generator suggests a name for a MeshCore node from its position and prepares the setup commands.">
 <meta property="og:title" content="MeshCore node name generator and repeater naming convention">
-<meta property="og:description" content="The generator suggests a name from the position of the node. It finds a hill, a castle, a lake or another well known place nearby, shortens it to the length that MeshCore allows and prepares the setup commands.">
+<meta property="og:description" content="When repeaters are named after places, you can see which way a message went. The generator suggests a name for a MeshCore node from its position and prepares the setup commands.">
 <meta property="og:url" content="https://mesh.prokopus.com/nodename/">
 <link rel="canonical" href="https://mesh.prokopus.com/nodename/">
 <link rel="alternate" hreflang="en" href="https://mesh.prokopus.com/nodename/">
@@ -13,130 +13,99 @@
 <link rel="alternate" hreflang="x-default" href="https://mesh.prokopus.com/nodename/">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
   integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
+<meta name="theme-color" content="#13192a">
 <link rel="icon" href="meshcore.svg">
 <link rel="stylesheet" href="style.css">
 
 <!-- Texts come in pairs, CSS shows the one matching <html lang>. -->
-<nav>
-  <button type="button" lang="cs" data-to="en">English</button>
-  <button type="button" lang="en" data-to="cs">Česky</button>
-</nav>
-
-<h1>
+<header>
   <img src="meshcore.svg" alt="MeshCore">
-  <span lang="cs">Generátor jmen zařízení</span>
-  <span lang="en">Node name generator</span>
-</h1>
-<p>
-  <span lang="cs">V aplikaci je u zprávy vidět, přes které repeatery prošla. Když se jmenují podle místa, je z toho poznat trasa.</span>
-  <span lang="en">In the app every message shows the repeaters it went through. When they are named after places, you can see its way.</span>
-</p>
-<details>
-  <summary><span lang="cs">Příklad trasy</span><span lang="en">Example of a path</span></summary>
-  <table class="packet">
-    <tr>
-      <th><span lang="cs">Čas</span><span lang="en">Time</span></th>
-      <th><span lang="cs">Typ</span><span lang="en">Type</span></th>
-      <th><span lang="cs">Cesta</span><span lang="en">Path</span></th>
-    </tr>
-    <tr>
-      <td>14:41</td>
-      <td><b>REQUEST</b></td>
-      <td>
-        <span><code>CZ-MSK-Krasna-Kycera</code> →</span>
-        <span><code>CZ-ZLK-Radegast</code> →</span>
-        <span><code>CZ-ZLK-NovyHroz-Portas</code> →</span>
-        <span><code>CZ-OLK-Mohelnice-Loucka</code> →</span>
-        <code>CZ-OLK-Sumperk-Nadrazi</code>
-      </td>
-    </tr>
-  </table>
-  <p class="note">
-    <span lang="cs">Skutečná cesta z&nbsp;Beskyd do Šumperka, 179&nbsp;km, 25.&nbsp;prosince 2026. Jména repeaterů navrhl generátor.</span>
-    <span lang="en">A real path through the Czech mountains, 179&nbsp;km, 25 December 2026. The names were suggested by the generator.</span>
-  </p>
-</details>
+  <h1><span lang="cs">Generátor jmen zařízení</span><span lang="en">Node name generator</span></h1>
+  <nav>
+    <a href="https://github.com/TomProkop/meshcore-kit" aria-label="GitHub"><svg class="github" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg></a>
+    <button type="button" lang="cs" data-to="en">English</button>
+    <button type="button" lang="en" data-to="cs">Česky</button>
+  </nav>
+</header>
+
+<main>
 <p id="summary">
-  <span lang="cs">Generátor navrhne jméno podle polohy zařízení. Najde v okolí kopec, hrad, přehradu nebo jiné známé místo, zkrátí ho na délku, kterou MeshCore dovolí, a připraví příkazy pro nastavení.</span>
-  <span lang="en">The generator suggests a name from the position of the node. It finds a hill, a castle, a lake or another well known place nearby, shortens it to the length that MeshCore allows and prepares the setup commands.</span>
-</p>
-<p>
-  <span lang="cs"><a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Pravidla</a>, <a href="https://github.com/TomProkop/meshcore-kit/tree/master/nodename">algoritmus</a> a <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries">kódy zemí</a> jsou na GitHubu.</span>
-  <span lang="en">The <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">naming convention</a>, the <a href="https://github.com/TomProkop/meshcore-kit/tree/master/nodename">algorithm</a> and the <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries">codes of countries</a> are on GitHub.</span>
+  <span lang="cs">Když se repeatery jmenují podle místa, je z cesty zprávy poznat, kudy šla. Generátor navrhne jméno podle polohy a připraví příkazy pro nastavení.</span>
+  <span lang="en">When repeaters are named after places, you can see which way a message went. The generator suggests a name for a MeshCore node from its position and prepares the setup commands.</span>
+  <a data-about="" href="about.html"><span lang="cs">Jak to funguje</span><span lang="en">How it works</span></a>
 </p>
 
-<details class="step" name="step" id="what" open>
-<summary><span lang="cs">Typ zařízení</span><span lang="en">Node type</span> <output></output></summary>
-<label>
-  <span lang="cs">Země</span><span lang="en">Country</span>
-  <select id="country"></select>
-</label>
-<p class="note">
-  <span id="own-rules" hidden>
-    <span lang="cs">Pravidla pro tuto zemi:</span><span lang="en">Rules for this country:</span>
-    <a id="file"></a>, <a id="status"></a>.
-  </span>
-  <span id="default-rules" hidden>
-    <span lang="cs">Pro tuto zemi nejsou zapsána pravidla, použijí se obecná.</span>
-    <span lang="en">No rules are recorded for this country, the general ones apply.</span>
-  </span>
-  <span lang="cs">Opravy: <a href="https://github.com/TomProkop/meshcore-kit/issues/new?template=country.yml">formulář</a> nebo <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries">úprava souboru</a>.</span>
-  <span lang="en">Corrections: <a href="https://github.com/TomProkop/meshcore-kit/issues/new?template=country.yml">form</a> or <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries">edit the file</a>.</span>
-</p>
-<label class="option">
-  <input type="radio" name="kind" value="repeater" checked>
-  <span lang="cs"><b>Repeater</b>, přijímá zprávy a posílá je dál, zvětšuje dosah sítě</span>
-  <span lang="en"><b>Repeater</b>, relays messages and extends the range of the network</span>
-</label>
-<label class="option">
-  <input type="radio" name="kind" value="room">
-  <span lang="cs"><b>Room server</b>, chatovací místnost s historií zpráv</span>
-  <span lang="en"><b>Room server</b>, a chat room with message history</span>
-</label>
-<label class="option">
-  <input type="radio" name="kind" value="companion">
-  <span lang="cs"><b>Companion</b>, klientské zařízení pro psaní a čtení zpráv</span>
-  <span lang="en"><b>Companion</b>, a client for writing and reading messages</span>
-</label>
-
-<p><a data-guide="glossary"><span lang="cs">Slovníček pojmů</span><span lang="en">Glossary</span></a></p>
-<div id="companion" hidden>
-  <p lang="cs">Jméno tvoří přezdívka nebo volací značka bez místa. Další zařízení se rozliší číslem, například <code>OK1ABC-2</code>.</p>
-  <p lang="en">The name is a nickname or callsign without a place. Further devices get a number, for example <code>OK1ABC-2</code>.</p>
-  <p><a data-guide="companion"><span lang="cs">Návod na companion</span><span lang="en">Companion guide</span></a></p>
-</div>
-
-<button type="button" class="next"><span lang="cs">Pokračovat</span><span lang="en">Continue</span></button>
-</details>
+<section class="step">
+  <h2 id="node"><span lang="cs">Zařízení</span><span lang="en">Node</span></h2>
+  <div class="row">
+    <label for="country"><span lang="cs">Země</span><span lang="en">Country</span></label>
+    <select id="country"></select>
+  </div>
+  <p class="note" id="own-rules" hidden>
+    <span><span lang="cs">Pravidla:</span><span lang="en">Rules:</span> <a id="status"></a></span>
+    <a id="file"><svg class="github" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg> <span lang="cs">Upravit na GitHubu</span><span lang="en">Edit on GitHub</span></a>
+  </p>
+  <p class="note" id="default-rules" hidden>
+    <span lang="cs">Použijí se obecná pravidla.</span><span lang="en">The general rules apply.</span>
+    <a data-about="#add"><span lang="cs">Přidat zemi</span><span lang="en">Add a country</span></a>
+  </p>
+  <div class="kinds" role="radiogroup" aria-labelledby="node">
+    <label><input type="radio" name="kind" value="repeater" checked>Repeater</label>
+    <label><input type="radio" name="kind" value="room">Room server</label>
+    <label><input type="radio" name="kind" value="companion">Companion</label>
+  </div>
+  <p class="note">
+    <span data-kind="repeater">
+      <span lang="cs">Přijímá zprávy a posílá je dál, zvětšuje dosah sítě.</span>
+      <span lang="en">Relays messages and extends the range of the network.</span>
+    </span>
+    <span data-kind="room">
+      <span lang="cs">Chatovací místnost s historií zpráv.</span>
+      <span lang="en">A chat room with message history.</span>
+    </span>
+    <span data-kind="companion">
+      <span lang="cs">Klientské zařízení pro psaní a čtení zpráv.</span>
+      <span lang="en">A client for writing and reading messages.</span>
+    </span>
+    <a data-guide="glossary"><span lang="cs">Slovníček pojmů</span><span lang="en">Glossary</span></a>
+  </p>
+  <div data-kind="companion">
+    <p lang="cs">Jméno tvoří přezdívka nebo volací značka bez místa. Další zařízení se rozliší číslem, například <code>OK1ABC-2</code>.</p>
+    <p lang="en">The name is a nickname or callsign without a place. Further devices get a number, for example <code>OK1ABC-2</code>.</p>
+    <p><a data-guide="companion"><span lang="cs">Návod na companion</span><span lang="en">Companion guide</span></a></p>
+  </div>
+</section>
 
 <div id="fixed">
-  <details class="step" name="step" id="where">
-  <summary><span lang="cs">Umístění</span><span lang="en">Location</span> <output></output></summary>
-  <form id="search">
-    <label for="position">
-      <span lang="cs">Název místa nebo souřadnice, případně klik do mapy</span>
-      <span lang="en">Place or coordinates, or click the map</span>
-    </label>
-    <input id="position" placeholder="Harusův kopec / 49.5725, 16.0437">
-    <button><span lang="cs">Najít</span><span lang="en">Find</span></button>
-    <button type="button" id="locate"><span lang="cs">Moje poloha</span><span lang="en">My location</span></button>
-  </form>
-  <p id="failed" role="alert" hidden>
-    <span lang="cs">Místo nebylo nalezeno.</span>
-    <span lang="en">Place not found.</span>
-  </p>
-  <p id="offline" role="alert" hidden>
-    <span lang="cs">Server OpenStreetMap neodpovídá. Zkuste to prosím za chvíli znovu.</span>
-    <span lang="en">The OpenStreetMap server does not respond. Please try again in a while.</span>
-  </p>
-  <p id="denied" role="alert" hidden>
-    <span lang="cs">Přístup k poloze není povolen. Povoluje se v nastavení telefonu nebo prohlížeče.</span>
-    <span lang="en">Access to the location is not allowed. It can be allowed in the settings of the phone or browser.</span>
-  </p>
-  <p id="unlocated" role="alert" hidden>
-    <span lang="cs">Polohu zařízení se nepodařilo zjistit.</span>
-    <span lang="en">The location of the device could not be determined.</span>
-  </p>
+  <section class="step">
+    <h2><span lang="cs">Umístění</span><span lang="en">Location</span></h2>
+    <form id="search">
+      <label for="position">
+        <span lang="cs">Název místa nebo souřadnice, případně klik do mapy</span>
+        <span lang="en">Place or coordinates, or click the map</span>
+      </label>
+      <input id="position" placeholder="49.5725, 16.0437" enterkeyhint="search">
+      <button><span lang="cs">Najít</span><span lang="en">Find</span></button>
+      <button type="button" id="locate"><span lang="cs">Moje poloha</span><span lang="en">My location</span></button>
+    </form>
+    <p id="failed" role="alert" hidden>
+      <span lang="cs">Místo nebylo nalezeno.</span>
+      <span lang="en">Place not found.</span>
+    </p>
+    <p id="offline" role="alert" hidden>
+      <span lang="cs">Server OpenStreetMap neodpovídá. Zkuste to prosím za chvíli znovu.</span>
+      <span lang="en">The OpenStreetMap server does not respond. Please try again in a while.</span>
+    </p>
+    <p id="denied" role="alert" hidden>
+      <span lang="cs">Přístup k poloze není povolen. Povoluje se v nastavení telefonu nebo prohlížeče.</span>
+      <span lang="en">Access to the location is not allowed. It can be allowed in the settings of the phone or browser.</span>
+    </p>
+    <p id="unlocated" role="alert" hidden>
+      <span lang="cs">Polohu zařízení se nepodařilo zjistit.</span>
+      <span lang="en">The location of the device could not be determined.</span>
+    </p>
+  </section>
+
   <div id="map"></div>
 
   <p id="loading" role="status" hidden>
@@ -144,22 +113,19 @@
     <progress></progress>
   </p>
 
-  <div id="result" hidden>
+  <section class="step" id="result" hidden>
+    <h2><span lang="cs">Jméno</span><span lang="en">Name</span></h2>
     <label id="ask-room">
       <span lang="cs">Jméno room serveru (bez vyplnění se použije místo)</span>
       <span lang="en">Name of the room server (the place is used if empty)</span>
       <input id="room" placeholder="Hackerspace" autocomplete="off">
     </label>
     <div id="named">
-      <label for="name"><span lang="cs">Vygenerované jméno</span><span lang="en">Generated name</span></label>
-      <div class="name">
-        <output id="name"></output>
-        <button type="button" id="copy"><span lang="cs">Kopírovat jméno</span><span lang="en">Copy the name</span></button>
-      </div>
-      <p id="meaning"></p>
+      <output id="name"></output>
+      <ul id="meaning"></ul>
+      <button type="button" id="copy"><span lang="cs">Kopírovat jméno</span><span lang="en">Copy the name</span></button>
       <p class="note">
         <span id="length"></span>
-        <span lang="cs">znaků.</span><span lang="en">characters.</span>
         <b id="cut">
           <span lang="cs">Jméno bylo zkráceno, vhodnější je ruční úprava.</span>
           <span lang="en">The name was cut, editing it by hand is better.</span>
@@ -204,14 +170,11 @@
         <input id="suffix" maxlength="16" autocomplete="off">
       </label>
     </details>
-
-    <button type="button" class="next"><span lang="cs">Pokračovat</span><span lang="en">Continue</span></button>
-  </div>
-  </details>
+  </section>
 
   <div id="setup" hidden>
-    <details class="step" name="step">
-      <summary><span lang="cs">Nastavení</span><span lang="en">Setup</span></summary>
+    <details class="step">
+      <summary><h2><span lang="cs">Příkazy pro nastavení</span><span lang="en">Setup commands</span></h2></summary>
       <p lang="cs">Příkazy se zadávají po jednom. Zařízení připojené k&nbsp;počítači přes USB se nastavuje na stránce <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> v&nbsp;části Console, vzdálené zařízení v&nbsp;aplikaci MeshCore v&nbsp;části Manage, Command Line.</p>
       <p lang="en">Commands are entered one by one. A node connected to a computer over USB is set up at <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> under Console, a remote node in the MeshCore app under Manage, Command Line.</p>
       <p>
@@ -245,28 +208,20 @@
     </details>
     <div id="steps"></div>
   </div>
-
-  <details class="why">
-  <summary><span lang="cs">Proč tento nástroj existuje</span><span lang="en">Why this tool exists</span></summary>
-  <div lang="cs">
-    <p>Na Slovensku, v&nbsp;Maďarsku, Rakousku a Slovinsku začíná kódem země více než 90&nbsp;% repeaterů, v&nbsp;Česku 4&nbsp;%. Ze jména <code>Repeater 2</code> nikdo nepozná, kde zařízení je. Cílem je společný tvar jmen, kterému porozumí i lidé v&nbsp;sousední zemi.</p>
-    <p>Jméno tvoří země, oblast, obec a místo. Začátek je pro všechna zařízení v&nbsp;obci stejný, proto <code>CZ-JMK-Brno-</code> vyhledá v&nbsp;seznamu ta brněnská. České kódy oblastí odpovídají <a href="https://meshcore.cz/reference:regiony">regionům MeshCore</a>.</p>
-    <p>Názvy pocházejí z&nbsp;OpenStreetMap. Přednost má kopec, na kterém zařízení stojí, potom známá místa do 600&nbsp;m, část obce a nakonec ulice. Mimo obce stačí samotný kopec, přehrada nebo hrad, například <code>CZ-LBK-Trosky</code>. Dlouhé názvy obcí se zkracují, <code>HavlBrod</code> nebo <code>Valmez</code>. Místa vybírá <a href="https://github.com/TomProkop/meshcore-kit/blob/master/nodename/landmarks.js">landmarks.js</a>, jméno skládá <a href="https://github.com/TomProkop/meshcore-kit/blob/master/nodename/name.js">name.js</a>.</p>
-    <p>Pravidla jsou doporučená a jméno nemá vliv na routování zpráv. <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Úplná pravidla</a> (anglicky)</p>
-  </div>
-  <div lang="en">
-    <p>In Slovakia, Hungary, Austria and Slovenia more than 90&nbsp;% of the repeaters have names that start with the country code, in Czechia 4&nbsp;%. Nobody can tell where <code>Repeater 2</code> is. The aim is a common naming convention that people in the next country understand too.</p>
-    <p>A name consists of the country, the area, the town and a place. The beginning is the same for all nodes in a town, so <code>CZ-JMK-Brno-</code> finds those in Brno. Where the local community has its own codes of areas, they are used.</p>
-    <p>The places come from OpenStreetMap. The hill on which the node stands goes first, then well known places within 600&nbsp;m, the part of the town and streets at the end. Outside towns a hill, a lake or a castle is enough, for example <code>CZ-LBK-Trosky</code>. Long names of towns are shortened, <code>HavlBrod</code> for Havlíčkův Brod. The places are chosen in <a href="https://github.com/TomProkop/meshcore-kit/blob/master/nodename/landmarks.js">landmarks.js</a>, the name is put together in <a href="https://github.com/TomProkop/meshcore-kit/blob/master/nodename/name.js">name.js</a>.</p>
-    <p>The rules are a recommendation and the name does not affect routing. <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Full rules</a></p>
-  </div>
-  </details>
 </div>
 
 <footer>
-  <span lang="cs">Názvy jsou z OpenStreetMap, výšky z <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. Zadaná poloha se odesílá službám Nominatim a Overpass, u&nbsp;kopců i&nbsp;Terrain Tiles. <a href="https://github.com/TomProkop/meshcore-kit">Zdrojový kód</a></span>
-  <span lang="en">Names come from OpenStreetMap, heights from <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. The position is sent to Nominatim and Overpass, near hills also to Terrain Tiles. <a href="https://github.com/TomProkop/meshcore-kit">Source code</a></span>
+  <ul>
+    <li><a data-about="#add"><span lang="cs">Přidat zemi nebo jazyk</span><span lang="en">Add a country or language</span></a></li>
+    <li><a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md"><span lang="cs">Pravidla</span><span lang="en">Naming convention</span></a></li>
+    <li><a href="https://github.com/TomProkop/meshcore-kit"><svg class="github" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg> <span lang="cs">Zdrojový kód</span><span lang="en">Source code</span></a></li>
+  </ul>
+  <p>
+    <span lang="cs">Zadaná poloha se odesílá službám Nominatim a Overpass, u&nbsp;kopců i&nbsp;Terrain Tiles.</span>
+    <span lang="en">The position is sent to Nominatim and Overpass, near hills also to Terrain Tiles.</span>
+  </p>
 </footer>
+</main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
   integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin></script>

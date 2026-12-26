@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>How the MeshCore node name generator works</title>
+<meta name="description" content="How a name of a MeshCore repeater is made from its position, why names should follow a common naming convention, and how to add a country or a language.">
+<link rel="canonical" href="https://mesh.prokopus.com/nodename/about.html">
+<link rel="alternate" hreflang="en" href="https://mesh.prokopus.com/nodename/about.html">
+<link rel="alternate" hreflang="cs" href="https://mesh.prokopus.com/nodename/about.html?lang=cs">
+<meta name="theme-color" content="#13192a">
+<link rel="icon" href="meshcore.svg">
+<link rel="stylesheet" href="style.css">
+
+<!-- Texts come in pairs, CSS shows the one matching <html lang>. -->
+<header>
+  <img src="meshcore.svg" alt="MeshCore">
+  <strong><a data-home href="./"><span lang="cs">Generátor jmen zařízení</span><span lang="en">Node name generator</span></a></strong>
+  <nav>
+    <a href="https://github.com/TomProkop/meshcore-kit" aria-label="GitHub"><svg class="github" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg></a>
+    <a lang="cs" href="?lang=en">English</a>
+    <a lang="en" href="?lang=cs">Česky</a>
+  </nav>
+</header>
+
+<main class="text">
+  <h1><span lang="cs">Jak to funguje</span><span lang="en">How it works</span></h1>
+
+  <h2 id="why"><span lang="cs">Proč nástroj existuje</span><span lang="en">Why this tool exists</span></h2>
+  <p lang="cs">Na Slovensku, v&nbsp;Maďarsku, Rakousku a Slovinsku začíná kódem země více než 90&nbsp;% repeaterů, v&nbsp;Česku 4&nbsp;%. Ze jména <code>Repeater 2</code> nikdo nepozná, kde zařízení je. Cílem je společný tvar jmen, kterému porozumí i lidé v&nbsp;sousední zemi.</p>
+  <p lang="en">In Slovakia, Hungary, Austria and Slovenia more than 90&nbsp;% of the repeaters have names that start with the country code, in Czechia 4&nbsp;%. Nobody can tell where <code>Repeater 2</code> is. The aim is a common naming convention that people in the next country understand too.</p>
+  <p lang="cs">V&nbsp;aplikaci je u&nbsp;zprávy vidět, přes které repeatery prošla. Příklad skutečné cesty se jmény z&nbsp;generátoru, z&nbsp;Beskyd do Šumperka, 179&nbsp;km:</p>
+  <p lang="en">In the app every message shows the repeaters it went through. An example of a real path with names from the generator, 179&nbsp;km through the Czech mountains:</p>
+  <table class="packet">
+    <tr>
+      <th><span lang="cs">Čas</span><span lang="en">Time</span></th>
+      <th><span lang="cs">Typ</span><span lang="en">Type</span></th>
+      <th><span lang="cs">Cesta</span><span lang="en">Path</span></th>
+    </tr>
+    <tr>
+      <td>14:41</td>
+      <td><b>REQUEST</b></td>
+      <td>
+        <span><code>CZ-MSK-Krasna-Kycera</code> →</span>
+        <span><code>CZ-ZLK-Radegast</code> →</span>
+        <span><code>CZ-ZLK-NovyHroz-Portas</code> →</span>
+        <span><code>CZ-OLK-Mohelnice-Loucka</code> →</span>
+        <code>CZ-OLK-Sumperk-Nadrazi</code>
+      </td>
+    </tr>
+  </table>
+
+  <h2 id="how"><span lang="cs">Jak jméno vzniká</span><span lang="en">How a name is made</span></h2>
+  <p lang="cs">Jméno tvoří země, oblast, obec a místo. Začátek je pro všechna zařízení v&nbsp;obci stejný, proto <code>CZ-JMK-Brno-</code> vyhledá v&nbsp;seznamu ta brněnská. České kódy oblastí odpovídají <a href="https://meshcore.cz/reference:regiony">regionům MeshCore</a>.</p>
+  <p lang="en">A name consists of the country, the area, the town and a place. The beginning is the same for all nodes in a town, so <code>CZ-JMK-Brno-</code> finds those in Brno. Where the local community has its own codes of areas, they are used.</p>
+  <p lang="cs">Názvy pocházejí z&nbsp;OpenStreetMap. Přednost má kopec, na kterém zařízení stojí, potom známá místa do 600&nbsp;m, část obce a nakonec ulice. Mimo obce stačí samotný kopec, přehrada nebo hrad, například <code>CZ-LBK-Trosky</code>. Dlouhé názvy obcí se zkracují, <code>HavlBrod</code> nebo <code>Valmez</code>. Místa vybírá <a href="https://github.com/TomProkop/meshcore-kit/blob/master/nodename/landmarks.js">landmarks.js</a>, jméno skládá <a href="https://github.com/TomProkop/meshcore-kit/blob/master/nodename/name.js">name.js</a>.</p>
+  <p lang="en">The places come from OpenStreetMap. The hill on which the node stands goes first, then well known places within 600&nbsp;m, the part of the town and streets at the end. Outside towns a hill, a lake or a castle is enough, for example <code>CZ-LBK-Trosky</code>. Long names of towns are shortened, <code>HavlBrod</code> for Havlíčkův Brod. The places are chosen in <a href="https://github.com/TomProkop/meshcore-kit/blob/master/nodename/landmarks.js">landmarks.js</a>, the name is put together in <a href="https://github.com/TomProkop/meshcore-kit/blob/master/nodename/name.js">name.js</a>.</p>
+  <p lang="cs">Pravidla jsou doporučená a jméno nemá vliv na routování zpráv. <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Úplná pravidla</a> (anglicky)</p>
+  <p lang="en">The rules are a recommendation and the name does not affect routing. <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Full rules</a></p>
+
+  <h2 id="add"><span lang="cs">Jak přidat zemi, oblast nebo jazyk</span><span lang="en">How to add a country, area or language</span></h2>
+  <p lang="cs">Všechno je v&nbsp;repozitáři na <a href="https://github.com/TomProkop/meshcore-kit">GitHubu</a> pod licencí MIT a úpravy může navrhnout kdokoli.</p>
+  <p lang="en">Everything is in the repository on <a href="https://github.com/TomProkop/meshcore-kit">GitHub</a> under the MIT licence and anybody can suggest changes.</p>
+  <table class="files">
+    <tr>
+      <th><span lang="cs">Země nebo oblast</span><span lang="en">Country or area</span></th>
+      <td>
+        <span lang="cs"><a href="https://github.com/TomProkop/meshcore-kit/issues/new?template=country.yml">Formulář</a>, nebo soubor země v&nbsp;<a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries"><code>countries</code></a>. Obsahuje kódy oblastí, zkrácené názvy obcí, odkazy na návody a regiony.</span>
+        <span lang="en">A <a href="https://github.com/TomProkop/meshcore-kit/issues/new?template=country.yml">form</a>, or the file of the country in <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries"><code>countries</code></a>. It contains the codes of areas, short names of towns, links to guides and regions.</span>
+      </td>
+    </tr>
+    <tr>
+      <th><span lang="cs">Slova ve jménech</span><span lang="en">Words in names</span></th>
+      <td>
+        <span lang="cs">Kostel, vysílač nebo světové strany mají pro každý jazyk soubor v&nbsp;<a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries/words"><code>countries/words</code></a>.</span>
+        <span lang="en">Church, mast or the sides of a town have a file for each language in <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries/words"><code>countries/words</code></a>.</span>
+      </td>
+    </tr>
+    <tr>
+      <th><span lang="cs">Jazyk stránky</span><span lang="en">Language of the page</span></th>
+      <td>
+        <span lang="cs">Texty jsou v&nbsp;<a href="https://github.com/TomProkop/meshcore-kit/tree/master/nodename"><code>nodename</code></a>, zatím česky a anglicky.</span>
+        <span lang="en">The texts are in <a href="https://github.com/TomProkop/meshcore-kit/tree/master/nodename"><code>nodename</code></a>, in Czech and English so far.</span>
+      </td>
+    </tr>
+    <tr>
+      <th><span lang="cs">Jiný nástroj</span><span lang="en">Another tool</span></th>
+      <td>
+        <span lang="cs">Generátor lze použít i&nbsp;bez této stránky, <a href="https://github.com/TomProkop/meshcore-kit#in-other-tools">příklad kódu</a>.</span>
+        <span lang="en">The generator can be used without this page, <a href="https://github.com/TomProkop/meshcore-kit#in-other-tools">example of the code</a>.</span>
+      </td>
+    </tr>
+  </table>
+  <p lang="cs">Význam jednotlivých položek popisuje <a href="https://github.com/TomProkop/meshcore-kit/blob/master/countries/README.md">README</a> (anglicky).</p>
+  <p lang="en">The keys of the files are described in the <a href="https://github.com/TomProkop/meshcore-kit/blob/master/countries/README.md">README</a>.</p>
+
+  <h2 id="data"><span lang="cs">Zdroje dat</span><span lang="en">Sources of data</span></h2>
+  <p lang="cs">Názvy jsou z&nbsp;OpenStreetMap, výšky z&nbsp;<a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. Zadaná poloha se odesílá službám Nominatim a Overpass, u&nbsp;kopců i&nbsp;Terrain Tiles.</p>
+  <p lang="en">Names come from OpenStreetMap, heights from <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. The position is sent to Nominatim and Overpass, near hills also to Terrain Tiles.</p>
+</main>
+
+<script>
+  const lang = /^(cs|en)$/.exec(new URLSearchParams(location.search).get('lang'))?.[0] ?? 'en';
+  document.documentElement.lang = lang;
+  document.querySelector('[data-home]').href = `./?lang=${lang}`;
+  document.querySelector('[rel=canonical]').href = document.querySelector(`[hreflang=${lang}]`).href;
+  if (lang === 'cs') document.title = 'Jak funguje generátor jmen zařízení MeshCore';
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView(); // the texts above it have changed
+</script>
+</html>
