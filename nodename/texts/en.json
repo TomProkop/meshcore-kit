@@ -9,6 +9,12 @@
   "copy": "Copy",
   "copied": "Copied",
   "notCopied": "Copying is not allowed",
+  "continue": "Continue",
+  "step": {
+    "place": "Place",
+    "name": "Name",
+    "commands": "Commands"
+  },
   "settings": {
     "title": "Settings",
     "first": "Country and language",
@@ -16,7 +22,6 @@
     "country": "Country",
     "otherCountry": "Other country",
     "language": "Language of the page",
-    "continue": "Continue",
     "add": "Add a country or language",
     "rules": "Rules",
     "edit": "Edit the rules: {country}",
@@ -38,7 +43,8 @@
   "search": {
     "label": "Place, coordinates or a click on the map",
     "find": "Find",
-    "here": "My location"
+    "here": "My location",
+    "map": "Back to the map"
   },
   "loading": {
     "here": "Finding the position of the device",
@@ -55,8 +61,6 @@
     "unlocated": "The location of the device could not be determined."
   },
   "result": {
-    "label": "Generated name",
-    "copy": "Copy the name",
     "check": "Check whether it is taken",
     "cut": "The name was cut, editing it by hand is better.",
     "room": "Name of the room server (the place is used if empty)",

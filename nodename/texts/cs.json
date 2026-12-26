@@ -9,6 +9,12 @@
   "copy": "Kopírovat",
   "copied": "Zkopírováno",
   "notCopied": "Kopírování není povoleno",
+  "continue": "Pokračovat",
+  "step": {
+    "place": "Místo",
+    "name": "Jméno",
+    "commands": "Příkazy"
+  },
   "settings": {
     "title": "Nastavení",
     "first": "Země a jazyk",
@@ -16,7 +22,6 @@
     "country": "Země",
     "otherCountry": "Jiná země",
     "language": "Jazyk stránky",
-    "continue": "Pokračovat",
     "add": "Přidat zemi nebo jazyk",
     "rules": "Pravidla",
     "edit": "Upravit pravidla: {country}",
@@ -36,9 +41,10 @@
     "glossary": "Slovníček pojmů"
   },
   "search": {
-    "label": "Název místa, souřadnice nebo klik do mapy",
+    "label": "Místo, souřadnice nebo klik do mapy",
     "find": "Najít",
-    "here": "Moje poloha"
+    "here": "Moje poloha",
+    "map": "Zpět na mapu"
   },
   "loading": {
     "here": "Zjišťování polohy zařízení",
@@ -55,8 +61,6 @@
     "unlocated": "Polohu zařízení se nepodařilo zjistit."
   },
   "result": {
-    "label": "Vygenerované jméno",
-    "copy": "Kopírovat jméno",
     "check": "Ověřit, zda není obsazené",
     "cut": "Jméno bylo zkráceno, vhodnější je ruční úprava.",
     "room": "Jméno room serveru (bez vyplnění se použije místo)",

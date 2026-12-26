@@ -4,14 +4,15 @@ import { CopyButton } from './Button.jsx';
 import { Disclosure } from './Disclosure.jsx';
 import { Link, Text } from './Text.jsx';
 
-// Commands for the node and further steps of the country.
+// Commands for the node and what else to do in the country.
 export function Setup({ place, name, regions, isExact, onExact }) {
   const t = useTexts();
   const { point, shifted, rules: { guides = {}, steps = [] } } = place;
   const fill = text => text.replaceAll('{name}', name.toLowerCase());
   return (
-    <>
-      <Disclosure title={t('commands.title')}>
+    <div className="setup">
+      <section>
+        <h2>{t('commands.title')}</h2>
         <p><Text>{t('commands.how')}</Text></p>
         {guides.flasher && <p><Text>{t('commands.flasher', { url: guides.flasher })}</Text></p>}
         {guides.repeater && <p><Link href={guides.repeater}>{t('commands.guide')}</Link></p>}
@@ -32,7 +33,7 @@ export function Setup({ place, name, regions, isExact, onExact }) {
           ))}
         </ul>
         {regions.length > 0 && <p className="note"><Text>{t('commands.regions')}</Text></p>}
-      </Disclosure>
+      </section>
       {steps.map(({ title, text, links = [] }) => (
         <Disclosure key={t.pick(title)} title={t.pick(title)}>
           <p><Text>{fill(t.pick(text))}</Text></p>
@@ -41,6 +42,6 @@ export function Setup({ place, name, regions, isExact, onExact }) {
           </ul>
         </Disclosure>
       ))}
-    </>
+    </div>
   );
 }

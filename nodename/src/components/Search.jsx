@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { RADIUS } from '../../landmarks.js';
 import { useTexts } from '../texts.js';
 import { Button } from './Button.jsx';
+import { Text } from './Text.jsx';
 
 export function Search({ onFind }) {
   const t = useTexts();
@@ -24,13 +25,13 @@ export function Search({ onFind }) {
   );
 }
 
-// What the page is waiting for, the servers can take several seconds.
-export function Loading({ step }) {
+// What the page is waiting for, or why there is no name.
+export function Status({ search, chosen }) {
   const t = useTexts();
-  return (
-    <div className="loading" role="status">
-      {t(`loading.${step}`, { radius: RADIUS })}
-      <progress />
-    </div>
-  );
+  const { step, error, place } = search;
+  if (error) return <p role="alert">{t(`error.${error}`)}</p>;
+  if (step) return <div className="loading" role="status">{t(`loading.${step}`, { radius: RADIUS })}<progress /></div>;
+  if (!place) return <p className="note"><Text>{t('privacy')}</Text></p>;
+  if (!chosen) return <p><Text>{t('result.example', place.rules)}</Text></p>;
+  return !chosen.name && <p>{t('result.unnamed')}</p>;
 }

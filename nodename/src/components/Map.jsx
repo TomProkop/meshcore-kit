@@ -1,6 +1,8 @@
 import L from 'leaflet';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useTexts } from '../texts.js';
+import { Button } from './Button.jsx';
 
 const CLOSE = 14; // from this zoom the places around are apart from each other
 const BLUE = '#1d5fae';
@@ -17,8 +19,10 @@ const positionOf = latlng => {
 };
 
 // "Center" is the country, "view" where to go, "point" the pin and "places" the
-// offered names. Children are in the corner of the map.
-export function Map({ center, view, point, places, onPick, onChoose, children }) {
+// offered names. Children are in the corner of the map. With "onEnlarge" it is
+// only a preview that leads back to the whole map.
+export function Map({ center, view, point, places, isHidden, onPick, onChoose, onEnlarge, children }) {
+  const t = useTexts();
   const container = useRef(null);
   const [layers, setLayers] = useState(null);
   const pick = useEffectEvent(onPick);
@@ -72,6 +76,15 @@ export function Map({ center, view, point, places, onPick, onChoose, children })
     layers.map.panInside(point, { padding: [80, 80] });
   }, [layers, point]);
 
+  // The preview has the pin in the middle, the map comes back as it was.
+  const isPreview = Boolean(onEnlarge);
+  useEffect(() => {
+    if (!layers || !isPreview) return;
+    const zoom = layers.map.getZoom();
+    layers.map.setView(point, zoom, { animate: false });
+    return () => { layers.map.setView(point, zoom, { animate: false }); };
+  }, [layers, isPreview]);
+
   useEffect(() => {
     if (!layers) return;
     layers.places.clearLayers();
@@ -86,9 +99,10 @@ export function Map({ center, view, point, places, onPick, onChoose, children })
   }, [layers, point, places]);
 
   return (
-    <>
-      <div ref={container} className="map" />
+    <div className={isPreview ? 'map preview' : 'map'} hidden={isHidden}>
+      <div ref={container} className="canvas" inert={isPreview} />
+      {isPreview && <Button icon="enlarge" className="enlarge" onClick={onEnlarge}>{t('search.map')}</Button>}
       {layers && createPortal(children, layers.corner)}
-    </>
+    </div>
   );
 }

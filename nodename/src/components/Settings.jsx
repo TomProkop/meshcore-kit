@@ -18,7 +18,7 @@ export function Settings({ settings, onClose }) {
       <Select label={t('settings.language')} value={lang} onChange={setLang} options={languages.map(({ code, name }) => ({ value: code, name }))} />
       {isNew ? (
         <>
-          <Button isMain onClick={onClose}>{t('settings.continue')}</Button>
+          <Button isMain onClick={onClose}>{t('continue')}</Button>
           <p><Link href="#add">{t('settings.add')}</Link></p>
         </>
       ) : <Rules country={country} />}

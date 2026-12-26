@@ -2,6 +2,7 @@ const PATHS = {
   settings: <><path d="M2 4.5h6M12 4.5h2M2 11.5h2M8 11.5h6" /><circle cx="10" cy="4.5" r="2" /><circle cx="6" cy="11.5" r="2" /></>,
   help: <><circle cx="8" cy="8" r="6.5" /><path d="M6 6.25a2 2 0 1 1 2.75 1.85c-.5.25-.75.6-.75 1.15M8 11.25v.1" /></>,
   target: <><circle cx="8" cy="8" r="4.5" /><path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15" /></>,
+  enlarge: <path d="M9.5 2.5h4v4M13.5 2.5L9 7M6.5 13.5h-4v-4M2.5 13.5L7 9" />,
   close: <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />,
   copy: <><rect x="5.5" y="5.5" width="8" height="8" rx="1" /><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2" /></>,
   done: <path d="M3 8.5l3.5 3.5L13 4.5" />,

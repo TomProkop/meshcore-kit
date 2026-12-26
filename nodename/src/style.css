@@ -1,11 +1,12 @@
-/* Sizes of text: 1.5rem the name, 1.125rem titles, 1rem text and fields, .875rem labels, buttons and notes. */
+/* Sizes of text: 1.375rem the name, 1.125rem titles, 1rem text and fields, .875rem labels, buttons and notes. */
 :root {
   color-scheme: light; font: 16px/1.5 system-ui, sans-serif; accent-color: var(--accent);
   --text: #1a2230; --quiet: #586273; --line: #d3d8e0; --edge: #8a94a4; --shade: #f3f5f8;
   --accent: #1d5fae; --accent-dark: #174d8e; --bar: #13192a; /* the colour of the logo */
-  --round: 4px; --form: 100%;
+  --round: 4px;
 }
 * { box-sizing: border-box }
+[hidden] { display: none !important }
 body { margin: 0; background: #fff; color: var(--text) }
 body:has(dialog[open]) { overflow: hidden }
 a { color: var(--accent) }
@@ -15,7 +16,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0 }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 .icon { flex: none; width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round }
 .icon .solid { fill: currentColor; stroke: none }
-.note, small, footer { color: var(--quiet); font-size: .875rem }
+.note, small { color: var(--quiet); font-size: .875rem }
 .note { margin: .5rem 0 0 }
 .note a { white-space: nowrap }
 [role=alert] { margin: 1rem 0; padding: .5rem .75rem; border-left: 3px solid #c4442e; background: var(--shade); font-size: .875rem }
@@ -29,6 +30,22 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0 }
 .bar button:focus-visible { outline-color: #fff; outline-offset: -2px }
 .bar .quiet { color: #a9b4c8 }
 .only-wide { display: none !important }
+
+/* Steps, the bar at the bottom stays on the screen */
+.steps { position: sticky; z-index: 1001; top: 0; display: flex; margin: 0 -1rem; padding: 0; border-bottom: 1px solid var(--line); background: #fff; list-style: none }
+.steps li { flex: 1 }
+.steps button { display: flex; gap: .375rem; align-items: center; justify-content: center; width: 100%; min-height: 2.75rem; padding: 0; border: solid transparent; border-width: 2px 0; background: none; color: var(--accent); font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer }
+.steps button:focus-visible { outline-offset: -2px }
+.steps [aria-current] { border-bottom-color: var(--accent); color: var(--text) }
+.steps :disabled { color: var(--quiet); cursor: default }
+.steps span { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border: 1px solid currentColor; border-radius: 50%; font-size: .75rem }
+.steps [aria-current] span { border-color: var(--accent); background: var(--accent); color: #fff }
+.bottom { position: sticky; z-index: 1001; bottom: 0; display: flex; flex-direction: column; gap: .625rem; justify-content: center; min-height: 5rem; margin: 0 -1rem; padding: .75rem 1rem; border-top: 1px solid var(--line); background: #fff }
+.bottom:empty { display: none }
+.bottom p, .bottom .loading { margin: 0 }
+.name .note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.buttons { display: flex; gap: .5rem }
+.buttons .button { flex: 1; font-size: 1rem }
 
 /* Button */
 .button { display: inline-flex; gap: .5rem; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: var(--round); background: #fff; color: inherit; font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer }
@@ -57,7 +74,11 @@ input[type=radio] { flex: none; width: 1.125rem; height: 1.125rem; margin: 0 }
 
 /* Disclosure */
 .disclosure { border-top: 1px solid var(--line) }
-.disclosures { margin-top: 1.25rem; border-bottom: 1px solid var(--line) }
+.result .disclosure { margin-top: 1.25rem }
+.setup { padding: 1.25rem 0 1.5rem }
+.setup h2 { margin: 0 0 .75rem; font-size: 1.125rem; font-weight: 600 }
+.setup section { margin-bottom: 1.5rem }
+.disclosure:last-child { border-bottom: 1px solid var(--line) }
 .disclosure summary { display: flex; align-items: center; justify-content: space-between; min-height: 3rem; font-weight: 500; list-style: none; cursor: pointer }
 .disclosure summary::-webkit-details-marker { display: none }
 .disclosure summary .icon { color: var(--quiet) }
@@ -100,12 +121,17 @@ input[type=radio] { flex: none; width: 1.125rem; height: 1.125rem; margin: 0 }
 .path code { color: var(--accent); font-weight: 600 }
 
 /* Search and map */
-main { padding: 0 1rem 2rem }
-main > p:first-child { margin: 1rem 0 }
+#root { display: flex; flex-direction: column; min-height: 100dvh }
+main { display: flex; flex: 1; flex-direction: column; padding: 0 1rem }
+.place > p:first-child { margin: 1rem 0 }
 .search { display: grid; grid-template-columns: 1fr auto; column-gap: .5rem; margin: 1rem 0 }
 .search label { grid-column: 1 / 3 }
-/* Without a position here Leaflet writes its own, which would win over the wide layout. */
-.map { position: relative; height: min(19rem, 50vh); margin: 0 -1rem; border: solid var(--line); border-width: 1px 0 }
+.map { position: relative; flex: 1; min-height: 13rem; margin: 0 -1rem; border-top: 1px solid var(--line) }
+.canvas { position: absolute; inset: 0 }
+.preview { flex: none; height: 8rem; min-height: 0; border-bottom: 1px solid var(--line) }
+.preview .leaflet-top { display: none }
+.preview .enlarge { position: absolute; z-index: 1000; top: .5rem; right: .5rem; min-height: 2.5rem }
+.preview .enlarge::after { position: absolute; inset: -.5rem -.5rem -5.5rem -100vw; content: '' } /* the whole preview is the button */
 .leaflet-container { font: .75rem/1.5 system-ui, sans-serif }
 .leaflet-touch .leaflet-bar, .leaflet-bar, .map .button { border: 1px solid var(--edge); border-radius: var(--round); background-clip: border-box; box-shadow: 0 1px 4px #13192a33 }
 .leaflet-touch .leaflet-bar a { width: 2.25rem; height: 2.25rem; color: var(--text); font: 400 1.375rem/2.125rem system-ui, sans-serif }
@@ -117,12 +143,11 @@ main > p:first-child { margin: 1rem 0 }
 progress { display: block; width: 100%; height: 4px; margin-top: .375rem }
 
 /* Result */
-.result { padding-top: 1rem }
-.name { container-type: inline-size; scroll-margin: 1rem }
-.name output { display: block; margin-top: .125rem; font-size: min(1.5rem, 100cqi / 14); font-weight: 600; line-height: 1.3; white-space: nowrap } /* 23 characters fit in */
+.result { padding: 1rem 0 }
+.result > .field { margin-top: 1.25rem }
+.name { container-type: inline-size }
+.name output { display: block; font-size: min(1.375rem, 100cqi / 14); font-weight: 600; line-height: 1.3; white-space: nowrap } /* 23 characters fit in */
 .name output, .commands code { -webkit-user-select: all; user-select: all }
-.name output + .note { margin: .125rem 0 .875rem }
-.choices { margin-top: 1.25rem }
 .choices legend { margin-bottom: .375rem }
 .choices label { display: grid; grid-template-columns: auto 1fr auto; column-gap: .75rem; align-items: center; padding: .5rem; border-top: 1px solid var(--line); font-size: 1rem; font-weight: 400; line-height: 1.35; cursor: pointer }
 .choices label:last-child { border-bottom: 1px solid var(--line) }
@@ -135,7 +160,6 @@ progress { display: block; width: 100%; height: 4px; margin-top: .375rem }
 .commands li:last-child { border-bottom: 1px solid var(--line) }
 .commands code { display: block; font-size: .8125rem; overflow-wrap: anywhere } /* the longest one on a line of a phone */
 .inline { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0; padding: 0; list-style: none }
-footer { padding-top: 1rem }
 
 @media (max-width: 24rem) {
   .bar img, .path tr > :nth-child(2) { display: none }
@@ -148,15 +172,23 @@ footer { padding-top: 1rem }
   .links a:hover { color: var(--accent) }
 }
 
-/* From a tablet up the form is on the left and the map in the rest of the window. */
+/* A small phone needs the place for the map once there is a name. */
+@media (max-height: 40rem) {
+  main:has(.bottom .name) .place > p { display: none }
+}
+
+/* A phone on its side */
+@media (max-height: 26rem) {
+  .map { min-height: 8rem }
+  .bottom { flex-direction: row; align-items: center; min-height: 0; padding: .5rem 1rem }
+  .bottom > * { flex: 1 }
+}
+
+/* From a tablet up the same in the middle of the window. */
 @media (min-width: 48rem) {
-  :root { --form: clamp(22rem, 36vw, 28rem) }
-  .bar { position: sticky; top: 0 }
   .bar button { min-height: 2rem }
   .only-wide { display: flex !important }
-  main { width: var(--form) }
-  .map { position: fixed; inset: 3rem 0 0 var(--form); height: auto; margin: 0; border-width: 0 0 0 1px }
-  .result { margin-top: 1.25rem; border-top: 1px solid var(--line) }
+  main { width: 48rem; margin: 0 auto; border: solid var(--line); border-width: 0 1px }
   .modal { width: 26rem; max-height: calc(100dvh - 4rem); margin: auto; border-radius: 8px; box-shadow: 0 12px 40px #13192a4d }
   .modal.wide { width: 42rem }
   .window header { padding-left: 1.5rem }
