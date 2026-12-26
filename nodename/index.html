@@ -32,7 +32,7 @@
         <li><a href="https://github.com/TomProkop/meshcore-kit"><span lang="cs">Zdrojový kód</span><span lang="en">Source code</span></a></li>
       </ul>
     </details>
-    <button type="button" id="region" aria-label="Country and language" aria-haspopup="dialog"></button>
+    <button type="button" id="region" aria-label="Country and language" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="2.75" ry="6.5"/><path d="M1.5 8h13"/></svg><span class="wide"></span><span class="code"></span></button>
   </nav>
 </header>
 
@@ -105,7 +105,7 @@
   </section>
 
   <div id="map"></div>
-  <button type="button" id="locate"><span lang="cs">Moje poloha</span><span lang="en">My location</span></button>
+  <button type="button" id="locate"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/><path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15"/></svg><span lang="cs">Moje poloha</span><span lang="en">My location</span></button>
 
   <p id="loading" role="status" hidden>
     <span></span>
@@ -219,7 +219,7 @@
 </footer>
 </main>
 
-<dialog id="settings" aria-labelledby="settings-title">
+<dialog id="settings" tabindex="-1" aria-labelledby="settings-title">
   <form method="dialog">
     <h2 id="settings-title"><span lang="cs">Země a jazyk</span><span lang="en">Country and language</span></h2>
     <p class="note">

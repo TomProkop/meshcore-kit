@@ -39,7 +39,13 @@ const CLOSE = 14; // from this zoom the places around are apart from each other
 
 // The canvas also takes clicks next to a point, a finger is not accurate.
 const map = L.map('map', { renderer: L.canvas({ tolerance: 8 }) });
-const marker = L.marker([0, 0], { draggable: true, autoPan: true });
+const pin = L.divIcon({
+  className: 'pin',
+  html: '<svg viewBox="0 0 28 36"><path d="M14 35C10 28 2 21 2 13.5a12 12 0 0 1 24 0C26 21 18 28 14 35z"/><circle cx="14" cy="13.5" r="4.5"/></svg>',
+  iconSize: [28, 36],
+  iconAnchor: [14, 35],
+});
+const marker = L.marker([0, 0], { icon: pin, draggable: true, autoPan: true });
 const locate = L.control({ position: 'topright' });
 locate.onAdd = () => $('locate');
 locate.addTo(map);
@@ -70,7 +76,7 @@ function setLanguage(lang) {
   for (const option of $('country').options) {
     option.text = option.value
       ? `${flag(option.value)} ${names.of(option.value.toUpperCase())}`
-      : translate({ cs: '🌍 jiná země', en: '🌍 other country' });
+      : translate({ cs: '🌍 Jiná země', en: '🌍 Other country' });
   }
   for (const link of document.querySelectorAll('[data-about]')) link.href = `about.html?lang=${lang}${link.dataset.about}`;
   $('lang').value = lang;
@@ -79,21 +85,19 @@ function setLanguage(lang) {
   showKind();
 }
 
-// The chosen country and language in the bar, on a phone only the flag and the code.
+const countryName = () => $('country').selectedOptions[0].text.replace(/^\S+ /, ''); // without the flag
+
+// The chosen country and language in the bar, on a phone only the language.
 function showRegion() {
-  const [flag, ...name] = $('country').selectedOptions[0].text.split(' ');
-  const text = (className, content) => Object.assign(document.createElement('span'), { className, textContent: content });
-  $('region').replaceChildren(
-    text('wide', `${flag} ${name.join(' ')}, ${$('lang').selectedOptions[0].text}`),
-    text('narrow', `${flag} ${page.lang.toUpperCase()}`),
-  );
+  $('region').querySelector('.wide').textContent = countryName();
+  $('region').querySelector('.code').textContent = page.lang.toUpperCase();
 }
 
 function showStatus() {
   $('own-rules').hidden = !$('country').value;
   $('rules-source').hidden = !rules.status;
   if (!rules.status) return;
-  $('ruled').textContent = $('country').selectedOptions[0].text;
+  $('ruled').textContent = countryName();
   $('status').textContent = translate(STATUS[rules.status]);
   $('source').href = rules.source;
 }
@@ -134,7 +138,7 @@ async function start() {
   await selectCountry(params.get('country') ?? saved.country ?? guessCountry(offered));
   setLanguage(languageChosen ?? rules.lang);
   showCountry();
-  if (!params.has('country') && saved.country === undefined) $('settings').showModal();
+  if (!params.has('country') && saved.country === undefined) openSettings();
 }
 
 async function selectCountry(code) {
@@ -533,7 +537,13 @@ $('lang').onchange = () => {
   if (!$('result').hidden) suggest();
 };
 
-$('region').onclick = () => $('settings').showModal();
+// The first field would get the focus and look as if it was already being changed.
+function openSettings() {
+  $('settings').showModal();
+  $('settings').focus();
+}
+
+$('region').onclick = openSettings;
 $('settings').onclick = ({ target }) => {
   if (target === $('settings')) $('settings').close(); // next to the window
 };
