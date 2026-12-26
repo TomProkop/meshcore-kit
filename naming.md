@@ -47,7 +47,7 @@ There is no worldwide list, countries use what they already have.
 | [shortened region](https://www.meshcoreitalia.it/regional-scope/) | IT | `IT-LOM-` |
 | [MeshCore regions](https://meshcore.cz/reference:regiony) | CZ | `CZ-JMK-` is in `cz-jmk` |
 | postcode | NO, DK | `NO-1426-` |
-| municipality | [SE](https://github.com/MrBengt666/Meshcore-naming-convention-in-Sweden), by UN/LOCODE in [BE](https://nodenet.be/instellingen/naam-repeater/) | `SE-GOT-` |
+| municipality | [SE](https://github.com/MrBengt666/Meshcore-naming-convention-in-Sweden), by UN/LOCODE in [BE and NL](https://nodenet.be/instellingen/naam-repeater/) | `SE-GOT-` |
 | none | SI and countries where nobody has listed the codes | `SI-Maribor-` |
 | own format | [PT](https://www.meshcore.pt/en/docs/help/nomenclature) | `LI.LSB Olaias R4` |
 
@@ -55,7 +55,7 @@ The codes listed so far are in [countries](countries).
 
 ## Current use
 
-Three parts, `SK-KE-Zelezniky`, are the most common in Slovakia, Hungary and Austria. Four parts, `NL-GE-APD-Ugchelen`, are the most common in the Netherlands and Italy. The third part is mostly a village, a town or its quarter, so most of these names fit the rules.
+Three parts, `SK-KE-Zelezniky`, are the most common in Slovakia, Hungary and Austria. Four parts, `IT-LOM-Milano-Duomo`, are the most common in Italy and the Netherlands. The third part is mostly a village, a town or its quarter, so most of these names fit the rules.
 
 Share of repeaters whose name starts with the country code (map.meshcore.io, December 2026, heard in the last 90 days):
 
