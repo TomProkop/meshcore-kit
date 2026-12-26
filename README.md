@@ -25,4 +25,4 @@ Run the page with `python3 -m http.server` and open `/nodename/`. Test with `nod
 
 ## Licence
 
-[MIT](LICENSE). The codes of Swedish municipalities come from the [Swedish convention](https://github.com/MrBengt666/Meshcore-naming-convention-in-Sweden) under CC BY-SA 4.0. Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+[MIT](LICENSE). The codes of Swedish municipalities come from the [Swedish convention](https://github.com/MrBengt666/Meshcore-naming-convention-in-Sweden) under CC BY-SA 4.0. The logo belongs to the [MeshCore](https://github.com/meshcore-dev/MeshCore) project, the [file](nodename/meshcore.svg) comes unchanged from [selfh.st/icons](https://github.com/selfhst/icons) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.

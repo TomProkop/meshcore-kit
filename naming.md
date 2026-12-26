@@ -2,7 +2,7 @@
 
 Draft of voluntary rules, mainly for new repeaters and room servers. The [name generator](https://mesh.prokopus.com/nodename/) follows them.
 
-    COUNTRY-AREA-Town             CZ-VYS-Zdar
+    COUNTRY-AREA-Town             CZ-JMK-Chvalatice
     COUNTRY-AREA-Town-Place       CZ-VYS-Zdar-Nadrazi
 
 | Part | |
@@ -23,7 +23,7 @@ In rule 4 the summit means within 300 m of it and at most 20 m below. A known la
 
 A country can change rule 3: use the codes of towns that people there already use, or leave the town out where the areas are small.
 
-The generator puts the hill first if the node stands on it, `CZ-PLZ-Plzen-Homolka`. A long name of a hill is shortened as on maps, `ZelKopec` for Zelený kopec. Then it offers landmarks within about 600 m by distance and by how well known they are, such as a railway station, a castle, a square or a shopping centre. A Wikipedia article counts, and so does a bus stop named after the place. The part of the town comes before everything that is not close or well known. Companies, restaurants and shops are lower. A name also goes down if it has the same word as one before it or if it is the third one of its kind. Streets come last. A cut name counts for less than a whole one. Of a long famous name the first word can be used, `US-NY-Manhattan-Empire`. A transmitter, a water tower, a church or a school does not need a name on the map if it is within 100 m or the only one around, `CZ-HKK-Chlumec-Skola`, in countries that have listed the words. The more of them the town has within 2 km, the lower the word is, so a school in a larger town has its own name, `CZ-VYS-Zdar-4ZS`. The town alone is offered as one of the last choices, a village earlier. The weights are in [landmarks.js](nodename/landmarks.js), the order in [name.js](nodename/name.js).
+The generator puts the hill first if the node stands on it, `CZ-PLZ-Plzen-Homolka`. A long name of a hill is shortened as on maps, `ZelKopec` for Zelený kopec. Then it offers landmarks within about 600 m by distance and by how well known they are, such as a railway station, a castle, a square or a shopping centre. A Wikipedia article counts, and so does a bus stop named after the place. The part of the town comes before everything that is not close or well known. Companies, restaurants and shops are lower. A name also goes down if it has the same word as one before it or if it is the third one of its kind. Streets come last. A cut name counts for less than a whole one. Of a long famous name the first word can be used, `US-NY-Manhattan-Empire`. A transmitter, a water tower, a church or a school does not need a name on the map if it is within 100 m or the only one around, `CZ-HKK-Chlumec-Skola`, in countries that have listed the words. The more of them the town has within 2 km, the lower the word is, so a school in a larger town has its own name, `CZ-VYS-Zdar-4ZS`. The town alone is one of the last choices because of rule 5, a village comes earlier. The weights are in [landmarks.js](nodename/landmarks.js), the order in [name.js](nodename/name.js).
 
 ## Other nodes
 

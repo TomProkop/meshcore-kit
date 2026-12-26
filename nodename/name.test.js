@@ -32,7 +32,11 @@ test('area by the rules of the country', () => {
   assert.equal(getArea(address, { area: 'iso', areas: { 1040: 'W04' } }).code, 'W04');
   assert.equal(getArea(address, { area: 'postcode' }).code, '1040');
   assert.equal(getArea(address, { area: 'iso' }).code, 'HE');
-  assert.equal(getArea(address, { area: 'ask' }), null);
+  const byMunicipality = { area: 'municipality', areas: { Beek: 'ZAK', Montferland: 'DDM', Groningen: 'GRQ', 'BE-BRU': 'BRU', Nivelles: 'NIV' } };
+  assert.equal(getArea({ village: 'Beek', municipality: 'Montferland' }, byMunicipality).code, 'DDM');
+  assert.equal(getArea({ village: 'Vlagtwedde', municipality: 'Westerwolde', state: 'Groningen' }, byMunicipality), null);
+  assert.equal(getArea({ village: 'Walhain-Saint-Paul', county: 'Nivelles' }, byMunicipality), null);
+  assert.equal(getArea({ town: 'Ixelles - Elsene', region: 'Bruxelles', 'ISO3166-2-lvl4': 'BE-BRU' }, byMunicipality).code, 'BRU');
   assert.equal(getArea({}, { area: 'postcode' }), null);
 });
 
@@ -298,12 +302,10 @@ test('a long town has four letters of each of its first two words', () => {
 });
 
 test('short names of towns from the files of countries', () => {
-  const read = (country, address, around = []) => suggestNames(address, { code: 'XX' }, around, applyRules(byDefault, country, address)).map(label);
-  const byDefault = JSON.parse(fs.readFileSync(path.join(__dirname, '../countries/default.json')));
-  const at = JSON.parse(fs.readFileSync(path.join(__dirname, '../countries/at.json')));
-  assert.deepEqual(read(cz, { town: 'Valašské Meziříčí' }), ['Valmez']);
-  assert.deepEqual(read(at, { town: 'Wiener Neudorf' }), ['WrNeudorf']);
-  assert.deepEqual(read(at, { town: 'Sankt Pölten' }, [spot('station', 'St. Pölten Hauptbahnhof', 90)]), ['StPolten-Hbf', 'StPolten']);
+  const inCountry = (code, address, around = []) => suggestNames(address, { code: 'XX' }, around, applyRules(read('default'), read(code), address)).map(label);
+  assert.deepEqual(inCountry('cz', { town: 'Valašské Meziříčí' }), ['Valmez']);
+  assert.deepEqual(inCountry('at', { town: 'Wiener Neudorf' }), ['WrNeudorf']);
+  assert.deepEqual(inCountry('at', { town: 'Sankt Pölten' }, [spot('station', 'St. Pölten Hauptbahnhof', 90)]), ['StPolten-Hbf', 'StPolten']);
 });
 
 test('the centre of a town is not a village', () => {
@@ -430,7 +432,7 @@ test('countries', () => {
     assert.equal(Boolean(example), own.includes(path.parse(file).name), file);
     assert.match(status, /^(agreed|common|proposed)$/, file);
     assert.match(checked, /^\d{4}-\d\d-\d\d$/, file);
-    assert.match(area ?? 'iso', /^(iso|ask|postcode)$/, file);
+    assert.match(area ?? 'iso', /^(iso|municipality|postcode)$/, file);
     assert.match(String(town), /^(undefined|true|false)$/, file);
     assert.ok((townCut ?? 8) <= (townLength ?? 10), file);
     for (const more of Object.values(overrides)) assert.ok(Object.keys(more).every(key => key in cz || key === 'towns'), file);

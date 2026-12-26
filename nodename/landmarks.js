@@ -45,7 +45,8 @@ function landmarkQuery({ lat, lon }, kinds = []) {
     rel(pivot.here)[name][type=multipolygon];
   )->.inside;.inside out ids;(
     .inside;
-    rel(pivot.here)[name][boundary~"^(administrative|cadastral)$"][admin_level!~"^[1-8]$"];
+    rel(pivot.here)[name][boundary=administrative][admin_level~"^([89]|1[0-9])$"];
+    rel(pivot.here)[name][boundary=cadastral];
     way${around(RADIUS)}[!highway](if: is_closed() && ${notable});
     rel${around(RADIUS)}[type=multipolygon](if: ${notable});
     way${around(RADIUS)}[place=square];
@@ -118,6 +119,7 @@ function readLandmarks({ elements: found }, position, kinds = []) {
     // "hrad Trosky" with the article "cs:Trosky (hrad)" is known as "Trosky".
     const title = tags.wikipedia?.replace(/^\w+:| \(.*\)$/g, '');
     if (title && (tags.natural || tags.historic || tags.tourism === 'attraction')) landmark.knownAs = tags.name?.endsWith(title) ? title : tags.name;
+    if (tags.boundary === 'administrative' && tags.admin_level === '8') return { type: 'municipality', name: tags.name };
     // Borders of the quarter, the most detailed ones have the highest level.
     if (/^(administrative|cadastral)$/.test(tags.boundary)) return { type: 'quarter', name: tags.name, level: Number(tags.admin_level ?? 99) };
     if (SETTLEMENT.test(tags.place)) return { ...landmark, type: 'settlement', isVillage: tags.place === 'village' };

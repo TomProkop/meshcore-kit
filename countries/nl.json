@@ -3,7 +3,7 @@
   "checked": "2026-12-26",
   "source": "https://nodenet.be/instellingen/naam-repeater/",
   "center": [52.2, 5.4],
-  "area": "ask",
+  "area": "municipality",
   "town": false,
   "overrides": {
     "NL-LI": { "areas": { "Bergen": "NIB" } }
@@ -204,7 +204,7 @@
     "Noord-Beveland": "WZE",
     "Noordenveld": "ROD",
     "Noordoostpolder": "EML",
-    "Nuenen, Gerwen en Nederwetten": "NNN",
+    "Nuenen c.a.": "NNN",
     "Nunspeet": "NUN",
     "Oegstgeest": "OGE",
     "Oirschot": "OIH",

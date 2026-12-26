@@ -53,7 +53,10 @@ function isoArea(address) {
 
 // The code of the area by the rules of the country, null if nobody has listed it.
 function getArea(address, rules) {
-  const found = findArea(address, rules.areas);
+  const { municipality = townOf(address) } = address;
+  // The village of Beek is in Montferland, but there is a municipality of Beek too.
+  const isMeant = key => rules.area !== 'municipality' || key === municipality || /^[A-Z]{2}-/.test(key);
+  const found = findArea(address, Object.fromEntries(Object.entries(rules.areas ?? {}).filter(([key]) => isMeant(key))));
   if (found) return found;
   if (rules.area === 'postcode') return address.postcode ? { code: address.postcode } : null;
   return rules.area === 'iso' ? isoArea(address) : null;
@@ -99,8 +102,9 @@ function suggestNames(address, area, landmarks = [], rules = {}) {
     .flatMap(spot => spotNames(here, spot))
     .sort((x, y) => x.cost - y.cost);
 
+  const namesOf = (type, ...found) => clean(here, found).map(name => inTown(here, name)).filter(Boolean).map(name => ({ ...name, from: { type } }));
   // The village of Pernštejn belongs to Nedvědice.
-  const [village] = clean(here, [address.locality ?? (here.isVillage ? near[0]?.name : '')]).map(name => inTown(here, name));
+  const [village] = namesOf('quarter', address.locality ?? (here.isVillage ? near[0]?.name : ''));
   const isHome = !village || near.some(l => l.name === here.home);
   // In a village its name is enough. Out in the fields it says little.
   const isEnough = here.isVillage && (near.length || !landmarks.length);
@@ -111,15 +115,16 @@ function suggestNames(address, area, landmarks = [], rules = {}) {
   const alone = here.isVillage && !here.isInTown && !plain.namesakes ? [{ ...plain, cost: VILLAGE }] : [];
   const spots = vary(here, whole, [...all.filter(n => !n.from.far), ...quarters, ...cutOnes, ...alone]);
 
-  // Streets are among the last ones, only locals know them.
+  // Of two villages with the same name "NovaVes-Kolin" is the one in the district
+  // of Kolín. Streets are among the last ones, only locals know them.
   return unique([
     ...whole,
-    ...spots.filter(n => n.from && isInside(n.from)),
-    ...isEnough && plain.namesakes ? districtNames(here) : [],
+    ...spots.filter(n => isInside(n.from)),
+    ...isEnough && plain.namesakes ? namesOf('district', mainPart(address.district ?? address.county ?? '')) : [],
     isEnough && (isHome ? plain : !village.isCut && village),
     ...spots,
     village,
-    ...clean(here, [address.road]).map(name => inTown(here, name)),
+    ...namesOf('street', address.road),
     plain,
     ...all.filter(n => n.from.far),
   ].filter(n => n && label(n) && slug(n.suffix) !== n.place));
@@ -156,7 +161,7 @@ function findTown(address, area, landmarks, rules) {
   here.front = rules.town || !area ? towns[here.place] ?? shortTown(here.place, rules) : '';
   here.space = MAX_BYTES - nameHead('CZ', area?.code).length;
   here.left = here.space - (here.front ? here.front.length + 1 : 0);
-  here.plain = { place: here.front || cut(main, here.space), suffix: '', town: here.place, namesakes: isArea ? 0 : namesakes[home] };
+  here.plain = { place: here.front || cut(main, here.space), suffix: '', town: here.place, from: { type: part ? 'quarter' : 'town' }, namesakes: isArea ? 0 : namesakes[home] };
   return here;
 }
 
@@ -316,7 +321,7 @@ function quarterName(here, quarter) {
 function vary(here, before, names) {
   const wordsOf = ({ detail, town }) => withoutTown(here, detail ?? town).split(/[^\p{L}]+/u)
     .filter(word => word.length > 3).map(word => slug(word).toLowerCase().slice(0, 5));
-  const rest = names.map(name => ({ name, words: wordsOf(name), type: name.from?.type }));
+  const rest = names.map(name => ({ name, words: wordsOf(name), type: name.from.type }));
   const used = new Set(before.flatMap(wordsOf));
   const kinds = {};
   const sorted = [];
@@ -328,12 +333,6 @@ function vary(here, before, names) {
     if (type !== 'place') kinds[type] = (kinds[type] ?? 0) + 1;
   }
   return sorted;
-}
-
-// Of two villages with the same name, "NovaVes-Kolin" is the one in the district of Kolín.
-function districtNames(here) {
-  const { district, county } = here.address;
-  return clean(here, [district ?? county]).map(name => inTown(here, mainPart(name)));
 }
 
 // "Kačenec II" is no other choice than "Kačenec", nor is "Horákova" after "Horákové". Whole and short names win.
@@ -455,7 +454,7 @@ const levels = text => text.split('-').map(slug).filter(Boolean).join('-');
 const label = ({ place, suffix }) => [slug(place), levels(suffix)].filter(Boolean).join('-');
 
 // The area is left out where nobody has agreed on the codes.
-const nameHead = (country, area) => `${country}-${area ? `${levels(area)}-` : ''}`.toUpperCase();
+const nameHead = (country, area) => `${[country, levels(area ?? '')].filter(Boolean).join('-')}-`.toUpperCase();
 
 function nodeName({ country, area, place, suffix = '' }) {
   const head = nameHead(country, area);

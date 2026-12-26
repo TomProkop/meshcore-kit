@@ -18,6 +18,9 @@ const ORIGIN = {
   school: { cs: 'škola', en: 'school' },
   kindergarten: { cs: 'školka', en: 'kindergarten' },
   stop: { cs: 'zastávka', en: 'stop' },
+  street: { cs: 'ulice', en: 'street' },
+  district: { cs: 'okres', en: 'district' },
+  town: { cs: 'obec', en: 'municipality' },
 };
 
 const $ = id => document.getElementById(id);
@@ -136,9 +139,12 @@ async function findAddress(position) {
 }
 
 async function findPlace(text) {
-  const country = $('country').value && `&countrycodes=${$('country').value}`;
-  const [place] = await nominatim(`search?format=jsonv2&limit=1${country}&q=${encodeURIComponent(text)}`);
-  await pause(1000);
+  const search = async (country = '') => {
+    const [found] = await nominatim(`search?format=jsonv2&limit=1&countrycodes=${country}&q=${encodeURIComponent(text)}`);
+    await pause(1000);
+    return found;
+  };
+  const place = await search($('country').value) ?? await search();
   return place && { lat: Number(place.lat), lon: Number(place.lon) };
 }
 
@@ -185,6 +191,7 @@ async function pick(picked) {
     if (!found.country_code) return showError('failed'); // out at sea
     address = found;
     await selectCountry(found.country_code);
+    if (position !== picked) return;
     rules = applyRules(defaults, country, address);
     updateLink();
   } catch (err) {
@@ -193,9 +200,7 @@ async function pick(picked) {
     return;
   }
 
-  area = getArea(address, rules);
-  $('area').value = area?.code ?? '';
-  $('ask-area').hidden = area !== null;
+  showArea(getArea(address, rules));
   landmarks = [];
   namesakes = {};
   shown = 6;
@@ -207,6 +212,9 @@ async function pick(picked) {
   if (position !== picked) return;
   landmarks = found ?? [];
   showHills();
+  // Nominatim does not say which municipality a village in Belgium belongs to.
+  const municipality = landmarks.find(l => l.type === 'municipality')?.name;
+  if (!area && municipality && rules.area === 'municipality') showArea(getArea({ ...address, municipality }, rules));
   showLoading('unique');
   const same = area?.name ? await inTime(findNamesakes(getNamed(), area.name, picked), 8) : {};
   if (position !== picked) return;
@@ -217,6 +225,12 @@ async function pick(picked) {
     ? { cs: 'Místa v okolí se nepodařilo načíst.', en: 'Nearby places could not be loaded.' }
     : !same && { cs: 'Jedinečnost jména v oblasti se nepodařilo ověřit.', en: 'Could not verify that the name is unique in the area.' };
   suggest();
+}
+
+function showArea(found) {
+  area = found;
+  $('area').value = area?.code ?? '';
+  $('ask-area').hidden = area !== null;
 }
 
 const inTime = (promise, seconds) => Promise.race([promise, new Promise(done => setTimeout(done, seconds * 1000))]);
@@ -230,7 +244,7 @@ function getNames() {
 // The municipality and the hill can have the same name as another one.
 function getNamed() {
   if (!rules.town) return [];
-  return getNames().filter(n => !n.suffix).map(({ town, from }) => from ?? { ...position, name: town, type: 'settlement' });
+  return getNames().filter(n => !n.suffix).map(({ town, from }) => from.name ? from : { ...position, name: town, type: 'settlement' });
 }
 
 // Offers names, but keeps the one that somebody has already chosen.
@@ -249,7 +263,7 @@ function suggest() {
     input.type = 'radio';
     input.name = 'choice';
     input.value = code.textContent = label(name);
-    from.textContent = [name.from?.name ?? name.detail ?? name.town, origin(name.from), repeats(name)].filter(Boolean).join(', ');
+    from.textContent = [origin(name), repeats(name)].filter(Boolean).join(', ');
     option.append(input, code, from);
     input.oninput = () => {
       edited = true;
@@ -258,7 +272,7 @@ function suggest() {
     };
     return option;
   }));
-  const hill = landmarks.find(l => l.below > 20);
+  const hill = landmarks.find(l => l.below > BELOW_SUMMIT && !names.some(({ from }) => from === l));
   $('above').textContent = [hill && {
     cs: `Kopec ${hill.name} je o ${hill.below} m výše, proto není v nabídce.`,
     en: `${hill.name} is ${hill.below} m higher, so it is not offered.`,
@@ -273,14 +287,15 @@ function roomName() {
   return kind() === 'room' && slug(place) ? { place, suffix: '' } : null;
 }
 
-function origin(landmark) {
-  if (!landmark) return '';
-  const { type, name = '', elevation, distance } = landmark;
-  const word = ORIGIN[type] ? translate(ORIGIN[type]) : '';
-  const kind = name.toLowerCase().includes(word) ? '' : word; // Skalní vyhlídka
-  if (type === 'quarter') return kind;
-  if (elevation && type === 'peak') return `${kind} ${distance} m, ${elevation} ${translate({ cs: 'm n. m.', en: 'm a.s.l.' })}`.trim();
-  return distance ? `${kind} ${distance} m`.trim() : translate({ cs: 'v místě', en: 'at the position' });
+const kindOf = type => ORIGIN[type] ? translate(ORIGIN[type]) : '';
+
+// "Harusův kopec, 120 m, 741 m n. m." or "Nedvědice, obec"
+function origin({ from, detail, town }) {
+  const { type, name = detail ?? town, elevation, distance } = from;
+  const kind = name.toLowerCase().includes(kindOf(type)) ? '' : kindOf(type);
+  const away = distance ? `${distance} m` : distance === 0 && translate({ cs: 'v místě', en: 'at the position' });
+  const above = type === 'peak' && elevation && `${elevation} ${translate({ cs: 'm n. m.', en: 'm a.s.l.' })}`;
+  return [name, [kind, away].filter(Boolean).join(' '), above].filter(Boolean).join(', ');
 }
 
 function repeats({ namesakes }) {
@@ -301,7 +316,6 @@ function showHills() {
 }
 
 function render() {
-  const code = $('area').value.trim();
   const place = $('place').value;
   const suffix = $('suffix').value;
   $('named').hidden = !slug(place) || Boolean(rules.example);
@@ -314,20 +328,20 @@ function render() {
   $('choices').hidden = Boolean(rules.example) || !choices.length;
   $('unnamed').hidden = !$('named').hidden || Boolean(rules.example);
   if (!$('unnamed').hidden) $('edit').open = true;
-  $('no-area').hidden = Boolean(code) || $('named').hidden;
+  $('no-area').hidden = Boolean(area) || $('named').hidden;
   $('setup').hidden = document.querySelector('#where .next').hidden = $('named').hidden;
   document.querySelector('#where output').textContent = '';
   if ($('named').hidden) return;
 
-  const name = nodeName({ country: address.country_code, area: code, place, suffix });
+  const name = nodeName({ country: address.country_code, area: area?.code, place, suffix });
   $('name').textContent = document.querySelector('#where output').textContent = name;
   $('copy').className = '';
   const whole = names.find(n => label(n) === label({ place, suffix })) ?? { town: place, detail: suffix };
   // The station has often only the name of the town.
-  const detail = whole.detail && whole.detail === whole.town ? `${translate(ORIGIN[whole.from?.type] ?? {})} ${whole.detail}` : whole.detail;
+  const detail = whole.detail && whole.detail === whole.town ? `${kindOf(whole.from?.type)} ${whole.detail}`.trim() : whole.detail;
   $('meaning').textContent = [address.country, area?.name, whole.town, detail].filter(Boolean).join(' · ');
   $('length').textContent = `${name.length}/${MAX_BYTES}`;
-  $('cut').hidden = name.includes(slug(place));
+  $('cut').hidden = name.endsWith(label({ place, suffix }));
   for (const choice of choices) choice.checked = label({ place, suffix }) === choice.value;
   $('check').hidden = !rules.analyzer;
   $('check').href = `${rules.analyzer}/#/nodes?search=${encodeURIComponent(name)}`;
@@ -489,7 +503,7 @@ $('copy').onclick = () => copy($('copy'), $('name').textContent);
 $('edit').oninput = () => edited = true;
 $('area').oninput = event => {
   event.stopPropagation(); // it is not the name that was edited
-  const code = $('area').value.trim();
+  const code = levels($('area').value);
   area = code ? { code } : null;
   suggest();
 };
