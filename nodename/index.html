@@ -30,13 +30,13 @@
 
 <main>
 <p id="summary">
-  <span lang="cs">Když se repeatery jmenují podle místa, je z cesty zprávy poznat, kudy šla. Generátor navrhne jméno podle polohy a připraví příkazy pro nastavení.</span>
-  <span lang="en">When repeaters are named after places, you can see which way a message went. The generator suggests a name for a MeshCore node from its position and prepares the setup commands.</span>
+  <span lang="cs">Navrhne jméno repeateru podle místa, aby bylo z cesty zprávy poznat, kudy šla.</span>
+  <span lang="en">Suggests a name for a MeshCore repeater by its place, so that you can see which way a message went.</span>
   <a data-about="" href="about.html"><span lang="cs">Jak to funguje</span><span lang="en">How it works</span></a>
 </p>
 
-<section class="step">
-  <h2 id="node"><span lang="cs">Zařízení</span><span lang="en">Node</span></h2>
+<details id="node">
+  <summary><output></output> <span class="link"><span lang="cs">Změnit</span><span lang="en">Change</span></span></summary>
   <div class="row">
     <label for="country"><span lang="cs">Země</span><span lang="en">Country</span></label>
     <select id="country"></select>
@@ -49,7 +49,7 @@
     <span lang="cs">Použijí se obecná pravidla.</span><span lang="en">The general rules apply.</span>
     <a data-about="#add"><span lang="cs">Přidat zemi</span><span lang="en">Add a country</span></a>
   </p>
-  <div class="kinds" role="radiogroup" aria-labelledby="node">
+  <div class="kinds" role="radiogroup">
     <label><input type="radio" name="kind" value="repeater" checked>Repeater</label>
     <label><input type="radio" name="kind" value="room">Room server</label>
     <label><input type="radio" name="kind" value="companion">Companion</label>
@@ -74,20 +74,22 @@
     <p lang="en">The name is a nickname or callsign without a place. Further devices get a number, for example <code>OK1ABC-2</code>.</p>
     <p><a data-guide="companion"><span lang="cs">Návod na companion</span><span lang="en">Companion guide</span></a></p>
   </div>
-</section>
+</details>
 
 <div id="fixed">
-  <section class="step">
-    <h2><span lang="cs">Umístění</span><span lang="en">Location</span></h2>
+  <section>
     <form id="search">
       <label for="position">
-        <span lang="cs">Název místa nebo souřadnice, případně klik do mapy</span>
-        <span lang="en">Place or coordinates, or click the map</span>
+        <span lang="cs">Název místa, souřadnice nebo klik do mapy</span>
+        <span lang="en">Place, coordinates or a click on the map</span>
       </label>
       <input id="position" placeholder="49.5725, 16.0437" enterkeyhint="search">
       <button><span lang="cs">Najít</span><span lang="en">Find</span></button>
-      <button type="button" id="locate"><span lang="cs">Moje poloha</span><span lang="en">My location</span></button>
     </form>
+    <p id="rough" role="alert" hidden>
+      <span lang="cs">Poloha je jen přibližná, přesné místo se vybírá v mapě.</span>
+      <span lang="en">The location is only approximate, the exact place can be chosen on the map.</span>
+    </p>
     <p id="failed" role="alert" hidden>
       <span lang="cs">Místo nebylo nalezeno.</span>
       <span lang="en">Place not found.</span>
@@ -107,30 +109,30 @@
   </section>
 
   <div id="map"></div>
+  <button type="button" id="locate"><span lang="cs">Moje poloha</span><span lang="en">My location</span></button>
 
   <p id="loading" role="status" hidden>
     <span></span>
     <progress></progress>
   </p>
 
-  <section class="step" id="result" hidden>
-    <h2><span lang="cs">Jméno</span><span lang="en">Name</span></h2>
+  <section id="result" hidden>
     <label id="ask-room">
       <span lang="cs">Jméno room serveru (bez vyplnění se použije místo)</span>
       <span lang="en">Name of the room server (the place is used if empty)</span>
       <input id="room" placeholder="Hackerspace" autocomplete="off">
     </label>
     <div id="named">
+      <label for="name"><span lang="cs">Vygenerované jméno</span><span lang="en">Generated name</span></label>
       <output id="name"></output>
-      <ul id="meaning"></ul>
+      <p id="meaning" class="note"></p>
       <button type="button" id="copy"><span lang="cs">Kopírovat jméno</span><span lang="en">Copy the name</span></button>
       <p class="note">
-        <span id="length"></span>
-        <b id="cut">
-          <span lang="cs">Jméno bylo zkráceno, vhodnější je ruční úprava.</span>
-          <span lang="en">The name was cut, editing it by hand is better.</span>
-        </b>
         <a id="check" target="_blank"><span lang="cs">Ověřit, zda není obsazené</span><span lang="en">Check whether it is taken</span></a>
+      </p>
+      <p id="cut" role="alert">
+        <span lang="cs">Jméno bylo zkráceno, vhodnější je ruční úprava.</span>
+        <span lang="en">The name was cut, editing it by hand is better.</span>
       </p>
     </div>
 
@@ -152,7 +154,7 @@
       <span lang="cs">Kód této oblasti zatím nikdo nezapsal, jméno je proto bez něj. Pokud ho okolní repeatery používají, lze ho doplnit v ruční úpravě.</span>
       <span lang="en">Nobody has listed the code of this area yet, so the name is without it. If nearby repeaters use one, it can be added in the manual edit.</span>
     </p>
-    <details id="edit">
+    <details id="edit" class="more">
       <summary><span lang="cs">Ruční úprava</span><span lang="en">Manual edit</span></summary>
       <label id="ask-area">
         <span lang="cs">Kód oblasti, pokud ho okolní repeatery používají</span>
@@ -169,12 +171,15 @@
         <span lang="en">Place in the town</span>
         <input id="suffix" maxlength="16" autocomplete="off">
       </label>
+      <p class="note">
+        <span id="length"></span>
+      </p>
     </details>
   </section>
 
   <div id="setup" hidden>
-    <details class="step">
-      <summary><h2><span lang="cs">Příkazy pro nastavení</span><span lang="en">Setup commands</span></h2></summary>
+    <details class="more">
+      <summary><span lang="cs">Příkazy pro nastavení</span><span lang="en">Setup commands</span></summary>
       <p lang="cs">Příkazy se zadávají po jednom. Zařízení připojené k&nbsp;počítači přes USB se nastavuje na stránce <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> v&nbsp;části Console, vzdálené zařízení v&nbsp;aplikaci MeshCore v&nbsp;části Manage, Command Line.</p>
       <p lang="en">Commands are entered one by one. A node connected to a computer over USB is set up at <a href="https://flasher.meshcore.io">flasher.meshcore.io</a> under Console, a remote node in the MeshCore app under Manage, Command Line.</p>
       <p>

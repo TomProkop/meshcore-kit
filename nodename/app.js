@@ -6,6 +6,10 @@ const STATUS = {
 };
 
 const TITLE = { cs: 'Generátor jmen zařízení MeshCore', en: 'MeshCore node name generator and repeater naming convention' };
+const DESCRIPTION = {
+  cs: 'Když se repeatery jmenují podle místa, je z cesty zprávy poznat, kudy šla. Generátor navrhne jméno podle polohy a připraví příkazy pro nastavení.',
+  en: 'When repeaters are named after places, you can see which way a message went. The generator suggests a name for a MeshCore node from its position and prepares the setup commands.',
+};
 
 const ORIGIN = {
   peak: { cs: 'kopec', en: 'hill' },
@@ -30,14 +34,15 @@ const params = new URLSearchParams(location.search);
 const page = document.documentElement;
 
 const BLUE = { color: '#1d5fae' };
-const CLOSE = 14; // from this zoom a click is accurate enough
+const CLOSE = 14; // from this zoom the places around are apart from each other
 
 // The canvas also takes clicks next to a point, a finger is not accurate.
 const map = L.map('map', { renderer: L.canvas({ tolerance: 8 }) });
 const marker = L.marker([0, 0], { draggable: true, autoPan: true });
-const hint = L.control({ position: 'topright' });
-hint.onAdd = () => L.DomUtil.create('div', 'hint');
-hint.addTo(map);
+const locate = L.control({ position: 'topright' });
+locate.onAdd = () => $('locate');
+locate.addTo(map);
+L.DomEvent.disableClickPropagation($('locate'));
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
   attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -58,7 +63,7 @@ function flag(country) {
 function setLanguage(lang) {
   page.lang = lang;
   document.title = translate(TITLE);
-  document.querySelector('[name=description]').content = document.querySelector(`#summary [lang=${lang}]`).textContent;
+  document.querySelector('[name=description]').content = translate(DESCRIPTION);
   document.querySelector('[rel=canonical]').href = document.querySelector(`[hreflang=${lang}]`).href;
   const names = new Intl.DisplayNames(lang, { type: 'region' });
   for (const option of $('country').options) {
@@ -68,7 +73,7 @@ function setLanguage(lang) {
   }
   for (const link of document.querySelectorAll('[data-about]')) link.href = `about.html?lang=${lang}${link.dataset.about}`;
   showStatus();
-  showHint();
+  showKind();
 }
 
 function showStatus() {
@@ -90,7 +95,6 @@ async function start() {
   for (const code of own) document.querySelector(`#country [value=${code}]`).hidden = true;
   await selectCountry(params.get('country') ?? new Intl.Locale(navigator.language).maximize().region.toLowerCase());
   setLanguage(/^(cs|en)$/.test(params.get('lang')) ? params.get('lang') : rules.lang);
-  showKind(); // a reloaded page remembers the chosen one
   showCountry();
 }
 
@@ -104,6 +108,7 @@ async function selectCountry(code) {
   $('default-rules').hidden = !$('own-rules').hidden;
   $('file').href = `https://github.com/TomProkop/meshcore-kit/blob/master/countries/${code}.json`;
   showStatus();
+  showKind();
   for (const link of document.querySelectorAll('[data-guide]')) {
     link.href = rules.guides?.[link.dataset.guide] ?? '';
     (link.closest('p:not(.note)') ?? link).hidden = !rules.guides?.[link.dataset.guide];
@@ -184,7 +189,7 @@ const STEPS = {
 
 function showLoading(step) {
   $('loading').firstElementChild.textContent = translate(STEPS[step]);
-  for (const id of ['result', 'setup', 'failed', 'offline', 'denied', 'unlocated']) $(id).hidden = true;
+  for (const id of ['result', 'setup', 'rough', 'failed', 'offline', 'denied', 'unlocated']) $(id).hidden = true;
   $('loading').hidden = false;
 }
 
@@ -199,7 +204,6 @@ async function pick(picked) {
   shifted = shift(picked);
   marker.setLatLng(picked).addTo(map);
   map.panInside(picked, { padding: [80, 80] });
-  showHint();
   showLoading('town');
   places.clearLayers();
   const nearby = findLandmarks(picked, Object.keys(defaults.words));
@@ -245,7 +249,7 @@ async function pick(picked) {
     ? { cs: 'Místa v okolí se nepodařilo načíst.', en: 'Nearby places could not be loaded.' }
     : !same && { cs: 'Jedinečnost jména v oblasti se nepodařilo ověřit.', en: 'Could not verify that the name is unique in the area.' };
   suggest();
-  document.querySelector('#result h2').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); // on a phone it is below the map
+  $('copy').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); // on a phone it is below the map
 }
 
 function showArea(found) {
@@ -342,16 +346,10 @@ function use({ place, suffix }) {
   render();
 }
 
-// The offered places can be chosen in the map too. Hills around are there also when they are not offered.
+// The offered places can be chosen in the map too.
 function showPlaces(chosen) {
   places.clearLayers();
-  L.circle(position, { ...BLUE, radius: RADIUS, weight: 1, fill: false, interactive: false }).addTo(places);
   const offered = rules.example ? [] : names.slice(0, shown).filter(({ from }) => from.lat);
-  const hills = landmarks.filter(l => l.type === 'peak' && !offered.some(({ from }) => from === l));
-  for (const { name, elevation, lat, lon } of hills.slice(0, 8)) {
-    L.circleMarker([lat, lon], { radius: 3, color: '#586273', interactive: false }).addTo(places)
-      .bindTooltip(document.createTextNode(elevation ? `${name} ${elevation} m` : name), { permanent: true, direction: 'top' });
-  }
   for (const name of offered) {
     const { lat, lon } = name.from;
     const isChosen = label(name) === chosen;
@@ -386,14 +384,7 @@ function render() {
   const whole = names.find(n => label(n) === label({ place, suffix })) ?? { town: place, detail: suffix };
   // The station has often only the name of the town.
   const detail = whole.detail && whole.detail === whole.town ? `${kindOf(whole.from?.type)} ${whole.detail}`.trim() : whole.detail;
-  const head = nameHead(address.country_code, area?.code);
-  const [town, ...rest] = name.slice(head.length).split('-');
-  $('meaning').replaceChildren(
-    part(address.country_code.toUpperCase(), address.country),
-    ...area ? [part(levels(area.code).toUpperCase(), area.name)] : [],
-    part(town, whole.town),
-    ...rest.length ? [part(rest.join('-'), detail)] : [],
-  );
+  $('meaning').textContent = [address.country, area?.name, whole.town, detail].filter(Boolean).join(' · ');
   $('length').textContent = translate({ cs: `${name.length} z ${MAX_BYTES} znaků.`, en: `${name.length} of ${MAX_BYTES} characters.` });
   $('cut').hidden = name.endsWith(label({ place, suffix }));
   for (const choice of choices) choice.checked = label({ place, suffix }) === choice.value;
@@ -404,15 +395,10 @@ function render() {
   $('steps').replaceChildren(...(rules.steps ?? []).map(step => showStep(step, name)));
 }
 
-function part(text, meaning = '') {
-  const item = document.createElement('li');
-  const code = document.createElement('code');
-  code.textContent = text;
-  item.append(code, meaning);
-  return item;
-}
-
 function showKind() {
+  const [country] = $('country').selectedOptions;
+  const chosen = document.querySelector('[name=kind]:checked').parentElement.textContent;
+  document.querySelector('#node output').textContent = `${chosen}, ${country.text}`;
   $('fixed').hidden = $('map').inert = kind() === 'companion';
   for (const text of document.querySelectorAll('[data-kind]')) text.hidden = text.dataset.kind !== kind();
   map.invalidateSize();
@@ -458,11 +444,9 @@ async function copy(button, text) {
 function showStep({ title, text, links = [] }, name) {
   const fill = s => s.replaceAll('{name}', name.toLowerCase());
   const step = document.createElement('details');
-  step.className = 'step';
-  const heading = document.createElement('h2');
+  step.className = 'more';
   const summary = document.createElement('summary');
-  heading.textContent = translate(title);
-  summary.append(heading);
+  summary.textContent = translate(title);
   const paragraph = document.createElement('p');
   paragraph.textContent = fill(translate(text));
   const anchors = links.map(link => {
@@ -481,27 +465,16 @@ function goTo(there) {
   pick(there);
 }
 
-function showHint() {
-  hint.getContainer().textContent = translate(map.getZoom() < CLOSE
-    ? { cs: 'Kliknutí mapu přiblíží', en: 'Click to zoom in' }
-    : position
-      ? { cs: 'Špendlík lze přetáhnout', en: 'The pin can be moved' }
-      : { cs: 'Kliknutí vybere polohu', en: 'Click to choose the position' });
-}
-
-// On a map of the whole country a click can be kilometres away, so it only zooms in.
-function clickMap(latlng) {
-  if (map.getZoom() < CLOSE) return map.setView(latlng, Math.min(map.getZoom() + 4, CLOSE + 1));
-  const { lat, lng } = latlng.wrap();
-  pick({ lat, lon: lng });
-}
-
+// A click always moves the pin. The first of a double click waits, that one only zooms.
 map.on('click', ({ latlng }) => {
   clearTimeout(click);
-  click = setTimeout(clickMap, 300, latlng);
+  click = setTimeout(() => {
+    const { lat, lng } = latlng.wrap();
+    if (map.getZoom() < CLOSE) goTo({ lat, lon: lng });
+    else pick({ lat, lon: lng });
+  }, 250);
 });
 map.on('dblclick', () => clearTimeout(click));
-map.on('zoomend', showHint);
 marker.on('dragend', () => {
   const { lat, lng } = marker.getLatLng().wrap();
   pick({ lat, lon: lng });
@@ -543,8 +516,7 @@ $('locate').onclick = () => {
     if (mine !== turn) return;
     const there = { lat: coords.latitude, lon: coords.longitude };
     if (coords.accuracy <= RADIUS) return goTo(there);
-    // A phone can give only an approximate position, the exact one is up to the user.
-    $('loading').hidden = true;
+    showError('rough'); // a phone may give only this
     map.fitBounds(L.latLng(there).toBounds(2 * coords.accuracy));
   }, error => {
     if (mine === turn) showError(error.code === error.PERMISSION_DENIED ? 'denied' : 'unlocated');

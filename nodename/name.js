@@ -547,6 +547,7 @@ function slug(text) {
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .replace(/(?<=[A-Za-z])['’](?=s(?![A-Za-z]))/g, '') // Arthur's Seat
+    .replace(/(?<=\d)(?=[A-Z][a-z]{2})/g, ' ') // 3Nadvori is made of two words
     .split(/[^A-Za-z0-9]+/)
     .filter(Boolean)
     .map((word, i, words) => /\d/.test(word) && !/^[A-Za-z][a-z]{2,}\d+$/.test(word) || /^([A-Z]{1,3}|[B-DF-HJ-NP-TV-XZ]+)$/.test(word) && i === words.length - 1

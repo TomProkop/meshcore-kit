@@ -606,6 +606,7 @@ test('slug', () => {
   assert.equal(slug('Łódź / Süd 🐓'), 'LodzSud');
   assert.equal(slug('BLUCINA'), slug('blucina'));
   assert.equal(slug('VUT fsi 2'), 'VutFsi2');
+  assert.equal(slug(slug('3. nádvoří')), '3Nadvori');
   assert.equal(slug('náměstí OSN'), 'NamestiOSN');
 });
 
