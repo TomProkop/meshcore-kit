@@ -1,0 +1,155 @@
+{
+  "language": "Čeština",
+  "title": "Generátor jmen zařízení MeshCore",
+  "description": "Když se repeatery jmenují podle místa, je z cesty zprávy poznat, kudy šla. Generátor navrhne jméno podle polohy a připraví příkazy pro nastavení.",
+  "name": "Generátor jmen zařízení",
+  "summary": "Navrhne jméno repeateru podle místa, aby bylo z cesty zprávy poznat, kudy šla. [Jak to funguje](#about)",
+  "privacy": "Zadaná poloha se odesílá službám Nominatim a Overpass, u kopců i Terrain Tiles.",
+  "close": "Zavřít",
+  "copy": "Kopírovat",
+  "copied": "Zkopírováno",
+  "notCopied": "Kopírování není povoleno",
+  "settings": {
+    "title": "Nastavení",
+    "first": "Země a jazyk",
+    "note": "Podle země se řídí tvar jména a kódy oblastí.",
+    "country": "Země",
+    "otherCountry": "Jiná země",
+    "language": "Jazyk stránky",
+    "continue": "Pokračovat",
+    "add": "Přidat zemi nebo jazyk",
+    "rules": "Pravidla",
+    "edit": "Upravit pravidla: {country}",
+    "source": "Zdroj pravidel: {status}",
+    "general": "Obecná pravidla",
+    "code": "Zdrojový kód"
+  },
+  "status": {
+    "agreed": "schváleno místní komunitou",
+    "common": "běžně používané",
+    "proposed": "návrh"
+  },
+  "node": {
+    "label": "Zařízení",
+    "repeater": "Přijímá zprávy a posílá je dál, zvětšuje dosah sítě.",
+    "room": "Chatovací místnost s historií zpráv.",
+    "glossary": "Slovníček pojmů"
+  },
+  "search": {
+    "label": "Název místa, souřadnice nebo klik do mapy",
+    "find": "Najít",
+    "here": "Moje poloha"
+  },
+  "loading": {
+    "here": "Zjišťování polohy zařízení",
+    "place": "Vyhledávání zadaného místa",
+    "town": "Zjišťování obce",
+    "nearby": "Vyhledávání známých míst do {radius} m",
+    "unique": "Ověřování, zda se jméno v oblasti neopakuje"
+  },
+  "error": {
+    "rough": "Poloha je jen přibližná, přesné místo se vybírá v mapě.",
+    "failed": "Místo nebylo nalezeno.",
+    "offline": "Server OpenStreetMap neodpovídá. Zkuste to prosím za chvíli znovu.",
+    "denied": "Přístup k poloze není povolen. Povoluje se v nastavení telefonu nebo prohlížeče.",
+    "unlocated": "Polohu zařízení se nepodařilo zjistit."
+  },
+  "result": {
+    "label": "Vygenerované jméno",
+    "copy": "Kopírovat jméno",
+    "check": "Ověřit, zda není obsazené",
+    "cut": "Jméno bylo zkráceno, vhodnější je ruční úprava.",
+    "room": "Jméno room serveru (bez vyplnění se použije místo)",
+    "example": "V této zemi se používá jiný formát, například `{example}`. [Popis formátu]({source})",
+    "unnamed": "V okolí není v mapě žádný název zapsaný latinkou. Jméno lze zadat ručně.",
+    "noArea": "Kód této oblasti zatím nikdo nezapsal, jméno je proto bez něj. Pokud ho okolní repeatery používají, lze ho doplnit v ruční úpravě."
+  },
+  "choices": {
+    "label": "Výběr jména",
+    "more": "Zobrazit další ({count})",
+    "here": "v místě",
+    "height": "{height} m n. m.",
+    "repeats": "v oblasti další {count}×",
+    "higher": "Kopec {name} je o {height} m výše, proto není v nabídce.",
+    "unsure": "Tento návrh je méně jistý. Pokud se tam používá jiný název, lze ho zadat v ruční úpravě.",
+    "noNearby": "Místa v okolí se nepodařilo načíst.",
+    "noUnique": "Jedinečnost jména v oblasti se nepodařilo ověřit."
+  },
+  "origin": {
+    "peak": "kopec",
+    "quarter": "část obce",
+    "water": "voda",
+    "rock": "skála",
+    "view": "vyhlídka",
+    "tower": "věž",
+    "station": "stanice",
+    "airport": "letiště",
+    "school": "škola",
+    "kindergarten": "školka",
+    "stop": "zastávka",
+    "street": "ulice",
+    "district": "okres",
+    "town": "obec",
+    "side": "poloha v obci"
+  },
+  "edit": {
+    "title": "Ruční úprava",
+    "area": "Kód oblasti, pokud ho okolní repeatery používají",
+    "place": "Obec, čtvrť nebo známé místo",
+    "suffix": "Místo v obci",
+    "length": "{length} z {max} znaků."
+  },
+  "commands": {
+    "title": "Příkazy pro nastavení",
+    "how": "Příkazy se zadávají po jednom. Zařízení připojené k počítači přes USB se nastavuje na stránce [flasher.meshcore.io](https://flasher.meshcore.io) v části Console, vzdálené zařízení v aplikaci MeshCore v části Manage, Command Line.",
+    "flasher": "Repeater lze nastavit také přes [komunitní flasher]({url}).",
+    "guide": "Návod na repeater",
+    "exact": "Zveřejnit přesnou polohu",
+    "shifted": "Zveřejnit polohu posunutou asi o 200 m",
+    "name": "jméno",
+    "lat": "zeměpisná šířka",
+    "lon": "zeměpisná délka",
+    "region": "přidá region {region}",
+    "save": "uloží regiony",
+    "regions": "Regiony určují, které zprávy repeater přepošle dál. Firmware starší než 1.15 vyžaduje pro každý region také příkaz `region allowf` s názvem regionu."
+  },
+  "about": {
+    "title": "Jak to funguje",
+    "why": {
+      "title": "Proč nástroj existuje",
+      "text": [
+        "Na Slovensku, v Maďarsku, Rakousku a Slovinsku začíná kódem země více než 90 % repeaterů, v Česku 4 %. Ze jména `Repeater 2` nikdo nepozná, kde zařízení je. Cílem je společný tvar jmen, kterému porozumí i lidé v sousední zemi.",
+        "V aplikaci je u zprávy vidět, přes které repeatery prošla. Příklad skutečné cesty se jmény z generátoru, z Beskyd do Šumperka, 179 km:"
+      ],
+      "time": "Čas",
+      "type": "Typ",
+      "path": "Cesta"
+    },
+    "how": {
+      "title": "Jak jméno vzniká",
+      "text": [
+        "Jméno tvoří země, oblast, obec a místo. Začátek je pro všechna zařízení v obci stejný, proto `CZ-JMK-Brno-` vyhledá v seznamu ta brněnská. České kódy oblastí odpovídají [regionům MeshCore](https://meshcore.cz/reference:regiony).",
+        "Názvy pocházejí z OpenStreetMap. Přednost má kopec, na kterém zařízení stojí, potom známá místa do 600 m, část obce a nakonec ulice. Mimo obce stačí samotný kopec, přehrada nebo hrad, například `CZ-LBK-Trosky`. Dlouhé názvy obcí se zkracují, `HavlBrod` nebo `Valmez`. Místa vybírá [landmarks.js]({repository}/blob/master/nodename/landmarks.js), jméno skládá [name.js]({repository}/blob/master/nodename/name.js).",
+        "Pravidla jsou doporučená a jméno nemá vliv na routování zpráv. [Úplná pravidla]({repository}/blob/master/naming.md) (anglicky)"
+      ]
+    },
+    "add": {
+      "title": "Jak přidat zemi, oblast nebo jazyk",
+      "text": [
+        "Všechno je v repozitáři na [GitHubu]({repository}) pod licencí MIT a úpravy může navrhnout kdokoli."
+      ],
+      "files": [
+        ["Země nebo oblast", "[Formulář]({repository}/issues/new?template=country.yml), nebo soubor země v [`countries`]({repository}/tree/master/countries). Obsahuje kódy oblastí, zkrácené názvy obcí, odkazy na návody a regiony. Význam položek popisuje [README]({repository}/blob/master/countries/README.md) (anglicky)."],
+        ["Slova ve jménech", "Kostel, vysílač nebo světové strany mají pro každý jazyk soubor v [`countries/words`]({repository}/tree/master/countries/words)."],
+        ["Jazyk stránky", "Stačí přeložit jeden soubor v [`nodename/texts`]({repository}/tree/master/nodename/texts), do nabídky se přidá sám."],
+        ["Jiný nástroj", "Generátor lze použít i bez této stránky, [příklad kódu]({repository}#in-other-tools)."]
+      ]
+    },
+    "data": {
+      "title": "Zdroje dat",
+      "text": [
+        "Názvy jsou z OpenStreetMap, výšky z [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/). Zadaná poloha se odesílá službám Nominatim a Overpass, u kopců i Terrain Tiles."
+      ]
+    }
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "language": "English",
+  "title": "MeshCore node name generator and repeater naming convention",
+  "description": "When repeaters are named after places, you can see which way a message went. The generator suggests a name for a MeshCore node from its position and prepares the setup commands.",
+  "name": "Node name generator",
+  "summary": "Suggests a name for a MeshCore repeater by its place, so that you can see which way a message went. [How it works](#about)",
+  "privacy": "The position is sent to Nominatim and Overpass, near hills also to Terrain Tiles.",
+  "close": "Close",
+  "copy": "Copy",
+  "copied": "Copied",
+  "notCopied": "Copying is not allowed",
+  "settings": {
+    "title": "Settings",
+    "first": "Country and language",
+    "note": "The country determines the format of the name and the area codes.",
+    "country": "Country",
+    "otherCountry": "Other country",
+    "language": "Language of the page",
+    "continue": "Continue",
+    "add": "Add a country or language",
+    "rules": "Rules",
+    "edit": "Edit the rules: {country}",
+    "source": "Source of the rules: {status}",
+    "general": "General rules",
+    "code": "Source code"
+  },
+  "status": {
+    "agreed": "agreed by the local community",
+    "common": "commonly used",
+    "proposed": "proposal"
+  },
+  "node": {
+    "label": "Node type",
+    "repeater": "Relays messages and extends the range of the network.",
+    "room": "A chat room with message history.",
+    "glossary": "Glossary"
+  },
+  "search": {
+    "label": "Place, coordinates or a click on the map",
+    "find": "Find",
+    "here": "My location"
+  },
+  "loading": {
+    "here": "Finding the position of the device",
+    "place": "Searching for the place",
+    "town": "Finding the town",
+    "nearby": "Searching for known places within {radius} m",
+    "unique": "Checking that the name is unique in the area"
+  },
+  "error": {
+    "rough": "The location is only approximate, the exact place can be chosen on the map.",
+    "failed": "Place not found.",
+    "offline": "The OpenStreetMap server does not respond. Please try again in a while.",
+    "denied": "Access to the location is not allowed. It can be allowed in the settings of the phone or browser.",
+    "unlocated": "The location of the device could not be determined."
+  },
+  "result": {
+    "label": "Generated name",
+    "copy": "Copy the name",
+    "check": "Check whether it is taken",
+    "cut": "The name was cut, editing it by hand is better.",
+    "room": "Name of the room server (the place is used if empty)",
+    "example": "This country uses a different format, for example `{example}`. [Description]({source})",
+    "unnamed": "The map has no name in Latin letters around here. It can be entered by hand.",
+    "noArea": "Nobody has listed the code of this area yet, so the name is without it. If nearby repeaters use one, it can be added in the manual edit."
+  },
+  "choices": {
+    "label": "Choose a name",
+    "more": "Show more ({count})",
+    "here": "at the position",
+    "height": "{height} m a.s.l.",
+    "repeats": "{count} more in the area",
+    "higher": "{name} is {height} m higher, so it is not offered.",
+    "unsure": "This suggestion is less certain. If people there use another name, enter it in the manual edit.",
+    "noNearby": "Nearby places could not be loaded.",
+    "noUnique": "Could not verify that the name is unique in the area."
+  },
+  "origin": {
+    "peak": "hill",
+    "quarter": "part of the town",
+    "water": "water",
+    "rock": "rock",
+    "view": "viewpoint",
+    "tower": "tower",
+    "station": "station",
+    "airport": "airfield",
+    "school": "school",
+    "kindergarten": "kindergarten",
+    "stop": "stop",
+    "street": "street",
+    "district": "district",
+    "town": "municipality",
+    "side": "position in the town"
+  },
+  "edit": {
+    "title": "Manual edit",
+    "area": "Area code, if nearby repeaters use one",
+    "place": "Town, quarter or known place",
+    "suffix": "Place in the town",
+    "length": "{length} of {max} characters."
+  },
+  "commands": {
+    "title": "Setup commands",
+    "how": "Commands are entered one by one. A node connected to a computer over USB is set up at [flasher.meshcore.io](https://flasher.meshcore.io) under Console, a remote node in the MeshCore app under Manage, Command Line.",
+    "flasher": "A repeater can also be set up with the [community flasher]({url}).",
+    "guide": "Repeater guide",
+    "exact": "Publish the exact position",
+    "shifted": "Publish a position moved by about 200 m",
+    "name": "name",
+    "lat": "latitude",
+    "lon": "longitude",
+    "region": "adds the region {region}",
+    "save": "saves the regions",
+    "regions": "Regions determine which messages the repeater relays. Firmware older than 1.15 also needs `region allowf` with the name of each region."
+  },
+  "about": {
+    "title": "How it works",
+    "why": {
+      "title": "Why this tool exists",
+      "text": [
+        "In Slovakia, Hungary, Austria and Slovenia more than 90 % of the repeaters have names that start with the country code, in Czechia 4 %. Nobody can tell where `Repeater 2` is. The aim is a common naming convention that people in the next country understand too.",
+        "In the app every message shows the repeaters it went through. An example of a real path with names from the generator, 179 km through the Czech mountains:"
+      ],
+      "time": "Time",
+      "type": "Type",
+      "path": "Path"
+    },
+    "how": {
+      "title": "How a name is made",
+      "text": [
+        "A name consists of the country, the area, the town and a place. The beginning is the same for all nodes in a town, so `CZ-JMK-Brno-` finds those in Brno. Where the local community has its own codes of areas, they are used.",
+        "The places come from OpenStreetMap. The hill on which the node stands goes first, then well known places within 600 m, the part of the town and streets at the end. Outside towns a hill, a lake or a castle is enough, for example `CZ-LBK-Trosky`. Long names of towns are shortened, `HavlBrod` for Havlíčkův Brod. The places are chosen in [landmarks.js]({repository}/blob/master/nodename/landmarks.js), the name is put together in [name.js]({repository}/blob/master/nodename/name.js).",
+        "The rules are a recommendation and the name does not affect routing. [Full rules]({repository}/blob/master/naming.md)"
+      ]
+    },
+    "add": {
+      "title": "How to add a country, area or language",
+      "text": [
+        "Everything is in the repository on [GitHub]({repository}) under the MIT licence and anybody can suggest changes."
+      ],
+      "files": [
+        ["Country or area", "A [form]({repository}/issues/new?template=country.yml), or the file of the country in [`countries`]({repository}/tree/master/countries). It contains the codes of areas, short names of towns, links to guides and regions. The keys are described in the [README]({repository}/blob/master/countries/README.md)."],
+        ["Words in names", "Church, mast or the sides of a town have a file for each language in [`countries/words`]({repository}/tree/master/countries/words)."],
+        ["Language of the page", "It is enough to translate one file in [`nodename/texts`]({repository}/tree/master/nodename/texts), it gets into the menu by itself."],
+        ["Another tool", "The generator can be used without this page, [example of the code]({repository}#in-other-tools)."]
+      ]
+    },
+    "data": {
+      "title": "Sources of data",
+      "text": [
+        "Names come from OpenStreetMap, heights from [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/). The position is sent to Nominatim and Overpass, near hills also to Terrain Tiles."
+      ]
+    }
+  }
+}

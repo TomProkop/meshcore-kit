@@ -1,9 +1,9 @@
-const test = require('node:test');
-const assert = require('node:assert');
-const fs = require('node:fs');
-const path = require('node:path');
-const { applyRules, languageOf, getArea, findArea, isoArea, joinAddress, suggestNames, slug, label, nodeName, parsePosition } = require('./name.js');
-const { KINDS, isLatin, readLandmarks, countNamesakes } = require('./landmarks.js');
+import test from 'node:test';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import path from 'node:path';
+import { applyRules, languageOf, getArea, findArea, isoArea, joinAddress, suggestNames, slug, label, nodeName, parsePosition } from './name.js';
+import { KINDS, isLatin, readLandmarks, countNamesakes } from './landmarks.js';
 
 const zdar = {
   suburb: 'Žďár nad Sázavou 6', town: 'Žďár nad Sázavou',
@@ -42,7 +42,7 @@ test('area by the rules of the country', () => {
 
 const vysocina = { code: 'VYS', name: 'Kraj Vysočina' };
 const prague = { code: 'PHA', name: 'Praha' };
-const read = file => JSON.parse(fs.readFileSync(path.join(__dirname, '../countries', `${file}.json`)));
+const read = file => JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../countries', `${file}.json`)));
 function rulesOf(code, address = {}) {
   const country = read(code);
   const language = languageOf(country, { country_code: code, ...address });
@@ -501,7 +501,7 @@ function checkSides(sides, file) {
 
 test('languages', () => {
   const { languages } = read('index');
-  assert.deepEqual(fs.readdirSync(path.join(__dirname, '../countries/words')).sort(), languages.map(language => `${language}.json`));
+  assert.deepEqual(fs.readdirSync(path.join(import.meta.dirname, '../countries/words')).sort(), languages.map(language => `${language}.json`));
   for (const language of languages) {
     const { words, sides, letters = {}, ...rest } = read(`words/${language}`);
     assert.deepEqual(rest, {}, language);
@@ -544,7 +544,7 @@ test('Croatia', () => {
 });
 
 test('countries', () => {
-  const dir = path.join(__dirname, '../countries');
+  const dir = path.join(import.meta.dirname, '../countries');
   const files = fs.readdirSync(dir).filter(f => !['README.md', 'index.json', 'default.json', 'communities.json', 'words'].includes(f));
   const { offered, own, languages } = read('index');
   assert.deepEqual([...offered, ...own].map(c => `${c}.json`).sort(), files.sort());

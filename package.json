@@ -1,0 +1,20 @@
+{
+  "name": "meshcore-kit",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "test": "node --test",
+    "build": "vite build && cp nodename/name.js nodename/landmarks.js _site/nodename && cp -r index.html robots.txt sitemap.xml countries _site"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.4.0",
+    "vite": "^8.4.6"
+  }
+}

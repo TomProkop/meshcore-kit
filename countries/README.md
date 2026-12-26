@@ -33,10 +33,10 @@ These four are required, the rest is optional.
 | `replaceIfLong` | words replaced only if the name would be too long, `Hauptbahnhof` with `Hbf`, `vysílač` with `Věž` |
 | `words`, `sides` | only what differs from the file of the language. An empty word switches the tag off. |
 | `example` | a name in a format this tool cannot make |
-| `lang` | language of the page, `cs` or `en` |
+| `lang` | language of the page, one of [nodename/texts](../nodename/texts) |
 | `localLanguage` | language of the words, if it is not the main one of the country. [ch.json](ch.json) has it in `overrides` for the French and Italian cantons. |
 | `analyzer` | a CoreScope analyzer to check whether a name is taken |
-| `guides` | links for `repeater`, `companion`, a `glossary` and a `flasher` that can also configure the node |
+| `guides` | links for `repeater`, a `glossary` and a `flasher` that can also configure the node |
 | `regions` | each item becomes a `region put` command, `{area}` is the code from `areas` |
 | `steps` | further steps for the country, texts by language. `{name}` is the name in lower case. |
 

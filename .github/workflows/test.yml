@@ -7,4 +7,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: node --test
+      - run: npm ci
+      - run: npm test
+      - run: npm run build

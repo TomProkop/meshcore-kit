@@ -3,7 +3,7 @@ name: pages
 on:
   push:
     branches: [master]
-    paths: [index.html, robots.txt, sitemap.xml, nodename/**, countries/**]
+    paths: [index.html, robots.txt, sitemap.xml, nodename/**, countries/**, package*.json, vite.config.js]
   workflow_dispatch:
 
 permissions:
@@ -19,10 +19,9 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}nodename/
     steps:
       - uses: actions/checkout@v7
-      - run: node --test
-      - run: mkdir _site && cp -r index.html robots.txt sitemap.xml nodename countries _site/
-      # Scripts stay in caches for hours, a new page must not get the old ones.
-      - run: sed -i -E 's/"(\w+\.(js|css))"/"\1?'$GITHUB_SHA'"/' _site/nodename/*.html
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
       - uses: actions/upload-pages-artifact@v5
       - id: deploy
         uses: actions/deploy-pages@v5

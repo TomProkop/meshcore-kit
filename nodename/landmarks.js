@@ -276,4 +276,4 @@ async function findNamesakes(places, area, position) {
   return found && countNamesakes(found, places);
 }
 
-if (typeof module !== 'undefined') module.exports = { KINDS, isLatin, readLandmarks, countNamesakes };
+export { RADIUS, KINDS, isLatin, readLandmarks, countNamesakes, findLandmarks, findNamesakes };

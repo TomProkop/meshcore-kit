@@ -10,9 +10,12 @@ Notes: [routing between countries](transit.md), [the Czech community](community.
 
 ## In other tools
 
-[name.js](nodename/name.js) and [landmarks.js](nodename/landmarks.js) run in a browser without dependencies or keys, load them with `<script>`. `defaults` and `country` are files from [countries](countries), `words` is the file of `languageOf(country, address)` from [countries/words](countries/words) or `{}` if it has none, `border` and `detail` are addresses from Nominatim with `accept-language=und` and `zoom` 10 and 17, with `en` where the country does not use Latin letters.
+[name.js](nodename/name.js) and [landmarks.js](nodename/landmarks.js) are JavaScript modules without dependencies or keys, they run in a browser. `defaults` and `country` are files from [countries](countries), `words` is the file of `languageOf(country, address)` from [countries/words](countries/words) or `{}` if it has none, `border` and `detail` are addresses from Nominatim with `accept-language=und` and `zoom` 10 and 17, with `en` where the country does not use Latin letters.
 
 ```js
+import { applyRules, getArea, joinAddress, nodeName, suggestNames } from 'https://mesh.prokopus.com/nodename/name.js';
+import { findLandmarks } from 'https://mesh.prokopus.com/nodename/landmarks.js';
+
 const address = joinAddress(border, detail);
 const rules = applyRules(applyRules(defaults, words), country, address);
 const area = getArea(address, rules); // null if nobody has listed the code
@@ -21,8 +24,8 @@ const [best] = suggestNames(address, area, landmarks ?? [], rules);
 nodeName({ country: 'CZ', area: area?.code, ...best }); // CZ-PHA-Chodov-Tvrz
 ```
 
-Run the page with `python3 -m http.server` and open `/nodename/`. Test with `node --test`.
+The page is in React. `npm install` and `npm run dev` start it, `npm test` runs the tests. Texts are in [nodename/texts](nodename/texts), one file for each language.
 
 ## Licence
 
-[MIT](LICENSE). The codes of Swedish municipalities come from the [Swedish convention](https://github.com/MrBengt666/Meshcore-naming-convention-in-Sweden) under CC BY-SA 4.0. Most European groups in [communities.json](countries/communities.json) come from [meshcore-info.eu](https://meshcore-info.eu) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The logo belongs to the [MeshCore](https://github.com/meshcore-dev/MeshCore) project, the [file](nodename/meshcore.svg) comes unchanged from [selfh.st/icons](https://github.com/selfhst/icons) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The GitHub icon is from [Octicons](https://github.com/primer/octicons) under MIT. Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+[MIT](LICENSE). The codes of Swedish municipalities come from the [Swedish convention](https://github.com/MrBengt666/Meshcore-naming-convention-in-Sweden) under CC BY-SA 4.0. Most European groups in [communities.json](countries/communities.json) come from [meshcore-info.eu](https://meshcore-info.eu) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The logo belongs to the [MeshCore](https://github.com/meshcore-dev/MeshCore) project, the [file](nodename/public/meshcore.svg) comes unchanged from [selfh.st/icons](https://github.com/selfhst/icons) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The GitHub icon is from [Octicons](https://github.com/primer/octicons) under MIT. Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.

@@ -7,7 +7,6 @@
   "analyzer": "https://analyzer.meshcore.cz",
   "guides": {
     "repeater": "https://meshcore.cz/navody:repeater",
-    "companion": "https://meshcore.cz/navody:companion",
     "flasher": "https://tools.meshcore.cz/flasher",
     "glossary": "https://meshcore.cz/zacinam:pojmy"
   },
