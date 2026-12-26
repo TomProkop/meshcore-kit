@@ -26,7 +26,8 @@
     "castle_type=defensive": "Hrad",
     "castle_type=stately": "Kaštieľ",
     "building=church": "Kostol",
-    "building=chapel": "Kaplnka"
+    "building=chapel": "Kaplnka",
+    "amenity=school": "Škola"
   },
   "areas": {
     "okres Banská Bystrica": "BB",

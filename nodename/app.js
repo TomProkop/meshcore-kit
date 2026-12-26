@@ -14,6 +14,7 @@ const ORIGIN = {
   tower: { cs: 'věž', en: 'tower' },
   station: { cs: 'stanice', en: 'station' },
   school: { cs: 'škola', en: 'school' },
+  kindergarten: { cs: 'školka', en: 'kindergarten' },
   stop: { cs: 'zastávka', en: 'stop' },
 };
 

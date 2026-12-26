@@ -15,7 +15,8 @@ const KINDS = {
   tower: { weight: .5, tags: { man_made: ['tower', 'water_tower', 'communications_tower', 'mast', 'observatory', 'windmill'] } },
   square: { weight: .5, tags: { place: ['square'] } },
   artwork: { weight: 6, tags: { tourism: ['artwork'], historic: ['memorial'] } },
-  school: { weight: 2, tags: { amenity: ['school', 'kindergarten'] } },
+  school: { weight: 2, tags: { amenity: ['school'] } },
+  kindergarten: { weight: 4, tags: { amenity: ['kindergarten'] } },
   station: { weight: .5, tags: { railway: ['station', 'halt'] } },
   stop: { weight: 2, tags: { highway: ['bus_stop'], railway: ['tram_stop'] } },
 };
@@ -32,6 +33,7 @@ const BUSINESS = /^(restaurant|cafe|pub|bar|fast_food|hotel|motel|hostel|guest_h
 const PUBLIC = ['amenity', 'shop', 'leisure', 'tourism', 'historic', 'railway', 'aeroway', 'natural', 'place'];
 
 const RADIUS = 600;
+const TOWN_RADIUS = 2000; // to know if the school is the only one in the town
 const SETTLEMENT = /^(city|town|village|suburb|quarter)$/;
 
 // "Kinds" are tags of things that say enough even without a name, "man_made=mast".
@@ -57,7 +59,7 @@ function landmarkQuery({ lat, lon }, kinds = []) {
     node${around(RADIUS)}[highway=bus_stop];
     node${around(RADIUS)}[railway=tram_stop];
     way${around(300)}[highway];
-    ${kinds.map(kind => `nwr(around:${RADIUS},${lat},${lon})[${kind.split('=').map(part => `"${part}"`).join('=')}];`).join('\n    ')}
+    ${kinds.map(kind => `nwr(around:${TOWN_RADIUS},${lat},${lon})[${kind.split('=').map(part => `"${part}"`).join('=')}];`).join('\n    ')}
   );out tags bb;`;
 }
 
@@ -118,6 +120,7 @@ function readLandmarks({ elements }, position, kinds = []) {
       || 'place';
     // A nature park or a military area around half of the district says nothing.
     if (type !== 'water' && size > 10000 || tags.boundary && !tags.leisure || tags.historic === 'district') return [];
+    if (landmark.kind && distance > RADIUS) return { ...landmark, type: 'other' };
     if (!isPeak && distance > 1000 || tags.brand && !element.bounds) return [];
 
     // Stops are named after places that people there know, "Brněnská, Nákupní park".
@@ -137,7 +140,7 @@ function readLandmarks({ elements }, position, kinds = []) {
       type,
       distance: inside.has(id(element)) ? 0 : distance,
       elevation: parseInt(tags.ele) || null,
-      weight: known * (size > 100 || type === 'station' || isPeak || inside.has(id(element)) ? 1 : 1.5) * (KINDS[type]?.weight ?? 1),
+      weight: known * (size > 100 || landmark.kind && distance < 30 || type === 'station' || isPeak || inside.has(id(element)) ? 1 : 1.5) * (KINDS[type]?.weight ?? 1),
       far: distance > (type === 'stop' ? 300 : RADIUS),
       chain: Boolean(tags.brand),
       subway: tags.station === 'subway',

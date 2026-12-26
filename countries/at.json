@@ -18,7 +18,8 @@
     "castle_type=defensive": "Burg",
     "castle_type=stately": "Schloss",
     "building=church": "Kirche",
-    "building=chapel": "Kapelle"
+    "building=chapel": "Kapelle",
+    "amenity=school": "Schule"
   },
   "overrides": {
     "AT-9": {

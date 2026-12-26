@@ -20,6 +20,7 @@
     "castle_type=defensive": "",
     "castle_type=stately": "",
     "building=church": "",
-    "building=chapel": ""
+    "building=chapel": "",
+    "amenity=school": ""
   }
 }

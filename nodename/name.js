@@ -19,7 +19,7 @@ const VILLAGE = 600;
 
 // The cost is multiplied by these if the name is not the whole and best one.
 const ALIAS = 1.5; // another name from the map
-const COMMON = 3; // a town has more Kauflands, a city more churches
+const COMMON = 4; // a town has more Kauflands, a city more churches and schools
 const REPEATED = 2; // "Juliánovské náměstí" after "Juliánov"
 const ACRONYM = 2; // "SSO Líšeňská"
 const ON_SUMMIT = .5;
@@ -169,14 +169,15 @@ function shortTown(town, { townLength, townCut, townShort = {} }) {
   return (first.slice(0, townCut - end.length) + end + others.join('')).slice(0, townCut);
 }
 
-// "Praha-Kbely" and "Plzeň 5-Křimice" repeat the city, "Praha 9" says little.
+// "Praha-Kbely" and "Plzeň 5-Křimice" repeat the city, "Praha 9" says little, but "4. ZŠ" is a name.
 function clean({ home, rules }, names) {
-  return names.map(n => strip(n ?? '')).filter(n => /\p{L}{4}|^\p{Lu}\p{Ll}{2}$/u.test(n))
+  const ordinal = /^\d\d?\. ?(?=\p{L}{2})/u;
+  return names.map(n => strip(n ?? '')).filter(n => /\p{L}{4}|^\p{Lu}\p{Ll}{2}$/u.test(n) || ordinal.test(n))
     .map(n => {
       const rest = n.startsWith(home) && n.slice(home.length).match(/^(?: (?:\d+|[IVX]+))?(?: ?- ?|, ?|$)(.*)/);
       return shorten(rest ? rest[1] : n, rules.short).replace(/(?<=\p{L}{4}.*) [-–] .*/u, '');
     })
-    .filter(n => n && !/[\d,]/.test(n))
+    .filter(n => n && !/[\d,]/.test(n.replace(ordinal, '')))
     .map(n => n.replaceAll('-', ' '));
 }
 
@@ -214,25 +215,33 @@ function spotNames(here, spot) {
       : clean(here, [osm]).map(text => spot.type === 'peak' ? shortHill(text, here.left) : text);
     const found = name && inTown(here, name, { ...spot, name: strip(osm) });
     if (!found) return [];
-    const isCommon = spot.chain ? !here.isVillage : here.isCity && osm === word;
+    // Two masts in a town are still fine, ten schools are not.
+    const others = spot.chain ? !here.isVillage && COMMON : osm === word && (here.isCity ? COMMON : Math.min(countKind(here, spot), COMMON));
     const isAcronym = / .*\p{Lu}{3}|\p{Lu}{3}.* /u.test(found.suffix || found.place);
     const isNameless = osm === word && spot.distance > AT_LANDMARK;
-    const cost = costOf(spot.distance) * spot.weight * found.penalty * (i ? ALIAS : 1) * (isCommon ? COMMON : 1) * (isAcronym ? ACRONYM : 1) * (isNameless ? NAMELESS : 1);
-    return { ...found, detail: osm, from: spot, cost };
+    const cost = costOf(spot.distance) * spot.weight * found.penalty * (i ? ALIAS : 1) * (others || 1) * (isAcronym ? ACRONYM : 1) * (isNameless ? NAMELESS : 1);
+    return { ...found, detail: osm, from: spot, cost, isCommon: others > 1 };
   };
-  const names = [...new Set([spot.knownAs, spot.name, ...spot.aliases ?? [], word])].filter(Boolean).flatMap(read);
+  // "Na Radosti" of "Škola Na Radosti"
+  const own = slug(spot.name ?? '').length > here.left && spot.name.match(new RegExp(`^${word} (\\p{Lu}.*)`, 'u'))?.[1];
+  const names = [...new Set([spot.knownAs, spot.name, ...spot.aliases ?? [], own, word])].filter(Boolean).flatMap(read);
   const whole = names.filter(n => n.penalty === 1);
-  if (whole.length) return whole;
+  if (whole.some(n => !n.isCommon)) return whole;
   // "Empire State Building" does not fit Manhattan, but people know "Empire" too.
   const first = spot.own && spot.name?.match(/^(\p{Lu}\p{Ll}{4,})(?: \p{Lu}\S*)+$/u)?.[1];
   if (!first || here.home.startsWith(first) || names.length && spot.distance > AT_LANDMARK) return names;
   return [...names, ...[first].flatMap(osm => read(osm, 1)).map(n => ({ ...n, detail: spot.name }))];
 }
 
+// How many schools are in the town. Those in the next village do not count.
+function countKind({ landmarks, isVillage, rules: { words } }, { kind }) {
+  return landmarks.filter(l => l.kind && words[l.kind] === words[kind] && !(isVillage && l.type === 'other')).length;
+}
+
 // A nameless transmitter is "Vysílač" if it is close or the only one around.
-function kindWord({ landmarks, rules: { words = {} } }, { type, kind, distance }) {
-  const isOnly = landmarks.filter(l => l.kind && words[l.kind] === words[kind]).length === 1;
-  return type !== 'station' && (isOnly || distance <= AT_LANDMARK) ? words[kind] : undefined;
+function kindWord(here, spot) {
+  const word = here.rules.words?.[spot.kind];
+  return word && spot.type !== 'station' && (spot.distance <= AT_LANDMARK || countKind(here, spot) === 1) ? word : undefined;
 }
 
 // The station of a town has only the name of the town, "Žďár nad Sázavou" is
@@ -358,7 +367,7 @@ function shorten(name, short, drop = false) {
     if (short[word] && !short[word].includes(' ') && name.split(/, ?/).pop().length === word.length) continue; // only "náměstí"
     name = name.replace(new RegExp(`(^|\\s)${literal(word)}(?=\\s|$)`, 'i'), drop ? '' : `$1${short[word]}`);
   }
-  return name.replace(/^[\s,-]+|[\s,-]+$/g, '');
+  return name.replace(/^[\s,-]+|[\s,-]+$/g, '').replace(/^\p{Ll} (?=\p{Lu})/u, drop ? '' : '$&'); // ZŠ a SŠ Waldorfská
 }
 
 // "Letiště Jihlava" to "Letiště", "Kolínský klášter" to "klášter"

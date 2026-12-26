@@ -98,6 +98,16 @@ test('things without a name', () => {
   assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, [church, outside]), ['Blucina-Kostel', 'Blucina']);
 });
 
+test('schools', () => {
+  const school = (name, distance, type = 'school') => spot(type, name, distance, { own: false, kind: 'amenity=school', weight: 4 });
+  const chlumec = { town: 'Chlumec nad Cidlinou' }, more = [1, 2, 3].map(() => school('Základní škola', 900, 'other'));
+  assert.equal(names(chlumec, { code: 'HKK' }, [school('Základní škola, Chlumec nad Cidlinou', 0)])[0], 'Chlumec-Skola');
+  assert.deepEqual(names(zdar, vysocina, [school(undefined, 0), spot('place', 'Farská humna', 130), ...more]), ['Zdar-FarskaHumna', 'Zdar-Skola', 'Zdar']);
+  assert.equal(names(zdar, vysocina, [school('4.ZŠ', 0), ...more])[0], 'Zdar-4ZS');
+  assert.equal(names(zdar, vysocina, [school('ZŠ Žďár nad Sázavou Švermova', 0), ...more])[0], 'Zdar-ZsSvermova');
+  assert.equal(names(zdar, vysocina, [school('Škola Na Radosti', 0), ...more])[0], 'Zdar-NaRadosti');
+});
+
 test('cut names can be read', () => {
   const first = name => names({ city: 'Hradec Králové' }, { code: 'HKK' }, [spot('place', name, 90)])[0];
   assert.equal(first('Ulrichovo náměstí'), 'HradKral-Ulrich');

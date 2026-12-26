@@ -31,6 +31,9 @@
     "sběrný dvůr": "",
     "sídliště": "",
     "osada": "",
+    "základní škola": "ZŠ",
+    "mateřská škola": "MŠ",
+    "střední škola": "SŠ",
     "P+R": "",
     "čtvrť": "",
     "okres": "",
@@ -54,7 +57,8 @@
     "castle_type=defensive": "Hrad",
     "castle_type=stately": "Zámek",
     "building=church": "Kostel",
-    "building=chapel": "Kaple"
+    "building=chapel": "Kaple",
+    "amenity=school": "Škola"
   },
   "areas": {
     "CZ-10": "PHA",
