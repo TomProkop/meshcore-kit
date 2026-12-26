@@ -22,9 +22,24 @@
   <img src="meshcore.svg" alt="MeshCore">
   <h1><span lang="cs">Generátor jmen zařízení</span><span lang="en">Node name generator</span></h1>
   <nav>
-    <a href="https://github.com/TomProkop/meshcore-kit" aria-label="GitHub"><svg class="github" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg></a>
-    <button type="button" lang="cs" data-to="en">English</button>
-    <button type="button" lang="en" data-to="cs">Česky</button>
+    <details>
+      <summary aria-label="GitHub"><svg class="github" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg><span class="wide">GitHub</span></summary>
+      <ul>
+        <li id="own-rules" hidden><a id="file"><span lang="cs">Upravit pravidla</span><span lang="en">Edit the rules</span>: <span id="ruled"></span></a></li>
+        <li id="rules-source" hidden><a id="source"><span lang="cs">Zdroj pravidel</span><span lang="en">Source of the rules</span>: <span id="status"></span></a></li>
+        <li><a href="about.html" data-about="#add"><span lang="cs">Přidat zemi</span><span lang="en">Add a country</span></a></li>
+        <li><a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md"><span lang="cs">Obecná pravidla</span><span lang="en">General rules</span></a></li>
+        <li><a href="https://github.com/TomProkop/meshcore-kit"><span lang="cs">Zdrojový kód</span><span lang="en">Source code</span></a></li>
+      </ul>
+    </details>
+    <details>
+      <summary aria-label="Language"><span class="wide"><span lang="cs">Čeština</span><span lang="en">English</span></span><span class="narrow"><span lang="cs">CS</span><span lang="en">EN</span></span></summary>
+      <ul>
+        <li><button type="button" data-to="cs">Čeština</button></li>
+        <li><button type="button" data-to="en">English</button></li>
+        <li><a href="about.html" data-about="#add"><span lang="cs">Přidat jazyk</span><span lang="en">Add a language</span></a></li>
+      </ul>
+    </details>
   </nav>
 </header>
 
@@ -35,46 +50,36 @@
   <a data-about="" href="about.html"><span lang="cs">Jak to funguje</span><span lang="en">How it works</span></a>
 </p>
 
-<details id="node">
-  <summary><output></output> <span class="link"><span lang="cs">Změnit</span><span lang="en">Change</span></span></summary>
-  <div class="row">
-    <label for="country"><span lang="cs">Země</span><span lang="en">Country</span></label>
-    <select id="country"></select>
-  </div>
-  <p class="note" id="own-rules" hidden>
-    <span><span lang="cs">Pravidla:</span><span lang="en">Rules:</span> <a id="status"></a></span>
-    <a id="file"><svg class="github" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg> <span lang="cs">Upravit na GitHubu</span><span lang="en">Edit on GitHub</span></a>
-  </p>
-  <p class="note" id="default-rules" hidden>
-    <span lang="cs">Použijí se obecná pravidla.</span><span lang="en">The general rules apply.</span>
-    <a data-about="#add"><span lang="cs">Přidat zemi</span><span lang="en">Add a country</span></a>
-  </p>
-  <div class="kinds" role="radiogroup">
-    <label><input type="radio" name="kind" value="repeater" checked>Repeater</label>
-    <label><input type="radio" name="kind" value="room">Room server</label>
-    <label><input type="radio" name="kind" value="companion">Companion</label>
-  </div>
-  <p class="note">
-    <span data-kind="repeater">
-      <span lang="cs">Přijímá zprávy a posílá je dál, zvětšuje dosah sítě.</span>
-      <span lang="en">Relays messages and extends the range of the network.</span>
-    </span>
-    <span data-kind="room">
-      <span lang="cs">Chatovací místnost s historií zpráv.</span>
-      <span lang="en">A chat room with message history.</span>
-    </span>
-    <span data-kind="companion">
-      <span lang="cs">Klientské zařízení pro psaní a čtení zpráv.</span>
-      <span lang="en">A client for writing and reading messages.</span>
-    </span>
-    <a data-guide="glossary"><span lang="cs">Slovníček pojmů</span><span lang="en">Glossary</span></a>
-  </p>
-  <div data-kind="companion">
-    <p lang="cs">Jméno tvoří přezdívka nebo volací značka bez místa. Další zařízení se rozliší číslem, například <code>OK1ABC-2</code>.</p>
-    <p lang="en">The name is a nickname or callsign without a place. Further devices get a number, for example <code>OK1ABC-2</code>.</p>
-    <p><a data-guide="companion"><span lang="cs">Návod na companion</span><span lang="en">Companion guide</span></a></p>
-  </div>
-</details>
+<div id="node">
+  <label for="kind"><span lang="cs">Zařízení</span><span lang="en">Node type</span></label>
+  <label for="country"><span lang="cs">Země</span><span lang="en">Country</span></label>
+  <select id="kind">
+    <option value="repeater">Repeater</option>
+    <option value="room">Room server</option>
+    <option value="companion">Companion</option>
+  </select>
+  <select id="country"></select>
+</div>
+<p class="note">
+  <span data-kind="repeater">
+    <span lang="cs">Přijímá zprávy a posílá je dál, zvětšuje dosah sítě.</span>
+    <span lang="en">Relays messages and extends the range of the network.</span>
+  </span>
+  <span data-kind="room">
+    <span lang="cs">Chatovací místnost s historií zpráv.</span>
+    <span lang="en">A chat room with message history.</span>
+  </span>
+  <span data-kind="companion">
+    <span lang="cs">Klientské zařízení pro psaní a čtení zpráv.</span>
+    <span lang="en">A client for writing and reading messages.</span>
+  </span>
+  <a data-guide="glossary"><span lang="cs">Slovníček pojmů</span><span lang="en">Glossary</span></a>
+</p>
+<div data-kind="companion">
+  <p lang="cs">Jméno tvoří přezdívka nebo volací značka bez místa. Další zařízení se rozliší číslem, například <code>OK1ABC-2</code>.</p>
+  <p lang="en">The name is a nickname or callsign without a place. Further devices get a number, for example <code>OK1ABC-2</code>.</p>
+  <p><a data-guide="companion"><span lang="cs">Návod na companion</span><span lang="en">Companion guide</span></a></p>
+</div>
 
 <div id="fixed">
   <section>
@@ -216,11 +221,6 @@
 </div>
 
 <footer>
-  <ul>
-    <li><a data-about="#add"><span lang="cs">Přidat zemi nebo jazyk</span><span lang="en">Add a country or language</span></a></li>
-    <li><a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md"><span lang="cs">Pravidla</span><span lang="en">Naming convention</span></a></li>
-    <li><a href="https://github.com/TomProkop/meshcore-kit"><svg class="github" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg> <span lang="cs">Zdrojový kód</span><span lang="en">Source code</span></a></li>
-  </ul>
   <p>
     <span lang="cs">Zadaná poloha se odesílá službám Nominatim a Overpass, u&nbsp;kopců i&nbsp;Terrain Tiles.</span>
     <span lang="en">The position is sent to Nominatim and Overpass, near hills also to Terrain Tiles.</span>
@@ -230,6 +230,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
   integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin></script>
+<script src="menu.js"></script>
 <script src="name.js"></script>
 <script src="landmarks.js"></script>
 <script src="app.js"></script>

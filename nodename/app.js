@@ -77,9 +77,12 @@ function setLanguage(lang) {
 }
 
 function showStatus() {
+  $('own-rules').hidden = !$('country').value;
+  $('rules-source').hidden = !rules.status;
   if (!rules.status) return;
+  $('ruled').textContent = $('country').selectedOptions[0].text;
   $('status').textContent = translate(STATUS[rules.status]);
-  $('status').href = rules.source;
+  $('source').href = rules.source;
 }
 
 // Asks for a new version every time, an old one from the cache may not fit the script.
@@ -104,8 +107,6 @@ async function selectCountry(code) {
   country = $('country').value ? await read(code) : {};
   rules = applyRules(defaults, country);
 
-  $('own-rules').hidden = !$('country').value;
-  $('default-rules').hidden = !$('own-rules').hidden;
   $('file').href = `https://github.com/TomProkop/meshcore-kit/blob/master/countries/${code}.json`;
   showStatus();
   showKind();
@@ -396,15 +397,12 @@ function render() {
 }
 
 function showKind() {
-  const [country] = $('country').selectedOptions;
-  const chosen = document.querySelector('[name=kind]:checked').parentElement.textContent;
-  document.querySelector('#node output').textContent = `${chosen}, ${country.text}`;
   $('fixed').hidden = $('map').inert = kind() === 'companion';
   for (const text of document.querySelectorAll('[data-kind]')) text.hidden = text.dataset.kind !== kind();
   map.invalidateSize();
 }
 
-const kind = () => document.querySelector('[name=kind]:checked').value;
+const kind = () => $('kind').value;
 
 // Room servers do not relay unless told to, so regions are for repeaters.
 function regions() {
@@ -500,13 +498,11 @@ for (const button of document.querySelectorAll('nav button')) {
   };
 }
 
-for (const radio of document.querySelectorAll('[name=kind]')) {
-  radio.onchange = () => {
-    edited = false;
-    showKind();
-    if (!$('result').hidden) suggest();
-  };
-}
+$('kind').onchange = () => {
+  edited = false;
+  showKind();
+  if (!$('result').hidden) suggest();
+};
 
 $('locate').onclick = () => {
   const mine = ++turn;
