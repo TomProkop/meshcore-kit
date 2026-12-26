@@ -8,7 +8,7 @@ Draft of voluntary rules, mainly for new repeaters and room servers. The [name g
 | Part | |
 |---|---|
 | Country | two letters of ISO 3166-1 |
-| Area | one level, the code from the [country file](countries), otherwise the letters of ISO 3166-2. Where the codes are only numbers and nobody has listed others, it is left out, `HR-Split-Riva`. |
+| Area | one level, the code from the [country file](countries), otherwise the letters of ISO 3166-2. Where the codes are only numbers and nobody has listed others, it is left out, `BG-Samokov-Borovets`. |
 | Town | the municipality on whose territory the node stands, in Poland the village |
 | Place | a spot that people there know, chosen by the owner |
 
