@@ -4,7 +4,7 @@
 
 **[Name generator](https://mesh.prokopus.com/nodename/)**. The result is a name such as `CZ-PHA-Chodov-Tvrz` and the configuration commands. The rules are the same everywhere, a country can override parts of them.
 
-The rules are in [naming.md](naming.md), country data and how to correct them in [countries](countries).
+The rules are in [naming.md](naming.md), country data and how to correct them in [countries](countries). There is also a [list of local groups](countries/communities.json) and their links.
 
 Notes: [routing between countries](transit.md), [the Czech community](community.md).
 
@@ -25,4 +25,4 @@ Run the page with `python3 -m http.server` and open `/nodename/`. Test with `nod
 
 ## Licence
 
-[MIT](LICENSE). The codes of Swedish municipalities come from the [Swedish convention](https://github.com/MrBengt666/Meshcore-naming-convention-in-Sweden) under CC BY-SA 4.0. The logo belongs to the [MeshCore](https://github.com/meshcore-dev/MeshCore) project, the [file](nodename/meshcore.svg) comes unchanged from [selfh.st/icons](https://github.com/selfhst/icons) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+[MIT](LICENSE). The codes of Swedish municipalities come from the [Swedish convention](https://github.com/MrBengt666/Meshcore-naming-convention-in-Sweden) under CC BY-SA 4.0. Most European groups in [communities.json](countries/communities.json) come from [meshcore-info.eu](https://meshcore-info.eu) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The logo belongs to the [MeshCore](https://github.com/meshcore-dev/MeshCore) project, the [file](nodename/meshcore.svg) comes unchanged from [selfh.st/icons](https://github.com/selfhst/icons) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.

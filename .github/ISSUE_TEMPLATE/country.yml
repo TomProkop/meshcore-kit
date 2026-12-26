@@ -15,4 +15,7 @@ body:
     attributes: { label: Meaning of the parts, placeholder: 'GF is the district from number plates, a list is at https://…' }
   - type: input
     id: source
-    attributes: { label: Source, description: Link to the wiki, web or chat where the rules were agreed. Leave empty if there is none. }
+    attributes: { label: Source, description: 'Link to the wiki, web or chat where the rules were agreed. Leave empty if there is none.' }
+  - type: textarea
+    id: communities
+    attributes: { label: Local groups, description: 'Links to their websites, chats and maps.' }

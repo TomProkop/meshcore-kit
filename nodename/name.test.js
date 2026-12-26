@@ -539,7 +539,7 @@ test('Croatia', () => {
 
 test('countries', () => {
   const dir = path.join(__dirname, '../countries');
-  const files = fs.readdirSync(dir).filter(f => !['README.md', 'index.json', 'default.json', 'words'].includes(f));
+  const files = fs.readdirSync(dir).filter(f => !['README.md', 'index.json', 'default.json', 'communities.json', 'words'].includes(f));
   const { offered, own, languages } = read('index');
   assert.deepEqual([...offered, ...own].map(c => `${c}.json`).sort(), files.sort());
 
@@ -569,6 +569,28 @@ test('countries', () => {
     for (const region of regions) assert.match(region, /^[a-z0-9-]*(\{area\})?( [a-z0-9-]+)?$/, file);
     const links = steps.flatMap(step => step.links ?? []).map(link => link.url);
     for (const url of [source, analyzer, ...Object.values(guides), ...links].filter(Boolean)) assert.match(url, /^https:\/\//, file);
+  }
+});
+
+test('communities', () => {
+  const communities = read('communities');
+  const ids = communities.map(c => c.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const { id, country, scope, region, name, links, channels = [], languages, location, radius_km, last_checked = '2026-01-01', ...rest } of communities) {
+    assert.deepEqual(rest, {}, id);
+    assert.match(id, /^[a-z]{2}-[a-z0-9-]+$/);
+    assert.equal(id.slice(0, 2), country.toLowerCase());
+    assert.match(scope, /^(country|region|city)$/, id);
+    assert.equal(scope !== 'country', Boolean(region && location), id);
+    assert.ok(name && links.length && languages.length, id);
+    for (const { type, url } of links) {
+      assert.match(type, /^(website|wiki|forum|discord|telegram|signal|matrix|whatsapp|facebook|reddit|map|github|naming)$/, id);
+      assert.match(url, /^https:\/\//, id);
+    }
+    for (const channel of channels) assert.match(channel, /^#/, id);
+    if (location) assert.ok(Math.abs(location.lat) <= 90 && Math.abs(location.lon) <= 180 && location.place, id);
+    assert.ok(radius_km === undefined || radius_km > 0, id);
+    assert.match(last_checked, /^\d{4}-\d\d-\d\d$/, id);
   }
 });
 

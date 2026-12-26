@@ -41,3 +41,20 @@ These four are required, the rest is optional.
 | `steps` | further steps for the country, texts by language. `{name}` is the name in lower case. |
 
 [cz.json](cz.json) uses most of the keys. OpenStreetMap data for a place: `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=und&lat=48.34&lon=16.72`.
+
+## Communities
+
+[communities.json](communities.json) lists local groups all over the world with links to their websites, chats and maps, for any tool that needs them. Most of the European ones come from [meshcore-info.eu](https://meshcore-info.eu/en/community/), without descriptions and private groups. Corrections of those belong there, the rest here.
+
+| Key | |
+|---|---|
+| `id` | the code of the country and a short name, groups from meshcore-info.eu keep theirs |
+| `country` | ISO 3166-1 |
+| `scope` | `country`, `region` or `city` |
+| `region`, `location`, `radius_km` | the area of a group that is not for the whole country, its main town and approximate reach |
+| `links` | `website`, `wiki`, `forum`, `discord`, `telegram`, `signal`, `matrix`, `whatsapp`, `facebook`, `reddit`, `map`, `github` and `naming` for rules of names |
+| `channels` | public channels in the network |
+| `languages` | ISO 639-1 |
+| `last_checked` | when somebody last opened the links, missing if they could not be opened |
+
+Links that the generator needs, such as `source`, `guides` and `analyzer`, are in the file of the country.
