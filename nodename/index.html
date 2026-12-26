@@ -28,10 +28,27 @@
 </p>
 <details>
   <summary><span lang="cs">Příklad trasy</span><span lang="en">Example of a path</span></summary>
-  <p><code>CZ-MSK-Krasna-Kycera</code> → <code>CZ-ZLK-Radegast</code> → <code>CZ-ZLK-NovyHroz-Portas</code> → <code>CZ-OLK-Mohelnice-Loucka</code> → <code>CZ-OLK-Sumperk-Nadrazi</code></p>
+  <table class="packet">
+    <tr>
+      <th><span lang="cs">Čas</span><span lang="en">Time</span></th>
+      <th><span lang="cs">Typ</span><span lang="en">Type</span></th>
+      <th><span lang="cs">Cesta</span><span lang="en">Path</span></th>
+    </tr>
+    <tr>
+      <td>14:41</td>
+      <td><b>REQUEST</b></td>
+      <td>
+        <span><code>CZ-MSK-Krasna-Kycera</code> →</span>
+        <span><code>CZ-ZLK-Radegast</code> →</span>
+        <span><code>CZ-ZLK-NovyHroz-Portas</code> →</span>
+        <span><code>CZ-OLK-Mohelnice-Loucka</code> →</span>
+        <code>CZ-OLK-Sumperk-Nadrazi</code>
+      </td>
+    </tr>
+  </table>
   <p class="note">
-    <span lang="cs">Skutečná cesta zprávy z&nbsp;Beskyd do Šumperka, 179&nbsp;km, 25.&nbsp;prosince 2026. Jména repeaterů navrhl generátor.</span>
-    <span lang="en">The real path of a message through the Czech mountains, 179&nbsp;km, 25 December 2026. The names were suggested by the generator.</span>
+    <span lang="cs">Skutečná cesta z&nbsp;Beskyd do Šumperka, 179&nbsp;km, 25.&nbsp;prosince 2026. Jména repeaterů navrhl generátor.</span>
+    <span lang="en">A real path through the Czech mountains, 179&nbsp;km, 25 December 2026. The names were suggested by the generator.</span>
   </p>
 </details>
 <p id="summary">
@@ -90,13 +107,12 @@
 <div id="fixed">
   <details class="step" name="step" id="where">
   <summary><span lang="cs">Umístění</span><span lang="en">Location</span> <output></output></summary>
-  <div id="map"></div>
   <form id="search">
-    <label>
-      <span lang="cs">Bod v mapě, název místa nebo souřadnice</span>
-      <span lang="en">Click the map, or type a place or coordinates</span>
-      <input id="position" placeholder="Harusův kopec / 49.5725, 16.0437">
+    <label for="position">
+      <span lang="cs">Název místa nebo souřadnice, případně klik do mapy</span>
+      <span lang="en">Place or coordinates, or click the map</span>
     </label>
+    <input id="position" placeholder="Harusův kopec / 49.5725, 16.0437">
     <button><span lang="cs">Najít</span><span lang="en">Find</span></button>
     <button type="button" id="locate"><span lang="cs">Moje poloha</span><span lang="en">My location</span></button>
   </form>
@@ -116,6 +132,7 @@
     <span lang="cs">Polohu zařízení se nepodařilo zjistit.</span>
     <span lang="en">The location of the device could not be determined.</span>
   </p>
+  <div id="map"></div>
 
   <p id="loading" role="status" hidden>
     <span></span>
@@ -129,7 +146,10 @@
       <input id="room" placeholder="Hackerspace" autocomplete="off">
     </label>
     <div id="named">
-      <output id="name"></output>
+      <div class="name">
+        <output id="name"></output>
+        <button type="button" id="copy"><span lang="cs">Kopírovat jméno</span><span lang="en">Copy the name</span></button>
+      </div>
       <p id="meaning"></p>
       <p class="note">
         <span id="length"></span>
@@ -138,10 +158,7 @@
           <span lang="cs">Jméno bylo zkráceno, vhodnější je ruční úprava.</span>
           <span lang="en">The name was cut, editing it by hand is better.</span>
         </b>
-      </p>
-      <button type="button" id="copy"><span lang="cs">Kopírovat jméno</span><span lang="en">Copy the name</span></button>
-      <p class="check">
-        <a target="_blank"><span lang="cs">Ověřit, zda jméno není obsazené</span><span lang="en">Check whether the name is taken</span></a>
+        <a id="check" target="_blank"><span lang="cs">Ověřit, zda není obsazené</span><span lang="en">Check whether it is taken</span></a>
       </p>
     </div>
 

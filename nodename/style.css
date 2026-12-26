@@ -1,4 +1,5 @@
-:root { color-scheme: light dark; font: 17px/1.5 system-ui, sans-serif; --line: #8886 }
+:root { color-scheme: light dark; font: 17px/1.5 system-ui, sans-serif; --line: #8886; --shade: #8881; --accent: #2563eb }
+@media (prefers-color-scheme: dark) { :root { --accent: #7aa2ff } }
 :root[lang=cs] [lang=en], :root[lang=en] [lang=cs], [hidden] { display: none !important }
 
 body { max-width: 40rem; margin: 0 auto; padding: 1rem; counter-reset: step }
@@ -11,32 +12,35 @@ h1 { margin: 0 }
 .step > summary::before { content: counter(step) ". " }
 .step[open], .why[open] { padding-bottom: 1rem }
 .step > summary output { display: block; pointer-events: none; margin-left: 2.4rem; font: 1rem ui-monospace, monospace }
-.next { margin-top: 1rem }
+.next { margin-top: 1rem; border-color: var(--accent); background: var(--accent); color: Canvas; font-weight: 600 }
 .step[open] > summary output { display: none }
 
 .note { margin: -.25rem 0 1rem; font-size: .85rem; opacity: .75 }
 
 #map { height: 20rem; border-radius: .2rem }
-#search { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-top: .75rem }
+#search { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem }
+#search label { flex: 100%; margin: 0 }
+#search input { flex: 1; min-width: 12rem }
 
 input, button, select { font: inherit; padding: .4rem .6rem; border: 1px solid var(--line); border-radius: .2rem }
 label { display: block; margin: .75rem 0 }
 #result label:not(.option) > input { display: block; width: 100%; box-sizing: border-box }
 .option { display: flex; gap: .5rem; align-items: baseline }
 
-#name { display: block; margin-top: 1rem; font: 600 min(1.6rem, (100vw - 2rem) / 14.4) ui-monospace, monospace; overflow-wrap: anywhere } /* 23 characters on a phone */
+.name { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; margin-top: 1rem; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: .2rem; background: var(--shade) }
+#name { font: 600 min(1.6rem, (100vw - 4rem) / 14.4) ui-monospace, monospace; overflow-wrap: anywhere } /* 23 characters on a phone */
 #name, #commands code { -webkit-user-select: all; user-select: all }
-#copy { margin-bottom: .5rem }
 .copied::after { content: " ✓" }
 p code { white-space: nowrap }
 #commands button { position: relative; z-index: 1 } /* the text next to it would catch the taps */
-#meaning { margin: 0; opacity: .75 }
+#meaning { margin: .5rem 0 0; opacity: .75 }
 #meaning + .note { margin-top: .25rem }
 #choices { margin: 1rem 0 .75rem; padding: 0; border: 0 }
 #choices legend { padding: 0; font-weight: 600 }
-#choices label { margin: 0; padding: .45rem 0; border-bottom: 1px solid var(--line); cursor: pointer }
+#choices label { flex-wrap: wrap; column-gap: .5rem; row-gap: 0; margin: 0; padding: .45rem .5rem; border-bottom: 1px solid var(--line); cursor: pointer }
+#choices label:has(:checked) { background: var(--shade) }
 #choices code { overflow-wrap: anywhere }
-#choices small { margin-left: auto; text-align: right; opacity: .75 }
+#choices small { margin-left: auto; opacity: .75 }
 #more { padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; cursor: pointer }
 #above { margin-top: .5rem }
 #above:empty { display: none }
@@ -50,3 +54,12 @@ summary { cursor: pointer }
 #commands p { margin: 0; font-size: .85rem; opacity: .75 }
 
 footer { margin-top: 2rem; font-size: .85rem; opacity: .75 }
+
+.packet { width: 100%; margin: .75rem 0; border-collapse: collapse; background: var(--shade); font-size: .8rem }
+.packet th, .packet td { padding: .3rem .5rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top }
+.packet td:last-child { width: 100% }
+.packet td span { white-space: nowrap }
+.packet th { font-size: .7rem; text-transform: uppercase; opacity: .75 }
+.packet td:first-child { border-left: .2rem solid #6abf4b }
+.packet b { padding: .1rem .45rem; border-radius: 1rem; background: #9a4be0; color: #fff; font-size: .65rem }
+.packet code { color: var(--accent); font-weight: 600; white-space: nowrap }

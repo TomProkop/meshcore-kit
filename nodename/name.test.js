@@ -135,6 +135,11 @@ test('English names', () => {
   assert.deepEqual(names({ city: 'Los Angeles' }, { code: 'CA' }, [park]), ['LosAngeles-Griffi', 'LosAngeles']);
 });
 
+test('first word of a name only if it says something', () => {
+  const found = names({ town: 'Žďár nad Sázavou' }, vysocina, [spot('place', 'Svaté Trojice', 88, { own: true, size: 9 })]);
+  assert.ok(found.includes('Zdar-SvTrojice') && !found.includes('Zdar-Svate'), found.join());
+});
+
 test('famous places abroad', () => {
   const inside = name => [spot('place', name, 0, { own: true, size: 180 }), settlement('Midtown')];
   assert.equal(names({ city: 'New York', suburb: 'Manhattan' }, { code: 'NY', name: 'New York' }, inside('Empire State Building'))[0], 'Manhattan-Empire');

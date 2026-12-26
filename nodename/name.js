@@ -229,7 +229,7 @@ function spotNames(here, spot) {
   const whole = names.filter(n => n.penalty === 1);
   if (whole.some(n => !n.isCommon)) return whole;
   // "Empire State Building" does not fit Manhattan, but people know "Empire" too.
-  const first = spot.own && spot.name?.match(/^(\p{Lu}\p{Ll}{4,})(?: \p{Lu}\S*)+$/u)?.[1];
+  const first = spot.own && spot.name?.match(/^(\p{Lu}\p{Ll}{5,})(?: \p{Lu}\S*)+$/u)?.[1];
   if (!first || here.home.startsWith(first) || names.length && spot.distance > AT_LANDMARK) return names;
   return [...names, ...[first].flatMap(osm => read(osm, 1)).map(n => ({ ...n, detail: spot.name }))];
 }

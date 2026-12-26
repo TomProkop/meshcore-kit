@@ -198,7 +198,7 @@ async function pick(picked) {
   $('ask-area').hidden = area !== null;
   landmarks = [];
   namesakes = {};
-  shown = 10;
+  shown = 6;
   edited = false;
 
   // The name can still change with everything found, so it waits.
@@ -249,7 +249,7 @@ function suggest() {
     input.type = 'radio';
     input.name = 'choice';
     input.value = code.textContent = label(name);
-    from.textContent = [origin(name.from), repeats(name)].filter(Boolean).join(', ');
+    from.textContent = [name.from?.name ?? name.detail ?? name.town, origin(name.from), repeats(name)].filter(Boolean).join(', ');
     option.append(input, code, from);
     input.oninput = () => {
       edited = true;
@@ -275,10 +275,11 @@ function roomName() {
 
 function origin(landmark) {
   if (!landmark) return '';
-  const kind = ORIGIN[landmark.type] ? translate(ORIGIN[landmark.type]) : '';
-  const { type, elevation, distance } = landmark;
+  const { type, name = '', elevation, distance } = landmark;
+  const word = ORIGIN[type] ? translate(ORIGIN[type]) : '';
+  const kind = name.toLowerCase().includes(word) ? '' : word; // Skalní vyhlídka
   if (type === 'quarter') return kind;
-  if (elevation && type === 'peak') return `${kind} ${distance} m, ${elevation} ${translate({ cs: 'm n. m.', en: 'm a.s.l.' })}`;
+  if (elevation && type === 'peak') return `${kind} ${distance} m, ${elevation} ${translate({ cs: 'm n. m.', en: 'm a.s.l.' })}`.trim();
   return distance ? `${kind} ${distance} m`.trim() : translate({ cs: 'v místě', en: 'at the position' });
 }
 
@@ -328,8 +329,8 @@ function render() {
   $('length').textContent = `${name.length}/${MAX_BYTES}`;
   $('cut').hidden = name.includes(slug(place));
   for (const choice of choices) choice.checked = label({ place, suffix }) === choice.value;
-  document.querySelector('.check').hidden = !rules.analyzer;
-  document.querySelector('.check a').href = `${rules.analyzer}/#/nodes?search=${encodeURIComponent(name)}`;
+  $('check').hidden = !rules.analyzer;
+  $('check').href = `${rules.analyzer}/#/nodes?search=${encodeURIComponent(name)}`;
   $('commands').replaceChildren(...commands(name));
   $('old-firmware').hidden = !regions().length;
   $('steps').replaceChildren(...(rules.steps ?? []).map(step => showStep(step, name)));

@@ -44,7 +44,7 @@
     "s.r.o.": "",
     "s. r. o.": ""
   },
-  "replaceIfLong": { "nádraží": "Nádr", "vysílač": "Věž" },
+  "replaceIfLong": { "nádraží": "Nádr", "vysílač": "Věž", "svatý": "Sv", "svatá": "Sv", "svaté": "Sv", "svatého": "Sv" },
   "words": {
     "railway=station": "Nádraží",
     "tower:type=communication": "Vysílač",
