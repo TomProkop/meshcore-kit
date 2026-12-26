@@ -47,6 +47,8 @@
   "replaceIfLong": { "nádraží": "Nádr", "vysílač": "Věž", "svatý": "Sv", "svatá": "Sv", "svaté": "Sv", "svatého": "Sv" },
   "words": {
     "railway=station": "Nádraží",
+    "aeroway=aerodrome": "Letiště",
+    "aerodrome=international": "Letiště",
     "tower:type=communication": "Vysílač",
     "tower:type=observation": "Rozhledna",
     "man_made=mast": "Stožár",

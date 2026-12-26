@@ -7,7 +7,7 @@ const TERRAIN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 // Any named area or point can give a name, whatever it is. What matters is how
 // many people know it, see readLandmarks. Kinds only move it up or down.
 const KINDS = {
-  peak: { weight: .5, tags: { natural: ['peak'] } },
+  peak: { weight: .5, tags: { natural: ['peak', 'volcano'] } },
   water: { tags: { natural: ['water'], waterway: ['dam'] } },
   rock: { weight: .5, tags: { natural: ['rock', 'cliff', 'cave_entrance'] } },
   castle: { weight: .5, tags: { historic: ['castle', 'fort', 'ruins', 'city_gate'] } },
@@ -18,6 +18,7 @@ const KINDS = {
   school: { weight: 2, tags: { amenity: ['school'] } },
   kindergarten: { weight: 4, tags: { amenity: ['kindergarten'] } },
   station: { weight: .5, tags: { railway: ['station', 'halt'] } },
+  airport: { weight: .5, tags: { aeroway: ['aerodrome'] } },
   stop: { weight: 2, tags: { highway: ['bus_stop'], railway: ['tram_stop'] } },
 };
 
@@ -38,12 +39,15 @@ const SETTLEMENT = /^(city|town|village|suburb|quarter)$/;
 
 // "Kinds" are tags of things that say enough even without a name, "man_made=mast".
 function landmarkQuery({ lat, lon }, kinds = []) {
-  const around = metres => `(around:${metres},${lat},${lon})[name]`;
+  const near = metres => `(around:${metres},${lat},${lon})`;
+  const around = metres => `${near(metres)}[name]`;
   const notable = '(length() > 300 || is_tag("wikidata") || is_tag("shop") && length() > 200)';
   return `[out:json][timeout:8];is_in(${lat},${lon})->.here;(
     way(pivot.here)[name][!highway];
     rel(pivot.here)[name][type=multipolygon];
-  )->.inside;.inside out ids;(
+  )->.inside;.inside out ids;
+  area.here[boundary=administrative][admin_level=8]->.town;
+  node(area.town)${near(1000)}[place];out ids;(
     .inside;
     rel(pivot.here)[name][boundary=administrative][admin_level~"^([89]|1[0-9])$"];
     rel(pivot.here)[name][boundary=cadastral];
@@ -51,8 +55,8 @@ function landmarkQuery({ lat, lon }, kinds = []) {
     rel${around(RADIUS)}[type=multipolygon](if: ${notable});
     way${around(RADIUS)}[place=square];
     way${around(RADIUS)}[~"^(waterway|highway)$"~"^(dam|raceway)$"];
-    nwr${around(RADIUS)}[~"^(tourism|historic)$"~"^(viewpoint|castle|fort|ruins)$"];
-    node${around(5000)}[natural=peak];
+    nwr${around(RADIUS)}[~"^(tourism|historic)$"~"^(viewpoint|castle|fort|ruins|alpine_hut)$"];
+    node${near(5000)}[natural~"^(peak|volcano)$"][~"^name"~"."];
     node${around(1000)}[place];
     node${around(RADIUS)}[natural][natural!=tree];
     node${around(RADIUS)}[wikidata][!highway][!public_transport];
@@ -60,7 +64,7 @@ function landmarkQuery({ lat, lon }, kinds = []) {
     node${around(RADIUS)}[highway=bus_stop];
     node${around(RADIUS)}[railway=tram_stop];
     way${around(300)}[highway];
-    ${kinds.map(kind => `nwr(around:${TOWN_RADIUS},${lat},${lon})[${kind.split('=').map(part => `"${part}"`).join('=')}];`).join('\n    ')}
+    ${kinds.map(kind => `nwr${near(TOWN_RADIUS)}[${kind.split('=').map(part => `"${part}"`).join('=')}];`).join('\n    ')}
   );out tags bb;`;
 }
 
@@ -97,11 +101,25 @@ function inLatin(element) {
   return { ...element, tags: { ...tags, name } };
 }
 
+const isPeak = tags => KINDS.peak.tags.natural.includes(tags?.natural);
+
+// A summit on a border is "Śnieżka / Sněžka" in the map or has only the names by language.
+function readNames({ tags }) {
+  if (!isPeak(tags) || tags.name && !/ [/–-] /.test(tags.name)) return undefined;
+  const names = Object.entries(tags).filter(([key, name]) => /^name:[a-z]{2}$/.test(key) && isLatin(name));
+  return names.length ? Object.fromEntries(names.map(([key, name]) => [key.slice(5), name])) : undefined;
+}
+
 function readLandmarks({ elements: found }, position, kinds = []) {
-  const elements = found.map(inLatin);
+  const elements = found.map(inLatin).map(element => {
+    const names = readNames(element);
+    return names ? { ...element, names, tags: { ...element.tags, name: element.tags.name ?? Object.values(names)[0] } } : element;
+  });
   const kindOf = tags => kinds.find(kind => tags[kind.split('=')[0]] === kind.split('=')[1]);
   const id = e => `${e.type}/${e.id}`;
-  const inside = new Set(elements.filter(e => !e.tags).map(id));
+  // Without tags come the areas around the node and the villages of its municipality.
+  const inside = new Set(elements.filter(e => !e.tags && e.type !== 'node').map(id));
+  const members = new Set(elements.filter(e => !e.tags && e.type === 'node').map(id));
   const isStreet = ({ type, tags }) => type === 'way' && tags.highway && tags.highway !== 'raceway' && tags.place !== 'square';
   const named = elements.filter(e => e.tags?.name);
   const nameless = elements.filter(e => e.tags && !e.tags.name && kindOf(e.tags));
@@ -112,6 +130,7 @@ function readLandmarks({ elements: found }, position, kinds = []) {
     const landmark = {
       kind: kindOf(tags),
       name: tags.name,
+      names: element.names,
       aliases: [tags.short_name, tags.alt_name, tags.loc_name].filter(names => names && isLatin(names)).flatMap(names => names.split(';')),
       ...measure(element, position),
     };
@@ -123,18 +142,17 @@ function readLandmarks({ elements: found }, position, kinds = []) {
     if (tags.boundary === 'administrative' && tags.admin_level === '8') return { type: 'municipality', name: tags.name };
     // Borders of the quarter, the most detailed ones have the highest level.
     if (/^(administrative|cadastral)$/.test(tags.boundary)) return { type: 'quarter', name: tags.name, level: Number(tags.admin_level ?? 99), isCadastral: tags.boundary === 'cadastral' };
-    if (SETTLEMENT.test(tags.place)) return { ...landmark, type: 'settlement', isVillage: tags.place === 'village' };
+    if (SETTLEMENT.test(tags.place)) return { ...landmark, type: 'settlement', isVillage: tags.place === 'village', isMember: members.has(id(element)) };
 
-    const isPeak = tags.natural === 'peak' && Boolean(tags.name);
     // A river runs through many towns, its name does not say where.
     const isRiver = /^(river|stream|canal)$/.test(tags.water);
-    const type = isPeak ? 'peak' : !isRiver && Object.keys(KINDS).find(kind => kind !== 'peak' &&
+    const type = isPeak(tags) && tags.name ? 'peak' : !isRiver && Object.keys(KINDS).find(kind => kind !== 'peak' &&
       Object.entries(KINDS[kind].tags).some(([key, values]) => values.includes(tags[key])))
       || 'place';
     // A nature park or a military area around half of the district says nothing.
     if (type !== 'water' && size > 10000 || tags.boundary && !tags.leisure || tags.historic === 'district') return [];
     if (landmark.kind && distance > RADIUS) return { ...landmark, type: 'other' };
-    if (!isPeak && distance > 1000 || tags.brand && !element.bounds) return [];
+    if (type !== 'peak' && distance > 1000 || tags.brand && !element.bounds) return [];
 
     // Stops are named after places that people there know, "Brněnská, Nákupní park".
     const hasStop = type !== 'stop' && tags.name?.length > 3 && stops.some(stop => stop.includes(plain(tags.name)));
@@ -153,11 +171,12 @@ function readLandmarks({ elements: found }, position, kinds = []) {
       type,
       distance: inside.has(id(element)) ? 0 : distance,
       elevation: parseInt(tags.ele) || null,
-      weight: known * (size > 100 || landmark.kind && distance < 30 || type === 'station' || isPeak || inside.has(id(element)) ? 1 : 1.5) * (KINDS[type]?.weight ?? 1),
+      weight: known * (size > 100 || landmark.kind && distance < 30 || /^(station|airport|peak)$/.test(type) || inside.has(id(element)) ? 1 : 1.5) * (KINDS[type]?.weight ?? 1),
       far: distance > (type === 'stop' ? 300 : RADIUS),
       chain: Boolean(tags.brand),
       subway: tags.station === 'subway',
-      own: Boolean(tags.wikidata) && !['square', 'station'].includes(type),
+      international: Boolean(tags.iata),
+      own: Boolean(tags.wikidata) && !['square', 'station', 'airport'].includes(type),
     };
   }).sort((a, b) => a.distance - b.distance);
 }

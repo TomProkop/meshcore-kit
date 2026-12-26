@@ -173,11 +173,25 @@ test('hill', () => {
   const hill = (distance, below) => ({ type: 'peak', name: 'Harusův kopec', distance, below });
   assert.deepEqual(names(zdar, vysocina, [hill(90, 12)]), ['HarusuvKopec', 'Zdar']);
   assert.deepEqual(names(zdar, vysocina, [hill(90, 12), settlement('Radňovice')]), ['Zdar-HarusKopec', 'Zdar']);
-  assert.deepEqual(names(zdar, vysocina, [hill(90, 35)]), ['Zdar']);
+  assert.deepEqual(names(zdar, vysocina, [hill(90, 35), settlement('Radňovice')]), ['Zdar']);
+  assert.deepEqual(names(zdar, vysocina, [hill(160, 25), settlement('Radňovice')]), ['Zdar']);
+  assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, [hill(160, 25)]), ['HarusuvKopec', 'Blucina']);
+  assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, [hill(250, 25)]), ['Blucina']);
+  assert.deepEqual(names({ village: 'Milešov' }, { code: 'ULK' }, [{ ...hill(9), name: 'Milešovka' }]), ['Milesovka', 'Milesov']);
   assert.deepEqual(names(zdar, vysocina, [{ ...hill(9), name: 'Žďár' }, settlement('Žďár')]), ['Zdar']);
   assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, [hill(400)]), ['Blucina']);
   assert.deepEqual(names(zdar, vysocina, [hill(3000)]), ['Zdar']);
   assert.deepEqual(names(zdar, vysocina, [{ ...hill(9), name: 'Skalka' }], { namesakes: { Skalka: 2 } }), ['Zdar-Skalka', 'Zdar']);
+});
+
+test('hill on a border', () => {
+  const on = (country_code, tags) => suggestNames({ village: 'Malá Úpa', country_code }, { code: 'HKK' },
+    readLandmarks({ elements: [{ type: 'node', id: 1, lat: 50, lon: 15, tags: { natural: 'peak', ...tags } }] }, { lat: 50, lon: 15 }), cz)[0].place;
+  const snezka = { name: 'Śnieżka / Sněžka', 'name:cs': 'Sněžka', 'name:pl': 'Śnieżka', wikipedia: 'pl:Śnieżka' };
+  assert.equal(on('cz', snezka), 'Snezka');
+  assert.equal(on('pl', snezka), 'Sniezka');
+  assert.equal(on('cz', { 'name:cs': 'Velká Javořina', 'name:sk': 'Veľká Javorina' }), 'VelkaJavorina');
+  assert.equal(on('cz', { name: 'Smrk', 'name:de': 'Tafelfichte' }), 'Smrk');
 });
 
 test('known landmark outside settlements', () => {
@@ -216,12 +230,13 @@ test('unknown hill replaces the town only where nothing else is', () => {
   const village = distance => ({ ...settlement('Kladruby'), isVillage: true, distance });
   const list = (...landmarks) => names({ village: 'Kladruby' }, { code: 'STC' }, landmarks, { words: cz.words });
   assert.equal(list(hill, village(1100))[0], 'Kostelik');
-  assert.deepEqual(list(hill, village(700), spot('water', 'Broďák', 300)), ['Kladruby', 'Kladruby-Brodak']);
-  assert.equal(list(hill, village(700), spot('water', 'Broďák', 100))[0], 'Kladruby-Brodak');
+  assert.equal(list({ ...hill, name: 'Homole' }, village(700))[0], 'Kladruby-Homole');
+  assert.equal(list(hill, village(700))[0], 'Kostelik'); // the two do not fit
+  assert.deepEqual(list(hill, village(400), spot('water', 'Broďák', 300)), ['Kladruby', 'Kladruby-Brodak']);
   assert.equal(list({ ...hill, knownAs: 'Kostelík' }, village(700))[0], 'Kostelik');
   const more = names({ village: 'Kladruby' }, { code: 'STC' }, [hill], { namesakes: { Kostelík: 2 } });
   assert.ok(more.every(name => name.startsWith('Kladruby')), more.join());
-  assert.equal(names({ village: 'Kladruby' }, { code: 'STC' }, [{ ...hill, knownAs: 'Kostelík', below: 35 }])[0], 'Kladruby');
+  assert.equal(names({ village: 'Kladruby' }, { code: 'STC' }, [{ ...hill, knownAs: 'Kostelík', below: 45 }])[0], 'Kladruby');
 });
 
 test('the town is not repeated in the place', () => {
@@ -375,6 +390,9 @@ test('stations', () => {
   assert.equal(first({ city: 'Ostrava' }, { code: 'MSK' }, 'Ostrava-Svinov'), 'Ostrava-Svinov');
   assert.equal(first({ city: 'Praha', suburb: 'Letňany' }, prague, 'Letňany', { subway: true }), 'Letnany-Metro');
   assert.equal(first({ city: 'Praha', suburb: 'Motol' }, prague, 'Nemocnice Motol', { subway: true }), 'Motol-Nemocnice');
+  const airport = { type: 'airport', distance: 120 };
+  assert.equal(first({ town: 'Osečná' }, { code: 'LBK' }, 'Druzcov u Lípy', airport), 'Osecna-Letiste');
+  assert.equal(first({ city: 'Jihlava' }, vysocina, 'Letiště Jihlava', airport), 'Jihlava-Letiste');
 });
 
 test('inside a large place', () => {
@@ -410,7 +428,7 @@ test('landmarks from OpenStreetMap', () => {
     { type: 'node', id: 2, tags: { natural: 'peak', name: 'Letná', ele: '231' }, lat: 50.002, lon: 14 },
   ];
   assert.deepEqual(read(elements).map(l => [l.type, l.name, l.distance]),
-    [['place', 'Letiště Jihlava', 0], ['stop', 'Brno, Jírova', 111], ['peak', 'Letná', 223]]);
+    [['airport', 'Letiště Jihlava', 0], ['stop', 'Brno, Jírova', 111], ['peak', 'Letná', 223]]);
 
   // Things without a name are used only when their kind says enough.
   const things = [{ man_made: 'mast' }, { man_made: 'manhole' }].map((tags, id) => ({ type: 'node', id, tags, lat: 50.001, lon: 14 }));

@@ -28,6 +28,8 @@
   },
   "words": {
     "railway=station": "Stanica",
+    "aeroway=aerodrome": "Letisko",
+    "aerodrome=international": "Letisko",
     "tower:type=communication": "Vysielač",
     "tower:type=observation": "Rozhľadňa",
     "man_made=mast": "Stožiar",

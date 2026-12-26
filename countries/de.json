@@ -7,6 +7,8 @@
   "replaceIfLong": { "Hauptbahnhof": "Hbf", "Bahnhof": "Bhf", "Straße": "Str" },
   "words": {
     "railway=station": "Bahnhof",
+    "aeroway=aerodrome": "Flugplatz",
+    "aerodrome=international": "Flughafen",
     "tower:type=communication": "Sender",
     "tower:type=observation": "Aussichtsturm",
     "man_made=mast": "Mast",

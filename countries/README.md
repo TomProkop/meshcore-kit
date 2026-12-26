@@ -28,7 +28,7 @@ These four are required, the rest is optional.
 | `overrides` | the same keys for a part of the country. It is found like `areas`, [at.json](at.json) uses it for Vienna. |
 | `replace` | words that are always replaced, `náměstí` with `Nám`. An empty string leaves the word out. |
 | `replaceIfLong` | words replaced only if the name would be too long, `Hauptbahnhof` with `Hbf`, `vysílač` with `Věž` |
-| `words` | words for things that the map often has without a name, such as a mast, a church or a school, by their OpenStreetMap tag. The words for stations are added to their names. An empty word switches the tag off. A new tag has to be in [default.json](default.json) first, empty if the word is not the same everywhere. |
+| `words` | words for things that the map often has without a name, such as a mast, a church or a school, by their OpenStreetMap tag. The words for stations and airports are added to their names. An empty word switches the tag off. A new tag has to be in [default.json](default.json) first, empty if the word is not the same everywhere. |
 | `example` | a name in a format this tool cannot make |
 | `lang` | language of the page, `cs` or `en` |
 | `analyzer` | a CoreScope analyzer to check whether a name is taken |
