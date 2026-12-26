@@ -242,7 +242,8 @@ function shortTown(town, { townLength, townCut, townShort = {} }) {
 // "Praha-Kbely" and "Plzeň 5-Křimice" repeat the city, "Praha 9" says little, but "4. ZŠ" is a name.
 function clean({ home, rules }, names) {
   const ordinal = /^\d\d?\. ?(?=\p{L}{2})/u;
-  return names.map(n => strip(n ?? '')).filter(n => /\p{L}{4}|^\p{Lu}\p{Ll}{2}$/u.test(n) || ordinal.test(n))
+  // The map has "Soběslav Ⅱ" with one character for the number.
+  return names.map(n => strip(n ?? '').normalize('NFKC')).filter(n => /\p{L}{4}|^\p{Lu}\p{Ll}{2}$/u.test(n) || ordinal.test(n))
     .map(n => {
       const rest = n.startsWith(home) && n.slice(home.length).match(/^(?: (?:\d+|[IVX]+))?(?: ?- ?|, ?|$)(.*)/);
       return shorten(rest ? rest[1] : n, rules.replace).replace(/(?<=\p{L}{4}.*) [-–] .*/u, '');

@@ -410,6 +410,12 @@ test('a village has a spot too, at least its side', () => {
   assert.deepEqual([sideOf(50.001, 15), sideOf(50.004, 15.004), sideOf(49.996, 15), sideOf(50, 15.004), sideOf(50, 14.996)], ['middle', 'north', 'south', 'east', 'west']);
 });
 
+test('a numbered part of a town is not the whole town', () => {
+  const list = suburb => names({ suburb, town: 'Soběslav' }, { code: 'JHC' }, [spot('stop', 'Kohútka', 500)]);
+  assert.deepEqual(list('Soběslav Ⅱ'), ['Sobeslav-Kohutka', 'Sobeslav']);
+  assert.deepEqual(list('Soběslav II'), list('Soběslav Ⅱ'));
+});
+
 test('villages with the same name', () => {
   const novaVes = { village: 'Nová Ves', district: 'okres Kolín' };
   assert.deepEqual(names(novaVes, { code: 'STC' }), ['NovaVes']);
