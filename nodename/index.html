@@ -1,15 +1,16 @@
 <!doctype html>
-<html lang="cs">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>Generátor jmen repeaterů MeshCore</title>
-<meta name="description" content="Stačí ukázat bod na mapě. Generátor najde v okolí kopec, hrad, přehradu nebo jiné místo, které lidé znají, a složí z něj jméno do 23 znaků. Připraví i příkazy pro nastavení.">
-<meta property="og:title" content="Generátor jmen repeaterů MeshCore">
-<meta property="og:description" content="Stačí ukázat bod na mapě. Generátor najde v okolí kopec, hrad, přehradu nebo jiné místo, které lidé znají, a složí z něj jméno do 23 znaků. Připraví i příkazy pro nastavení.">
+<title>MeshCore repeater name generator and naming convention</title>
+<meta name="description" content="Point at the map. The generator finds a hill, a castle, a lake or another place that people there know and makes a name of up to 23 characters. It also prepares the setup commands.">
+<meta property="og:title" content="MeshCore repeater name generator and naming convention">
+<meta property="og:description" content="Point at the map. The generator finds a hill, a castle, a lake or another place that people there know and makes a name of up to 23 characters. It also prepares the setup commands.">
 <meta property="og:url" content="https://mesh.prokopus.com/nodename/">
-<link rel="canonical" href="https://mesh.prokopus.com/nodename/?lang=cs">
+<link rel="canonical" href="https://mesh.prokopus.com/nodename/">
+<link rel="alternate" hreflang="en" href="https://mesh.prokopus.com/nodename/">
 <link rel="alternate" hreflang="cs" href="https://mesh.prokopus.com/nodename/?lang=cs">
-<link rel="alternate" hreflang="en" href="https://mesh.prokopus.com/nodename/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://mesh.prokopus.com/nodename/">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
   integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -22,14 +23,17 @@
 
 <h1><span lang="cs">Generátor jmen repeaterů MeshCore</span><span lang="en">MeshCore repeater name generator</span></h1>
 <p>
-  <span lang="cs">Aplikace MeshCore ukazuje, přes které repeatery zpráva prošla. Když se jmenují podle místa, je vidět, kudy šla:</span>
-  <span lang="en">The MeshCore app shows the repeaters a message went through. When they are named after places, you can see its way:</span>
+  <span lang="cs">Aplikace MeshCore ukazuje, přes které repeatery zpráva prošla. Když se jmenují podle místa, je vidět, kudy šla. Tato urazila 25.&nbsp;prosince 2026 z&nbsp;Beskyd do Šumperka 179&nbsp;km (trasa je z&nbsp;<a href="https://analyzer.meshcore.cz">analyzeru</a>, jména z tohoto generátoru):</span>
+  <span lang="en">The MeshCore app shows the repeaters a message went through. When they are named after places, you can see its way. This one travelled 179&nbsp;km through the Czech mountains on 25 December 2026 (the path is from the <a href="https://analyzer.meshcore.cz">analyzer</a>, the names from this generator):</span>
 </p>
-<p lang="cs"><code>CZ-MSK-Praded</code> → <code>CZ-JMK-Macocha</code> → <code>CZ-JMK-Brno-Spilberk</code></p>
-<p lang="en"><code>DE-BY-Zugspitze</code> → <code>AT-IL-Patscherkofel</code> → <code>AT-I-Altstadt-Hofburg</code></p>
+<p><code>CZ-MSK-Krasna-Kycera</code> → <code>CZ-ZLK-Radegast</code> → <code>CZ-ZLK-NovyHroz-Portas</code> → <code>CZ-OLK-Mohelnice-Loucka</code> → <code>CZ-OLK-Sumperk-Nadrazi</code></p>
 <p id="summary">
   <span lang="cs">Stačí ukázat bod na mapě. Generátor najde v okolí kopec, hrad, přehradu nebo jiné místo, které lidé znají, a složí z něj jméno do 23 znaků. Připraví i příkazy pro nastavení.</span>
   <span lang="en">Point at the map. The generator finds a hill, a castle, a lake or another place that people there know and makes a name of up to 23 characters. It also prepares the setup commands.</span>
+</p>
+<p>
+  <span lang="cs"><a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Pravidla</a>, <a href="https://github.com/TomProkop/meshcore-kit/tree/master/nodename">algoritmus</a> a <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries">kódy zemí</a> jsou na GitHubu.</span>
+  <span lang="en">The <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">naming convention</a>, the <a href="https://github.com/TomProkop/meshcore-kit/tree/master/nodename">algorithm</a> and the <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries">codes of countries</a> are on GitHub.</span>
 </p>
 
 <details class="step" name="step" id="what" open>
@@ -217,13 +221,13 @@
   <div lang="cs">
     <p>Na Slovensku, v&nbsp;Maďarsku, Rakousku a Slovinsku začíná kódem země více než 90&nbsp;% repeaterů, v&nbsp;Česku 4&nbsp;%. Ze jména <code>Repeater 2</code> nikdo nepozná, kde zařízení je. Cílem je společný tvar jmen, kterému porozumí i lidé v&nbsp;sousední zemi.</p>
     <p>Jméno tvoří země, oblast, obec a místo. Začátek je pro všechna zařízení v&nbsp;obci stejný, proto <code>CZ-JMK-Brno-</code> vyhledá v&nbsp;seznamu ta brněnská. České kódy oblastí odpovídají <a href="https://meshcore.cz/reference:regiony">regionům MeshCore</a>.</p>
-    <p>Názvy pocházejí z&nbsp;OpenStreetMap. Přednost má kopec, na kterém zařízení stojí, potom známá místa do 600&nbsp;m, část obce a nakonec ulice. Mimo obce stačí samotný kopec, přehrada nebo hrad, například <code>CZ-LBK-Trosky</code>. Dlouhé názvy obcí se zkracují, <code>HavlBrod</code> nebo <code>Valmez</code>.</p>
+    <p>Názvy pocházejí z&nbsp;OpenStreetMap. Přednost má kopec, na kterém zařízení stojí, potom známá místa do 600&nbsp;m, část obce a nakonec ulice. Mimo obce stačí samotný kopec, přehrada nebo hrad, například <code>CZ-LBK-Trosky</code>. Dlouhé názvy obcí se zkracují, <code>HavlBrod</code> nebo <code>Valmez</code>. Místa vybírá <a href="https://github.com/TomProkop/meshcore-kit/blob/master/nodename/landmarks.js">landmarks.js</a>, jméno skládá <a href="https://github.com/TomProkop/meshcore-kit/blob/master/nodename/name.js">name.js</a>.</p>
     <p>Pravidla jsou doporučená a jméno nemá vliv na routování zpráv. <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Úplná pravidla</a> (anglicky)</p>
   </div>
   <div lang="en">
-    <p>In Slovakia, Hungary, Austria and Slovenia more than 90&nbsp;% of the repeaters have names that start with the country code, in Czechia 4&nbsp;%. Nobody can tell where <code>Repeater 2</code> is. The aim is one form of names that people in the next country understand too.</p>
+    <p>In Slovakia, Hungary, Austria and Slovenia more than 90&nbsp;% of the repeaters have names that start with the country code, in Czechia 4&nbsp;%. Nobody can tell where <code>Repeater 2</code> is. The aim is a common naming convention that people in the next country understand too.</p>
     <p>A name consists of the country, the area, the town and a place. The beginning is the same for all nodes in a town, so <code>CZ-JMK-Brno-</code> finds those in Brno. Where the local community has its own codes of areas, they are used.</p>
-    <p>The places come from OpenStreetMap. The hill on which the node stands goes first, then well known places within 600&nbsp;m, the part of the town and streets at the end. Outside towns a hill, a lake or a castle is enough, for example <code>CZ-LBK-Trosky</code>. Long names of towns are shortened, <code>HavlBrod</code> for Havlíčkův Brod.</p>
+    <p>The places come from OpenStreetMap. The hill on which the node stands goes first, then well known places within 600&nbsp;m, the part of the town and streets at the end. Outside towns a hill, a lake or a castle is enough, for example <code>CZ-LBK-Trosky</code>. Long names of towns are shortened, <code>HavlBrod</code> for Havlíčkův Brod. The places are chosen in <a href="https://github.com/TomProkop/meshcore-kit/blob/master/nodename/landmarks.js">landmarks.js</a>, the name is put together in <a href="https://github.com/TomProkop/meshcore-kit/blob/master/nodename/name.js">name.js</a>.</p>
     <p>The rules are a recommendation and the name does not affect routing. <a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Full rules</a></p>
   </div>
   </details>

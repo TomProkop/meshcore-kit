@@ -5,6 +5,8 @@ const STATUS = {
   proposed: { cs: 'návrh', en: 'proposal' },
 };
 
+const TITLE = { cs: 'Generátor jmen repeaterů MeshCore', en: 'MeshCore repeater name generator and naming convention' };
+
 const ORIGIN = {
   peak: { cs: 'kopec', en: 'hill' },
   quarter: { cs: 'část obce', en: 'part of the town' },
@@ -42,7 +44,7 @@ function flag(country) {
 
 function setLanguage(lang) {
   page.lang = lang;
-  document.title = document.querySelector(`h1 [lang=${lang}]`).textContent;
+  document.title = translate(TITLE);
   document.querySelector('[name=description]').content = document.querySelector(`#summary [lang=${lang}]`).textContent;
   document.querySelector('[rel=canonical]').href = document.querySelector(`[hreflang=${lang}]`).href;
   const names = new Intl.DisplayNames(lang, { type: 'region' });

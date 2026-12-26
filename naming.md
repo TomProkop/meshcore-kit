@@ -1,4 +1,4 @@
-# Node names
+# MeshCore node naming convention
 
 Draft of voluntary rules, mainly for new repeaters and room servers. The [name generator](https://mesh.prokopus.com/nodename/) follows them.
 

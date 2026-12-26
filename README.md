@@ -1,6 +1,6 @@
 # meshcore-kit
 
-[MeshCore](https://github.com/meshcore-dev/MeshCore) is firmware and a protocol for LoRa mesh networks. This repository contains draft naming rules for its repeaters and a map that generates names from a position. The rules are voluntary.
+[MeshCore](https://github.com/meshcore-dev/MeshCore) is firmware and a protocol for LoRa mesh networks. This repository contains a naming convention for its repeaters and a map that generates names from a position. The rules are voluntary.
 
 **[Name generator](https://mesh.prokopus.com/nodename/)**. The result is a name such as `CZ-PHA-Chodov-Tvrz` and the configuration commands. The rules are the same everywhere, a country can override parts of them.
 
@@ -10,15 +10,15 @@ Notes: [routing between countries](transit.md), [the Czech community](community.
 
 ## In other tools
 
-[name.js](nodename/name.js) and [landmarks.js](nodename/landmarks.js) run in a browser without dependencies or keys, load them with `<script>`. `defaults` and `country` are files from [countries](countries), `border` and `detail` are addresses from Nominatim with `accept-language=und` and `zoom` 10 and 17.
+[name.js](nodename/name.js) and [landmarks.js](nodename/landmarks.js) run in a browser without dependencies or keys, load them with `<script>`. `defaults` and `country` are files from [countries](countries), `border` and `detail` are addresses from Nominatim with `accept-language=und` and `zoom` 10 and 17, with `en` where the country does not use Latin letters.
 
 ```js
 const address = joinAddress(border, detail);
 const rules = applyRules(defaults, country, address);
-const area = getArea(address, rules); // null if the user has to enter the code
+const area = getArea(address, rules); // null if nobody has listed the code
 const landmarks = await findLandmarks({ lat, lon }, Object.keys(defaults.words)); // null if Overpass is unavailable
 const [best] = suggestNames(address, area, landmarks ?? [], rules);
-nodeName({ country: 'CZ', area: area.code, ...best }); // CZ-PHA-Chodov-Tvrz
+nodeName({ country: 'CZ', area: area?.code, ...best }); // CZ-PHA-Chodov-Tvrz
 ```
 
 Run the page with `python3 -m http.server` and open `/nodename/`. Test with `node --test`.
