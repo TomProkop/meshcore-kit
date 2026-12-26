@@ -108,7 +108,7 @@ function suggestNames(address, area, landmarks = [], rules = {}) {
   const quarters = [address.locality, ...here.quarters].flatMap(name => quarterName(here, name));
   // The cut name of a hill has to be the nearest one.
   const [whole, cutOnes] = [false, true].map(isCut => summits.filter(n => Boolean(n.isCut && !n.from.knownAs) === isCut));
-  const alone = here.isVillage && !address.city && !address.town && !plain.namesakes ? [{ ...plain, cost: VILLAGE }] : [];
+  const alone = here.isVillage && !here.isInTown && !plain.namesakes ? [{ ...plain, cost: VILLAGE }] : [];
   const spots = vary(here, whole, [...all.filter(n => !n.from.far), ...quarters, ...cutOnes, ...alone]);
 
   // Streets are among the last ones, only locals know them.
@@ -135,6 +135,7 @@ function findTown(address, area, landmarks, rules) {
   here.near = settlements.filter(l => l.distance <= IN_VILLAGE);
   // Nominatim calls Hallstatt a city and puts the centre of Havlíčkův Brod in a hamlet.
   here.isVillage = settlements.find(l => l.name === home)?.isVillage ?? Boolean(!address.city && (locality || !address.town));
+  here.isInTown = Boolean(address.city || address.town);
 
   // Nominatim takes the quarter whose label on the map is the nearest, so the
   // borders go first, the smallest one before the others. "Město Žďár" is a name
@@ -234,8 +235,8 @@ function spotNames(here, spot) {
 }
 
 // How many schools are in the town. Those in the next village do not count.
-function countKind({ landmarks, isVillage, rules: { words } }, { kind }) {
-  return landmarks.filter(l => l.kind && words[l.kind] === words[kind] && !(isVillage && l.type === 'other')).length;
+function countKind({ landmarks, isInTown, rules: { words } }, { kind }) {
+  return landmarks.filter(l => l.kind && words[l.kind] === words[kind] && (isInTown || l.type !== 'other')).length;
 }
 
 // A nameless transmitter is "Vysílač" if it is close or the only one around.
