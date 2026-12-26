@@ -32,14 +32,7 @@
         <li><a href="https://github.com/TomProkop/meshcore-kit"><span lang="cs">Zdrojový kód</span><span lang="en">Source code</span></a></li>
       </ul>
     </details>
-    <details>
-      <summary aria-label="Language"><span class="wide"><span lang="cs">Čeština</span><span lang="en">English</span></span><span class="narrow"><span lang="cs">CS</span><span lang="en">EN</span></span></summary>
-      <ul>
-        <li><button type="button" data-to="cs">Čeština</button></li>
-        <li><button type="button" data-to="en">English</button></li>
-        <li><a href="about.html" data-about="#add"><span lang="cs">Přidat jazyk</span><span lang="en">Add a language</span></a></li>
-      </ul>
-    </details>
+    <button type="button" id="region" aria-label="Country and language" aria-haspopup="dialog"></button>
   </nav>
 </header>
 
@@ -52,13 +45,11 @@
 
 <div id="node">
   <label for="kind"><span lang="cs">Zařízení</span><span lang="en">Node type</span></label>
-  <label for="country"><span lang="cs">Země</span><span lang="en">Country</span></label>
   <select id="kind">
     <option value="repeater">Repeater</option>
     <option value="room">Room server</option>
     <option value="companion">Companion</option>
   </select>
-  <select id="country"></select>
 </div>
 <p class="note">
   <span data-kind="repeater">
@@ -131,7 +122,7 @@
       <label for="name"><span lang="cs">Vygenerované jméno</span><span lang="en">Generated name</span></label>
       <output id="name"></output>
       <p id="meaning" class="note"></p>
-      <button type="button" id="copy"><span lang="cs">Kopírovat jméno</span><span lang="en">Copy the name</span></button>
+      <button type="button" id="copy" class="main"><span lang="cs">Kopírovat jméno</span><span lang="en">Copy the name</span></button>
       <p class="note">
         <a id="check" target="_blank"><span lang="cs">Ověřit, zda není obsazené</span><span lang="en">Check whether it is taken</span></a>
       </p>
@@ -227,6 +218,25 @@
   </p>
 </footer>
 </main>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <form method="dialog">
+    <h2 id="settings-title"><span lang="cs">Země a jazyk</span><span lang="en">Country and language</span></h2>
+    <p class="note">
+      <span lang="cs">Podle země se řídí tvar jména a kódy oblastí.</span>
+      <span lang="en">The country determines the format of the name and the area codes.</span>
+    </p>
+    <label for="country"><span lang="cs">Země</span><span lang="en">Country</span></label>
+    <select id="country"></select>
+    <label for="lang"><span lang="cs">Jazyk stránky</span><span lang="en">Language of the page</span></label>
+    <select id="lang">
+      <option value="cs">Čeština</option>
+      <option value="en">English</option>
+    </select>
+    <button class="main"><span lang="cs">Pokračovat</span><span lang="en">Continue</span></button>
+    <a data-about="#add" href="about.html"><span lang="cs">Přidat zemi nebo jazyk</span><span lang="en">Add a country or language</span></a>
+  </form>
+</dialog>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
   integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin></script>

@@ -31,6 +31,7 @@ const ORIGIN = {
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
+let languageChosen; // otherwise it follows the country
 const page = document.documentElement;
 
 const BLUE = { color: '#1d5fae' };
@@ -72,8 +73,20 @@ function setLanguage(lang) {
       : translate({ cs: '🌍 jiná země', en: '🌍 other country' });
   }
   for (const link of document.querySelectorAll('[data-about]')) link.href = `about.html?lang=${lang}${link.dataset.about}`;
+  $('lang').value = lang;
+  showRegion();
   showStatus();
   showKind();
+}
+
+// The chosen country and language in the bar, on a phone only the flag and the code.
+function showRegion() {
+  const [flag, ...name] = $('country').selectedOptions[0].text.split(' ');
+  const text = (className, content) => Object.assign(document.createElement('span'), { className, textContent: content });
+  $('region').replaceChildren(
+    text('wide', `${flag} ${name.join(' ')}, ${$('lang').selectedOptions[0].text}`),
+    text('narrow', `${flag} ${page.lang.toUpperCase()}`),
+  );
 }
 
 function showStatus() {
@@ -90,15 +103,38 @@ const read = async name => (await fetch(`../countries/${name}.json`, { cache: 'n
 
 const readWords = language => languages.includes(language) ? read(`words/${language}`) : {};
 
+// The time zone tells more than the language, many people have their phone in English.
+function guessCountry(offered) {
+  const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
+  const zones = code => {
+    const locale = new Intl.Locale(`und-${code}`);
+    return locale.getTimeZones?.() ?? locale.timeZones ?? [];
+  };
+  return offered.find(code => zones(code).includes(timeZone))
+    ?? new Intl.Locale(navigator.language).maximize().region.toLowerCase();
+}
+
+// A browser with blocked storage throws, the page then asks every time.
+function load() {
+  try { return JSON.parse(localStorage.getItem('nodename')) ?? {}; } catch { return {}; }
+}
+
+function save() {
+  try { localStorage.setItem('nodename', JSON.stringify({ country: $('country').value, lang: page.lang })); } catch {}
+}
+
 async function start() {
   const { offered, own, ...index } = await read('index');
   ({ languages } = index);
   defaults = await read('default');
   $('country').append(...['', ...offered, ...own].map(code => new Option(code, code)));
   for (const code of own) document.querySelector(`#country [value=${code}]`).hidden = true;
-  await selectCountry(params.get('country') ?? new Intl.Locale(navigator.language).maximize().region.toLowerCase());
-  setLanguage(/^(cs|en)$/.test(params.get('lang')) ? params.get('lang') : rules.lang);
+  const saved = load();
+  languageChosen = [params.get('lang'), saved.lang].find(lang => /^(cs|en)$/.test(lang));
+  await selectCountry(params.get('country') ?? saved.country ?? guessCountry(offered));
+  setLanguage(languageChosen ?? rules.lang);
   showCountry();
+  if (!params.has('country') && saved.country === undefined) $('settings').showModal();
 }
 
 async function selectCountry(code) {
@@ -381,7 +417,7 @@ function render() {
 
   const name = nodeName({ country: address.country_code, area: area?.code, place, suffix });
   $('name').textContent = name;
-  $('copy').className = '';
+  $('copy').classList.remove('copied');
   const whole = names.find(n => label(n) === label({ place, suffix })) ?? { town: place, detail: suffix };
   // The station has often only the name of the town.
   const detail = whole.detail && whole.detail === whole.town ? `${kindOf(whole.from?.type)} ${whole.detail}`.trim() : whole.detail;
@@ -436,7 +472,7 @@ function row(kind, command, region) {
 
 async function copy(button, text) {
   await navigator.clipboard.writeText(text);
-  button.className = 'copied';
+  button.classList.add('copied');
 }
 
 function showStep({ title, text, links = [] }, name) {
@@ -485,18 +521,26 @@ $('country').onchange = async () => {
   marker.remove();
   places.clearLayers();
   await selectCountry($('country').value);
-  setLanguage(rules.lang);
+  setLanguage(languageChosen ?? rules.lang);
   updateLink();
   showCountry();
 };
 
-for (const button of document.querySelectorAll('nav button')) {
-  button.onclick = () => {
-    setLanguage(button.dataset.to);
-    updateLink();
-    if (!$('result').hidden) suggest();
-  };
-}
+$('lang').onchange = () => {
+  languageChosen = $('lang').value;
+  setLanguage(languageChosen);
+  updateLink();
+  if (!$('result').hidden) suggest();
+};
+
+$('region').onclick = () => $('settings').showModal();
+$('settings').onclick = ({ target }) => {
+  if (target === $('settings')) $('settings').close(); // next to the window
+};
+$('settings').onclose = () => {
+  save();
+  updateLink();
+};
 
 $('kind').onchange = () => {
   edited = false;
