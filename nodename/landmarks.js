@@ -12,7 +12,8 @@ const KINDS = {
   rock: { weight: .5, tags: { natural: ['rock', 'cliff', 'cave_entrance'] } },
   castle: { weight: .5, tags: { historic: ['castle', 'fort', 'ruins', 'city_gate'] } },
   view: { weight: .5, tags: { tourism: ['viewpoint'], 'tower:type': ['observation'] } },
-  tower: { weight: .5, tags: { man_made: ['tower', 'water_tower', 'communications_tower', 'mast', 'observatory', 'windmill'] } },
+  tower: { weight: .5, tags: { man_made: ['tower', 'water_tower', 'communications_tower', 'mast', 'chimney', 'silo', 'lighthouse', 'observatory', 'windmill'] } },
+  service: { weight: .5, tags: { amenity: ['fire_station'], man_made: ['water_works', 'wastewater_plant'] } },
   square: { weight: .5, tags: { place: ['square'] } },
   artwork: { weight: 6, tags: { tourism: ['artwork'], historic: ['memorial'] } },
   school: { weight: 2, tags: { amenity: ['school'] } },
@@ -41,6 +42,8 @@ const SETTLEMENT = /^(city|town|village|suburb|quarter)$/;
 function landmarkQuery({ lat, lon }, kinds = []) {
   const near = metres => `(around:${metres},${lat},${lon})`;
   const around = metres => `${near(metres)}[name]`;
+  const tags = {};
+  for (const [key, value] of kinds.map(kind => kind.split('='))) (tags[key] ??= []).push(value);
   const notable = '(length() > 300 || is_tag("wikidata") || is_tag("shop") && length() > 200)';
   return `[out:json][timeout:8];is_in(${lat},${lon})->.here;(
     way(pivot.here)[name][!highway];
@@ -64,7 +67,7 @@ function landmarkQuery({ lat, lon }, kinds = []) {
     node${around(RADIUS)}[highway=bus_stop];
     node${around(RADIUS)}[railway=tram_stop];
     way${around(300)}[highway];
-    ${kinds.map(kind => `nwr${near(TOWN_RADIUS)}[${kind.split('=').map(part => `"${part}"`).join('=')}];`).join('\n    ')}
+    ${Object.entries(tags).map(([key, values]) => `nwr${near(TOWN_RADIUS)}["${key}"~"^(${values.join('|')})$"];`).join('\n    ')}
   );out tags bb;`;
 }
 

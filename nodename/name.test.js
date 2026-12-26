@@ -184,6 +184,14 @@ test('hill', () => {
   assert.deepEqual(names(zdar, vysocina, [{ ...hill(9), name: 'Skalka' }], { namesakes: { Skalka: 2 } }), ['Zdar-Skalka', 'Zdar']);
 });
 
+test('buildings that a repeater hangs on', () => {
+  const at = { lat: 50, lon: 15 };
+  const first = (town, tags) => names({ town }, { code: 'ZLK' }, readLandmarks({ elements: [{ type: 'node', id: 1, ...at, tags }] }, at, Object.keys(cz.words)), cz)[0];
+  assert.equal(first('Tišnov', { amenity: 'fire_station' }), 'Tisnov-Hasicarna');
+  assert.equal(first('Uherský Ostroh', { amenity: 'fire_station' }), 'UherOstr-Hasici');
+  assert.equal(first('Tišnov', { tourism: 'viewpoint', name: 'Klucanina rozhledna' }), 'Tisnov-Rozhledna');
+});
+
 test('hill on a border', () => {
   const on = (country_code, tags) => suggestNames({ village: 'Malá Úpa', country_code }, { code: 'HKK' },
     readLandmarks({ elements: [{ type: 'node', id: 1, lat: 50, lon: 15, tags: { natural: 'peak', ...tags } }] }, { lat: 50, lon: 15 }), cz)[0].place;
@@ -476,7 +484,7 @@ test('countries', () => {
       assert.match(words[kind], /^\p{Lu}[\p{L} ]{2,12}$/u, file);
     }
     for (const word of Object.values(replace)) assert.match(word, /^[\p{L} ]{0,11}$/u, file);
-    for (const word of Object.values(replaceIfLong)) assert.match(word, /^\p{Lu}\p{L}{1,4}$/u, file);
+    for (const word of Object.values(replaceIfLong)) assert.match(word, /^\p{Lu}\p{L}{1,5}$/u, file);
     for (const region of regions) assert.match(region, /^[a-z0-9-]*(\{area\})?( [a-z0-9-]+)?$/, file);
     const links = steps.flatMap(step => step.links ?? []).map(link => link.url);
     for (const url of [source, analyzer, ...Object.values(guides), ...links].filter(Boolean)) assert.match(url, /^https:\/\//, file);

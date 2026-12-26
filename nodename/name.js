@@ -237,6 +237,12 @@ function inTown(here, detail, spot = {}) {
 }
 
 const isInside = spot => spot.distance === 0 && spot.own && spot.size > 100;
+// A viewpoint with the name "Klucanina rozhledna" is a "Rozhledna".
+function wordOf({ rules: { words = {} } }, { name = '' }, kind) {
+  const parts = name.toLowerCase().split(/[^\p{L}]+/u);
+  return words[kind] && Object.values(words).find(word => parts.includes(word.toLowerCase())) || words[kind];
+}
+
 const hasOwnWord = ({ type }) => type === 'station' || type === 'airport'; // see stationName
 
 function spotNames(here, spot) {
@@ -273,7 +279,7 @@ function countKind({ landmarks, isInTown, rules: { words } }, { kind }) {
 
 // A nameless transmitter is "Vysílač" if it is close or the only one around.
 function kindWord(here, spot) {
-  const word = here.rules.words?.[spot.kind];
+  const word = wordOf(here, spot, spot.kind);
   return word && !hasOwnWord(spot) && (spot.distance <= AT_LANDMARK || countKind(here, spot) === 1) ? word : undefined;
 }
 
@@ -281,10 +287,8 @@ function kindWord(here, spot) {
 // "Zdar-Nadrazi" and "Praha-Vysočany" is "Vysocany-Nadrazi".
 function stationName(here, { type, subway, international }, name) {
   const isAirport = type === 'airport';
-  const { words } = here.rules;
-  const airports = [words['aerodrome=international'], words['aeroway=aerodrome']];
-  const word = isAirport ? airports.find(w => w && name.includes(w)) ?? airports[international ? 0 : 1]
-    : words[subway ? 'station=subway' : 'railway=station'];
+  const word = isAirport ? wordOf(here, { name }, international ? 'aerodrome=international' : 'aeroway=aerodrome')
+    : here.rules.words[subway ? 'station=subway' : 'railway=station'];
   const rest = withoutTown(here, clean(here, [name])[0] ?? '');
   const fits = text => slug(text).length <= here.left;
   const { replaceIfLong } = here.rules;
