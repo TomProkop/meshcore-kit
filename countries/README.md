@@ -6,7 +6,7 @@ Corrections and new countries: a [form](https://github.com/TomProkop/meshcore-ki
 
 [default.json](default.json) applies everywhere. A country file contains only what is different, and `overrides` in it only what is different in a part of the country. Tables such as `replace` are joined, other values are replaced.
 
-A new file also needs its code in `index.json`.
+A new file also needs its code in `index.json`, under `offered`, or under `own` if the country has names that this tool cannot make. Such a country is not in the menu, a click on the map shows its `example` and `source`.
 
 | Key | |
 |---|---|
@@ -29,7 +29,7 @@ These four are required, the rest is optional.
 | `replace` | words that are always replaced, `náměstí` with `Nám`. An empty string leaves the word out. |
 | `replaceIfLong` | words replaced only if the name would be too long, `Hauptbahnhof` with `Hbf`, `vysílač` with `Věž` |
 | `words` | words for things that the map often has without a name, such as a mast, a church or a school, by their OpenStreetMap tag. The words for stations are added to their names. An empty word switches the tag off. A new tag has to be in [default.json](default.json) first, empty if the word is not the same everywhere. |
-| `example` | a name in a format this tool cannot make. It shows the example and the source instead. |
+| `example` | a name in a format this tool cannot make |
 | `lang` | language of the page, `cs` or `en` |
 | `analyzer` | a CoreScope analyzer to check whether a name is taken |
 | `guides` | links for `repeater`, `companion`, a `glossary` and a `flasher` that can also configure the node |

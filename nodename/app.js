@@ -66,9 +66,10 @@ function showStatus() {
 const read = async name => (await fetch(`../countries/${name}.json`)).json();
 
 async function start() {
-  const codes = await read('index');
+  const { offered, own } = await read('index');
   defaults = await read('default');
-  $('country').append(...['', ...codes].map(code => new Option(code, code)));
+  $('country').append(...['', ...offered, ...own].map(code => new Option(code, code)));
+  for (const code of own) document.querySelector(`#country [value=${code}]`).hidden = true;
   await selectCountry(params.get('country') ?? new Intl.Locale(navigator.language).maximize().region.toLowerCase());
   setLanguage(/^(cs|en)$/.test(params.get('lang')) ? params.get('lang') : rules.lang);
   showCountry();

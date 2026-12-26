@@ -8,7 +8,7 @@ Draft of voluntary rules, mainly for new repeaters and room servers. The [name g
 | Part | |
 |---|---|
 | Country | two letters of ISO 3166-1 |
-| Area | one level, the code from the [country file](countries), otherwise the letters of ISO 3166-2. Where the codes are only numbers, as in Poland, it is left out, `PL-Krakow-Wawel`. |
+| Area | one level, the code from the [country file](countries), otherwise the letters of ISO 3166-2. Where the codes are only numbers and nobody has listed others, it is left out, `HR-Split-Riva`. |
 | Town | the municipality on whose territory the node stands |
 | Place | a spot that people there know, chosen by the owner |
 
@@ -41,12 +41,14 @@ There is no worldwide list, countries use what they already have.
 | Area | Where | Example |
 |---|---|---|
 | ISO 3166-2 letters | DE, CH, RO, HU and countries without other rules | `DE-HE-` |
-| number plates | [AT](https://meshcore.at/en/), [SK](https://mesh.om3kff.sk/settings.html), SI | `AT-GF-` |
+| number plates | [AT](https://meshcore.at/en/), [SK](https://mesh.om3kff.sk/settings.html), PL | `AT-GF-` |
 | county, the largest town apart | LT | `LT-VM-` is Vilnius, `LT-VA-` the rest of its county |
-| postcode | NO, DK | `NO-1426-` |
+| department | FR, where people write `FR29-` | `FR-29-` |
+| [shortened region](https://www.meshcoreitalia.it/regional-scope/) | IT | `IT-LOM-` |
 | [MeshCore regions](https://meshcore.cz/reference:regiony) | CZ | `CZ-JMK-` is in `cz-jmk` |
-| municipality | [SE](https://github.com/MrBengt666/Meshcore-naming-convention-in-Sweden), BE | `SE-BST-` |
-| shortened region | IT, not in this repository yet | `IT-LOM-` |
+| postcode | NO, DK | `NO-1426-` |
+| municipality | [SE](https://github.com/MrBengt666/Meshcore-naming-convention-in-Sweden), by UN/LOCODE in [BE](https://nodenet.be/instellingen/naam-repeater/) | `SE-GOT-` |
+| none | SI and countries where nobody has listed the codes | `SI-Maribor-` |
 | own format | [PT](https://www.meshcore.pt/en/docs/help/nomenclature) | `LI.LSB Olaias R4` |
 
 The codes listed so far are in [countries](countries).
@@ -66,7 +68,7 @@ The name does not affect routing.
 ## Not used
 
 - Czech districts, `CZ-VYS-ZR-`. They leave too few characters for the place.
-- [UN/LOCODE](https://en.wikipedia.org/wiki/UN/LOCODE). The codes are not readable, Žďár is `ZNS`.
+- [UN/LOCODE](https://en.wikipedia.org/wiki/UN/LOCODE) in countries that do not use it yet. The codes are not readable, Žďár is `ZNS`.
 - IATA codes of airports. Many cities do not have one.
 - `RPT`, `Repeater` and `Room`. The advert contains the node type.
 - A code of the position. The advert contains the position.

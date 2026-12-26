@@ -412,7 +412,8 @@ test('landmarks from OpenStreetMap', () => {
 test('countries', () => {
   const dir = path.join(__dirname, '../countries');
   const files = fs.readdirSync(dir).filter(f => !['README.md', 'index.json', 'default.json'].includes(f));
-  assert.deepEqual(read('index').map(c => `${c}.json`).sort(), files.sort());
+  const { offered, own } = read('index');
+  assert.deepEqual([...offered, ...own].map(c => `${c}.json`).sort(), files.sort());
 
   for (const file of files) {
     assert.match(file, /^[a-z]{2}\.json$/);
@@ -421,6 +422,7 @@ test('countries', () => {
       analyzer, guides = {}, regions = [], steps = [], ...rest
     } = read(path.parse(file).name);
     assert.deepEqual(rest, {}, file);
+    assert.equal(Boolean(example), own.includes(path.parse(file).name), file);
     assert.match(status, /^(agreed|common|proposed)$/, file);
     assert.match(checked, /^\d{4}-\d\d-\d\d$/, file);
     assert.match(area ?? 'iso', /^(iso|ask|postcode)$/, file);

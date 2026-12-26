@@ -25,4 +25,4 @@ Run the page with `python3 -m http.server` and open `/nodename/`. Test with `nod
 
 ## Licence
 
-[MIT](LICENSE). Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+[MIT](LICENSE). The codes of Swedish municipalities come from the [Swedish convention](https://github.com/MrBengt666/Meshcore-naming-convention-in-Sweden) under CC BY-SA 4.0. Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.

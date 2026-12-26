@@ -1,0 +1,29 @@
+{
+  "status": "common",
+  "checked": "2026-12-26",
+  "source": "https://www.meshcoreitalia.it/regional-scope/",
+  "center": [42.6, 12.6],
+  "areas": {
+    "IT-BZ": "BZ",
+    "IT-21": "PIE",
+    "IT-23": "VDA",
+    "IT-25": "LOM",
+    "IT-32": "TAA",
+    "IT-34": "VEN",
+    "IT-36": "FVG",
+    "IT-42": "LIG",
+    "IT-45": "EMR",
+    "IT-52": "TOS",
+    "IT-55": "UMB",
+    "IT-57": "MAR",
+    "IT-62": "LAZ",
+    "IT-65": "ABR",
+    "IT-67": "MOL",
+    "IT-72": "CAM",
+    "IT-75": "PUG",
+    "IT-77": "BAS",
+    "IT-78": "CAL",
+    "IT-82": "SIC",
+    "IT-88": "SAR"
+  }
+}

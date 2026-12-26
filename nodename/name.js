@@ -142,7 +142,7 @@ function findTown(address, area, landmarks, rules) {
   // for the land register only, unlike Staré Brno.
   const labels = clean(here, [locality, quarter, suburb, borough, neighbourhood]);
   const borders = landmarks.filter(l => l.type === 'quarter' && /^\p{Lu}/u.test(l.name)).sort((a, b) => b.level - a.level);
-  const official = clean(here, borders.map(l => mainPart(l.name))).filter(name => !hasTown(here, name) || labels.includes(name));
+  const official = clean(here, borders.map(l => mainPart(shorten(l.name, rules.replace)))).filter(name => !hasTown(here, name) || labels.includes(name));
 
   // Where the area is a city or a part of it, the quarter takes the place of the town.
   const isArea = home === area?.name || new RegExp(`^\\p{Ll}+ ${literal(home)} [IVX]+$`, 'u').test(area?.name);
