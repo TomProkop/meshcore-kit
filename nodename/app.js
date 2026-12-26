@@ -279,8 +279,8 @@ function suggest() {
     cs: `Kopec ${hill.name} je o ${hill.below} m výše, proto není v nabídce.`,
     en: `${hill.name} is ${hill.below} m higher, so it is not offered.`,
   }, warning, !warning && !roomName() && names[0]?.cost > UNSURE && {
-    cs: 'V blízkosti není žádné výrazné místo. Pokud se tam používá jiný název, lze ho zadat v ruční úpravě.',
-    en: 'There is no well-known place nearby. If people there use another name, enter it in the manual edit.',
+    cs: 'Tento návrh je méně jistý. Pokud se tam používá jiný název, lze ho zadat v ruční úpravě.',
+    en: 'This suggestion is less certain. If people there use another name, enter it in the manual edit.',
   }].filter(Boolean).map(translate).join(' ');
   if (edited) render();
   else use(roomName() ?? names[0] ?? { place: '', suffix: '' });
