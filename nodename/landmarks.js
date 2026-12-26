@@ -7,6 +7,7 @@ const TERRAIN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 // Any named area or point can give a name, whatever it is. What matters is how
 // many people know it, see readLandmarks. Kinds only move it up or down.
 const KINDS = {
+  peak: { weight: .5, tags: { natural: ['peak'] } },
   water: { tags: { natural: ['water'], waterway: ['dam'] } },
   rock: { weight: .5, tags: { natural: ['rock', 'cliff', 'cave_entrance'] } },
   castle: { weight: .5, tags: { historic: ['castle', 'fort', 'ruins', 'city_gate'] } },
@@ -21,6 +22,11 @@ const KINDS = {
 
 // Real names, but nobody wants them on a repeater.
 const UNWANTED = /hitler/i;
+
+// How many people know a thing, less is better.
+const KNOWN = { article: 1, stop: 1, wikidata: 1.5, public: 2, other: 3, business: 4, company: 8 };
+// Restaurants and guest houses come and go.
+const BUSINESS = /^(restaurant|cafe|pub|bar|fast_food|hotel|motel|hostel|guest_house|apartment)$/;
 
 // Places where people go, unlike a warehouse or an office.
 const PUBLIC = ['amenity', 'shop', 'leisure', 'tourism', 'historic', 'railway', 'aeroway', 'natural', 'place'];
@@ -107,7 +113,7 @@ function readLandmarks({ elements }, position, kinds = []) {
     const isPeak = tags.natural === 'peak' && Boolean(tags.name);
     // A river runs through many towns, its name does not say where.
     const isRiver = /^(river|stream|canal)$/.test(tags.water);
-    const type = isPeak ? 'peak' : !isRiver && Object.keys(KINDS).find(kind =>
+    const type = isPeak ? 'peak' : !isRiver && Object.keys(KINDS).find(kind => kind !== 'peak' &&
       Object.entries(KINDS[kind].tags).some(([key, values]) => values.includes(tags[key])))
       || 'place';
     // A nature park or a military area around half of the district says nothing.
@@ -118,13 +124,20 @@ function readLandmarks({ elements }, position, kinds = []) {
     const hasStop = type !== 'stop' && tags.name?.length > 3 && stops.some(stop => stop.includes(plain(tags.name)));
     const isPublic = PUBLIC.some(key => tags[key]) || /^(retail|cemetery)$/.test(tags.landuse);
     const isHamlet = /^(neighbourhood|hamlet)$/.test(tags.place);
-    const known = tags.wikipedia || hasStop || isHamlet || tags.brand && tags.shop ? 1 : tags.wikidata ? 1.5 : isPublic || landmark.kind ? 2 : 3;
+    const isCompany = !landmark.kind && (tags.landuse === 'industrial' || tags.office || tags.industrial || tags.craft || tags.power);
+    const isBusiness = BUSINESS.test(tags.amenity) || BUSINESS.test(tags.tourism) || tags.shop && tags.shop !== 'mall';
+    const known = tags.wikipedia ? KNOWN.article
+      : hasStop || isHamlet || tags.brand && tags.shop ? KNOWN.stop
+      : isCompany ? KNOWN.company
+      : isBusiness ? KNOWN.business
+      : tags.wikidata ? KNOWN.wikidata
+      : isPublic || landmark.kind ? KNOWN.public : KNOWN.other;
     return {
       ...landmark,
       type,
       distance: inside.has(id(element)) ? 0 : distance,
       elevation: parseInt(tags.ele) || null,
-      weight: known * (size > 100 || type === 'station' || inside.has(id(element)) ? 1 : 1.5) * (KINDS[type]?.weight ?? 1),
+      weight: known * (size > 100 || type === 'station' || isPeak || inside.has(id(element)) ? 1 : 1.5) * (KINDS[type]?.weight ?? 1),
       far: distance > (type === 'stop' ? 300 : RADIUS),
       chain: Boolean(tags.brand),
       subway: tags.station === 'subway',

@@ -117,6 +117,12 @@ test('one of more parks is not just a park', () => {
   assert.deepEqual(names({ city: 'Hradec Králové' }, { code: 'HKK' }, parks.slice(1)), ['HradKral-Sady', 'HradKral']);
 });
 
+test('English names', () => {
+  const seat = { type: 'peak', name: "Arthur's Seat", distance: 10 };
+  assert.deepEqual(names({ city: 'City of Edinburgh' }, { code: 'SCT' }, [seat]), ['ArthursSeat', 'Edinburgh']);
+  assert.deepEqual(names({ city: 'Greater London' }, { code: 'ENG' }), ['London']);
+});
+
 test('famous places abroad', () => {
   const inside = name => [spot('place', name, 0, { own: true, size: 180 }), settlement('Midtown')];
   assert.equal(names({ city: 'New York', suburb: 'Manhattan' }, { code: 'NY', name: 'New York' }, inside('Empire State Building'))[0], 'Manhattan-Empire');
@@ -138,7 +144,7 @@ test('no two choices for the same thing', () => {
 test('hill', () => {
   const hill = (distance, below) => ({ type: 'peak', name: 'Harusův kopec', distance, below });
   assert.deepEqual(names(zdar, vysocina, [hill(90, 12)]), ['HarusuvKopec', 'Zdar']);
-  assert.deepEqual(names(zdar, vysocina, [hill(90, 12), settlement('Radňovice')]), ['Zdar-HarusuvKope', 'Zdar']);
+  assert.deepEqual(names(zdar, vysocina, [hill(90, 12), settlement('Radňovice')]), ['Zdar-HarusKopec', 'Zdar']);
   assert.deepEqual(names(zdar, vysocina, [hill(90, 35)]), ['Zdar']);
   assert.deepEqual(names(zdar, vysocina, [{ ...hill(9), name: 'Žďár' }, settlement('Žďár')]), ['Zdar']);
   assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, [hill(400)]), ['Blucina']);
@@ -163,12 +169,22 @@ test('known landmark outside settlements', () => {
   assert.equal(first({ village: 'Troskovice' }, trosky, { ...rock, name: 'Kozákov', knownAs: 'Kozákov' }), 'Kozakov');
 });
 
+test('a node on a hill in a town has the name of the hill', () => {
+  const top = (name, more) => ({ type: 'peak', name, distance: 80, below: 5, weight: 3, ...more });
+  const around = [spot('square', 'náměstí Milady Horákové', 150, { weight: .5 }), settlement('Slovany')];
+  assert.equal(names({ city: 'Plzeň' }, { code: 'PLZ' }, [top('Velká Homolka'), ...around])[0], 'Plzen-Homolka');
+  assert.equal(names({ town: 'Trutnov' }, { code: 'HKK' }, [top('Zelený kopec'), ...around])[0], 'Trutnov-ZelKopec');
+  assert.equal(names({ town: 'Hodkovice nad Mohelkou' }, { code: 'LBK' }, [top('Kostelní vrch'), ...around])[0], 'Hodkovice-Vrch');
+  assert.equal(names({ town: 'Mnichovo Hradiště' }, { code: 'STC' }, [top('Čertoviny'), ...around])[0], 'MnicHrad-Certov');
+});
+
 test('unknown hill replaces the town only where nothing else is', () => {
   const hill = { type: 'peak', name: 'Kostelík', distance: 80 };
   const village = distance => ({ ...settlement('Kladruby'), isVillage: true, distance });
-  const list = (...landmarks) => names({ village: 'Kladruby' }, { code: 'STC' }, landmarks);
+  const list = (...landmarks) => names({ village: 'Kladruby' }, { code: 'STC' }, landmarks, { words: cz.words });
   assert.equal(list(hill, village(1100))[0], 'Kostelik');
-  assert.equal(list(hill, village(700), spot('water', 'Broďák', 300))[0], 'Kladruby-Brodak');
+  assert.deepEqual(list(hill, village(700), spot('water', 'Broďák', 300)), ['Kladruby', 'Kladruby-Brodak']);
+  assert.equal(list(hill, village(700), spot('water', 'Broďák', 100))[0], 'Kladruby-Brodak');
   assert.equal(list({ ...hill, knownAs: 'Kostelík' }, village(700))[0], 'Kostelik');
   const more = names({ village: 'Kladruby' }, { code: 'STC' }, [hill], { namesakes: { Kostelík: 2 } });
   assert.ok(more.every(name => name.startsWith('Kladruby')), more.join());
@@ -221,7 +237,7 @@ test('interesting beats near', () => {
 
 test('spots in a town', () => {
   const vyskov = [spot('place', 'Pivovar Vyškov, a.s.', 210), spot('stop', 'Vyškov, Palánek', 100), spot('castle', 'Vyškov', 50)];
-  assert.deepEqual(names({ town: 'Vyškov' }, { code: 'JMK' }, vyskov), ['Vyskov-Pivovar', 'Vyskov-Palanek', 'Vyskov']);
+  assert.deepEqual(names({ town: 'Vyškov' }, { code: 'JMK' }, vyskov), ['Vyskov-Palanek', 'Vyskov-Pivovar', 'Vyskov']);
   assert.deepEqual(names({ town: 'Holešov' }, { code: 'ZLK' }, [spot('place', 'Holešovský rybník', 90)]), ['Holesov-Rybnik', 'Holesov']);
   assert.deepEqual(names(zdar, vysocina, [spot('place', 'Gymnázium ve Žďáru nad Sázavou', 95), spot('place', 'Žďár VIII', 99), spot('rock', 'VIII.', 95)]), ['Zdar-GymnaziumVe', 'Zdar']);
 });
@@ -272,7 +288,7 @@ test('words with an abbreviation that people use', () => {
 test('everything is in one order', () => {
   const plzen = { suburb: 'Bolevec', city: 'Plzeň' };
   const around = [spot('place', 'Albert', 480, { chain: true }), spot('place', 'HEÚ AVČR', 0), spot('place', 'ÚFP AVČR', 90), spot('school', 'Gymnázium', 200)];
-  assert.deepEqual(names(plzen, { code: 'PLZ' }, around), ['Plzen-HeuAvcr', 'Plzen-Gymnazium', 'Plzen-UfpAvcr', 'Plzen-Bolevec', 'Plzen-Albert', 'Plzen']);
+  assert.deepEqual(names(plzen, { code: 'PLZ' }, around), ['Plzen-HeuAvcr', 'Plzen-Bolevec', 'Plzen-UfpAvcr', 'Plzen-Gymnazium', 'Plzen-Albert', 'Plzen']);
 });
 
 test('a hill nearby', () => {
