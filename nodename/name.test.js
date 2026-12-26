@@ -72,6 +72,9 @@ test('address by the borders of the municipality', () => {
   assert.equal(rudka.locality, 'Rudka');
   assert.equal(rudka.suburb, 'Sychotín');
   assert.equal(joinAddress({ municipality: 'Obecnice', county: 'okres Příbram' }, { village: 'Strašice', county: 'okres Rokycany' }).county, 'okres Příbram');
+  const gerlikon = joinAddress({ town: 'Frauenfeld' }, { hamlet: 'Bewangen', village: 'Gerlikon', town: 'Frauenfeld' });
+  assert.deepEqual(names(gerlikon, { code: 'TG' }), ['Frauenfeld-Bewang', 'Frauenfeld-Gerlik', 'Frauenfeld']);
+  assert.deepEqual(names(gerlikon, { code: 'TG' }, [{ ...settlement('Gerlikon'), isVillage: true, distance: 63 }]), ['Frauenfeld-Gerlik', 'Frauenfeld-Bewang', 'Frauenfeld']);
   const home = border => names(joinAddress(border, border), { code: 'XX' })[0];
   assert.equal(home({ village: 'Avelin', municipality: 'Lille', county: 'Nord' }), 'Avelin');
   assert.equal(home({ village: 'Bisingen', municipality: 'VVG der Gemeinde Bisingen' }), 'Bisingen');
@@ -123,6 +126,7 @@ test('cut names can be read', () => {
   assert.equal(first('Pragovka'), 'HradKral-Pragov');
   assert.equal(first('náměstí Jana Palacha'), 'HradKral-Palacha');
   assert.equal(first('náměstí T. G. Masaryka'), 'HradKral-Masaryk');
+  assert.equal(first('náměstí T. G. M.'), 'HradKral-NamTGM');
   assert.equal(first('E.ON stadion'), 'HradKral-EOnStad');
   assert.equal(first('Průmyslový areál (bývalý důl)'), 'HradKral-Areal');
   for (const name of ['(Hradec Králové)', 'Sbor Milíče z Kroměříže', 'svatý Stanislav', 'ZŠ a SŠ Kupeckého']) assert.equal(first(name), 'HradKral', name);
@@ -251,7 +255,8 @@ test('city that is its own area', () => {
   const satalice = { road: 'Za Kapličkou', suburb: 'Praha-Satalice', city_district: 'obvod Praha 9', city: 'Praha' };
   assert.deepEqual(names(satalice, prague), ['Satalice-ZaKapl', 'Satalice']);
   assert.deepEqual(names({ suburb: 'Praha 9', city: 'Praha' }, prague), ['Praha']);
-  const borders = [{ type: 'quarter', name: 'Praha 9', level: 9 }, { type: 'quarter', name: 'Vysočany', level: 99 }];
+  assert.deepEqual(names({ borough: 'II. kerület', city: 'Szeged' }, { code: 'CS' }), ['Szeged']);
+  const borders = [{ type: 'quarter', name: 'Praha 9', level: 9 }, { type: 'quarter', name: 'Vysočany', level: 99, isCadastral: true }];
   assert.deepEqual(names({ suburb: 'Prosek', city: 'Praha' }, prague, [...borders, spot('station', 'Vysočanská', 90, { own: false, subway: true })]), ['Vysocany-Metro', 'Vysocany']);
   assert.deepEqual(names({ quarter: 'Spandauer Vorstadt', suburb: 'Mitte', city: 'Berlin' }, { code: 'BE', name: 'Berlin' }, [spot('place', 'DDR Museum', 46)]),
     ['Mitte-DdrMuseum', 'Mitte-Vorstadt', 'Mitte']);
@@ -480,6 +485,9 @@ test('name', () => {
 
 test('long names fit an advert and keep the suffix', () => {
   assert.equal(nodeName({ country: 'CZ', area: 'JMK', place: 'Brno', suffix: 'Abcdefghijklmnop' }), 'CZ-JMK-Brno-Abcdefghijk');
+  // The second node in one place, the town stays whole.
+  assert.equal(nodeName({ country: 'CZ', area: 'JMK', place: 'Brno', suffix: 'Špilberk 2' }), 'CZ-JMK-Brno-Spilberk2');
+  assert.equal(nodeName({ country: 'CZ', area: 'PHA', place: 'StareMesto', suffix: 'Kafky2' }), 'CZ-PHA-StareMesto-Kafk2');
   const name = nodeName({ country: 'CZ', area: 'VYS', place: 'Velké Meziříčí', suffix: 'West' });
   assert.equal(name, 'CZ-VYS-VelkeMeziri-West');
   assert.equal(name.length, 23);

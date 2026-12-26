@@ -122,7 +122,7 @@ function readLandmarks({ elements: found }, position, kinds = []) {
     landmark.isVisited = tags.tourism === 'attraction' || Boolean(tags.opening_hours || tags.website);
     if (tags.boundary === 'administrative' && tags.admin_level === '8') return { type: 'municipality', name: tags.name };
     // Borders of the quarter, the most detailed ones have the highest level.
-    if (/^(administrative|cadastral)$/.test(tags.boundary)) return { type: 'quarter', name: tags.name, level: Number(tags.admin_level ?? 99) };
+    if (/^(administrative|cadastral)$/.test(tags.boundary)) return { type: 'quarter', name: tags.name, level: Number(tags.admin_level ?? 99), isCadastral: tags.boundary === 'cadastral' };
     if (SETTLEMENT.test(tags.place)) return { ...landmark, type: 'settlement', isVillage: tags.place === 'village' };
 
     const isPeak = tags.natural === 'peak' && Boolean(tags.name);

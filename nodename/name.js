@@ -1,5 +1,7 @@
 // A 32-byte advert minus flags and position.
 const MAX_BYTES = 23;
+// Letters of a town that a long place never takes, the town has only one form.
+const WHOLE_TOWN = 10;
 
 // Metres from the middle of a settlement and from a landmark, metres below a summit.
 const IN_VILLAGE = 500;
@@ -16,6 +18,7 @@ const costOf = distance => (distance + 50) * (1 + distance / FAR);
 const QUARTER = 450;
 const QUARTER_UNSURE = 1200; // the label on the map belongs to another one
 const VILLAGE = 600;
+const UNSURE = 700; // people accept only half of the names above this
 
 // The cost is multiplied by these if the name is not the whole and best one.
 const ALIAS = 1.5; // another name from the map
@@ -89,8 +92,9 @@ function joinAddress(border, detail) {
   const keys = ['postcode'];
   if (!border.county && !border.district) keys.push('district', 'county');
   if (isSame) keys.push('quarter', 'suburb', 'borough', 'neighbourhood', 'road');
-  const locality = isSame ? ['hamlet', 'village', 'town'].map(key => detail[key]).find(name => name && name !== home) : undefined;
-  return { ...border, ...Object.fromEntries(keys.map(key => [key, detail[key]])), locality };
+  // Next to a hamlet there can be a bigger village, Bewangen and Gerlikon in Frauenfeld.
+  const [locality, around] = isSame ? ['hamlet', 'village', 'town'].map(key => detail[key]).filter(name => name && name !== home) : [];
+  return { ...border, ...Object.fromEntries(keys.map(key => [key, detail[key]])), locality, around };
 }
 
 // Names from the best one. The rules are in naming.md. "Namesakes" says how many
@@ -106,17 +110,18 @@ function suggestNames(address, area, landmarks = [], rules = {}) {
 
   const namesOf = (type, ...found) => clean(here, found).map(name => inTown(here, name)).filter(Boolean).map(name => ({ ...name, from: { type } }));
   // The village of Pernštejn belongs to Nedvědice.
-  const [village] = namesOf('quarter', address.locality ?? (here.isVillage ? near[0]?.name : ''));
+  const [village] = namesOf('quarter', here.locality ?? (here.isVillage ? near[0]?.name : ''));
   const isHome = !village || near.some(l => l.name === here.home);
   // In a village its name is enough. Out in the fields it says little.
   const isEnough = here.isVillage && (near.length || !landmarks.length);
 
-  const quarters = [address.locality, ...here.quarters].flatMap(name => quarterName(here, name));
+  const quarters = [here.locality, ...here.quarters].flatMap(name => quarterName(here, name));
   // The cut name of a hill has to be the nearest one.
   const [whole, cutOnes] = [false, true].map(isCut => summits.filter(n => Boolean(n.isCut && !n.from.knownAs) === isCut));
   const alone = here.isVillage && !here.isInTown && !plain.namesakes ? [{ ...plain, cost: VILLAGE }] : [];
   const spots = vary(here, whole, [...all.filter(n => !n.from.far), ...quarters, ...cutOnes, ...alone]);
 
+  const asLast = name => ({ ...name, cost: Infinity });
   // Of two villages with the same name "NovaVes-Kolin" is the one in the district
   // of Kolín. Streets are among the last ones, only locals know them.
   return unique([
@@ -126,8 +131,8 @@ function suggestNames(address, area, landmarks = [], rules = {}) {
     isEnough && (isHome ? plain : !village.isCut && village),
     ...spots,
     village,
-    ...namesOf('street', address.road),
-    plain,
+    ...namesOf('street', address.road).map(asLast),
+    asLast(plain),
     ...all.filter(n => n.from.far),
   ].filter(n => n && label(n) && slug(n.suffix) !== n.place));
 }
@@ -135,19 +140,23 @@ function suggestNames(address, area, landmarks = [], rules = {}) {
 // The town by the rules of the country and the room that is left for the place.
 function findTown(address, area, landmarks, rules) {
   const { towns = {}, namesakes = {} } = rules;
-  const { locality, suburb, quarter, borough, neighbourhood } = address;
+  const { suburb, quarter, borough, neighbourhood } = address;
   const home = townOf(address);
   const here = { address, landmarks, rules, home };
   const settlements = landmarks.filter(l => l.type === 'settlement');
   here.near = settlements.filter(l => l.distance <= IN_VILLAGE);
+  // The village goes before the hamlet if the node is in the middle of it.
+  const isNear = here.near.some(l => l.name === address.around);
+  const [locality, around] = isNear ? [address.around, address.locality] : [address.locality, address.around];
+  here.locality = locality;
   // Nominatim calls Hallstatt a city and puts the centre of Havlíčkův Brod in a hamlet.
   here.isVillage = settlements.find(l => l.name === home)?.isVillage ?? Boolean(!address.city && (locality || !address.town));
-  here.isInTown = Boolean(address.city || address.town);
+  here.isInTown = Boolean(address.city || address.town) && !settlements.some(l => l.name === home && l.isVillage);
 
   // Nominatim takes the quarter whose label on the map is the nearest, so the
   // borders go first, the smallest one before the others. "Město Žďár" is a name
   // for the land register only, unlike Staré Brno.
-  const labels = clean(here, [locality, quarter, suburb, borough, neighbourhood]);
+  const labels = clean(here, [locality, around, quarter, suburb, borough, neighbourhood]);
   const borders = landmarks.filter(l => l.type === 'quarter' && /^\p{Lu}/u.test(l.name)).sort((a, b) => b.level - a.level);
   const official = clean(here, borders.map(l => mainPart(shorten(l.name, rules.replace)))).filter(name => !hasTown(here, name) || labels.includes(name));
 
@@ -157,7 +166,10 @@ function findTown(address, area, landmarks, rules) {
   here.place = part ?? home;
   here.isCity = isArea || Boolean(!here.isVillage && address.city);
   here.labels = labels;
-  here.quarters = (official.length ? official : labels).filter(name => name !== here.place);
+  // The official quarter in Genoa is Centro Ovest, but everybody knows Sampierdarena
+  // in it. The areas of the land register are small, there it would be another quarter.
+  const isExact = official.length && borders[0].isCadastral;
+  here.quarters = [...new Set(isExact ? official : [...labels, ...official])].filter(name => name !== here.place);
 
   const main = slug(mainPart(here.place));
   here.front = rules.town || !area ? towns[here.place] ?? shortTown(here.place, rules) : '';
@@ -185,7 +197,7 @@ function clean({ home, rules }, names) {
       const rest = n.startsWith(home) && n.slice(home.length).match(/^(?: (?:\d+|[IVX]+))?(?: ?- ?|, ?|$)(.*)/);
       return shorten(rest ? rest[1] : n, rules.replace).replace(/(?<=\p{L}{4}.*) [-–] .*/u, '');
     })
-    .filter(n => n && !/[\d,]/.test(n.replace(ordinal, '')))
+    .filter(n => n && !/[\d,]|^[IVX]+\. ?\p{Ll}/u.test(n.replace(ordinal, ''))) // Praha 9, II. kerület
     .map(n => n.replaceAll('-', ' '));
 }
 
@@ -319,8 +331,10 @@ function quarterName(here, quarter) {
   const [name] = clean(here, [quarter]);
   if (!name) return [];
   // The middle of Líšeň is far from its border with Slatina.
-  const { distance = 0 } = landmarks.find(l => l.type === 'settlement' && l.name === quarter) ?? {};
-  const rest = { from: { type: 'quarter' }, cost: (labels.includes(name) && distance < IN_TOWN ? QUARTER : QUARTER_UNSURE) * (isVague(name) ? SHORT : 1) };
+  const middle = landmarks.find(l => l.type === 'settlement' && l.name === quarter);
+  const isSure = labels.includes(name) && !(middle?.distance >= IN_TOWN);
+  const cost = Math.min(isSure ? QUARTER : QUARTER_UNSURE, middle ? costOf(middle.distance) : Infinity);
+  const rest = { from: { type: 'quarter' }, cost: cost * (isVague(name) ? SHORT : 1) };
   if (slug(name).length <= left) return [{ ...rest, place: front || name, suffix: front && name, town: front && place, detail: name }]; // Staré Brno
   const found = inTown(here, name);
   return found ? [{ ...found, ...rest, cost: rest.cost * found.penalty }] : [];
@@ -363,7 +377,10 @@ function isSame(a, b) {
 }
 
 // Removes notes in brackets and initials, "náměstí T. G. Masaryka", not "E.ON".
-const strip = name => name.replace(/\([^)]*\)/g, ' ').replace(/(?<!\p{L})\p{Lu}\.\s?(?=\p{Lu}[\p{Ll}.])/gu, '').replace(/\s+/g, ' ').trim();
+// Initials alone are a name, "náměstí T. G. M." to "NamTGM".
+const strip = name => name.replace(/\([^)]*\)/g, ' ')
+  .replace(/(?<!\p{L})(\p{Lu}\.\s?){2,}(?!\s*\p{L})/gu, initials => initials.replace(/[.\s]/g, ''))
+  .replace(/(?<!\p{L})\p{Lu}\.\s?(?=\p{Lu}[\p{Ll}.])/gu, '').replace(/\s+/g, ' ').trim();
 
 // "Žďár" says enough inside one area, no need for "Žďár nad Sázavou".
 // "City of Edinburgh" and "Greater London" are official names of Edinburgh and London.
@@ -393,7 +410,7 @@ function dropTown(name, ...towns) {
     name = name.split(' ').filter(word => !slug(word).startsWith(start) && consonants(word) !== consonants(town)).join(' ');
   }
   name = name.replace(/^[\s,-]+|[\s,-]+$/g, '').replace(/\s+/g, ' ');
-  if (name !== before) name = name.replace(/(?: \p{Ll}{1,3})+$/u, ''); // Vesec u Liberce
+  if (name !== before) name = name.replace(/(?: \p{Ll}{1,3}\.?)+$/u, ''); // Vesec u Liberce, Park im. Tysiąclecia
   return /^[IVX]+\.?$/.test(name) || name !== before && /^\p{Lu}(\p{Ll}{0,2}|\p{Lu})$/u.test(name) ? '' : name; // Pod Chodovem, MŠ Satalice, Jiříkovice VIII
 }
 
@@ -442,7 +459,7 @@ function fit(name, bare, length, isInside, replaceIfLong) {
 const isVague = word => word.length < 6;
 
 // "Chodovská tvrz" to "ChodovskaTvrz", hyphens are only between the levels.
-// "PilsPub" stays as it is and codes like A1B2 in capitals. Short words do only at the end, "NamOSN" but
+// "PilsPub" and "Nadrazi2" stay as they are and codes like A1B2 in capitals. Short words do only at the end, "NamOSN" but
 // "OcLetnany", otherwise it would be hard to see where the next word starts.
 function slug(text) {
   return text
@@ -452,7 +469,7 @@ function slug(text) {
     .replace(/(?<=[A-Za-z])['’](?=s(?![A-Za-z]))/g, '') // Arthur's Seat
     .split(/[^A-Za-z0-9]+/)
     .filter(Boolean)
-    .map((word, i, words) => /\d/.test(word) || /^([A-Z]{1,3}|[B-DF-HJ-NP-TV-XZ]+)$/.test(word) && i === words.length - 1
+    .map((word, i, words) => /\d/.test(word) && !/^[A-Za-z][a-z]{2,}\d+$/.test(word) || /^([A-Z]{1,3}|[B-DF-HJ-NP-TV-XZ]+)$/.test(word) && i === words.length - 1
       ? word.toUpperCase()
       : /[a-z][A-Z]|[A-Z]{2}[a-z]/.test(word) ? word[0].toUpperCase() + word.slice(1)
       : word[0].toUpperCase() + word.slice(1).toLowerCase())
@@ -470,14 +487,17 @@ function nodeName({ country, area, place, suffix = '' }) {
   const head = nameHead(country, area);
   const space = MAX_BYTES - head.length;
   const end = levels(suffix);
-  const town = cut(slug(place), Math.min(space, Math.max(8, space - (end ? end.length + 1 : 0))));
+  const town = cut(slug(place), Math.min(space, Math.max(WHOLE_TOWN, space - (end ? end.length + 1 : 0))));
   const rest = cut(end, space - town.length - 1).replace(/-$/, '');
   return head + town + (rest && `-${rest}`);
 }
 
 // Drops the last words of which less than four letters would be left, "Vydymac" not "VydymacUL".
+// A number at the end stays, it tells apart two nodes in one place.
 function cut(text, length) {
   if (text.length <= length) return text;
+  const [number] = text.match(/(?<=[a-z])\d{1,2}$/) ?? [];
+  if (number) return cut(text.slice(0, -number.length), length - number.length) + number;
   return text.slice(0, Math.max(0, length)).replace(/(?!^)([A-Z][a-z]{0,2})+$/, '');
 }
 
