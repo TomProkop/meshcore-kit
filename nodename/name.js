@@ -326,7 +326,7 @@ function districtNames(here) {
   return clean(here, [district ?? county]).map(name => inTown(here, mainPart(name)));
 }
 
-// "Kačenec II" is no other choice than "Kačenec". Whole and short names win.
+// "Kačenec II" is no other choice than "Kačenec", nor is "Horákova" after "Horákové". Whole and short names win.
 function unique(names) {
   const groups = [];
   for (const name of names) {
@@ -339,7 +339,8 @@ function unique(names) {
 
 function isSame(a, b) {
   const [short, long] = [a, b].map(name => name.replace(/(?<=[a-z])[IVX]+$/, '')).sort((x, y) => x.length - y.length);
-  return long.startsWith(short) && /^[a-z]{0,2}$/.test(long.slice(short.length));
+  const [stem, other] = [short, long].map(name => name.replace(/(?<=[a-z]{4})[aeiouy]$/, ''));
+  return stem === other || long.startsWith(short) && /^[a-z]{0,2}$/.test(long.slice(short.length));
 }
 
 // Removes notes in brackets and initials, "náměstí T. G. Masaryka", not "E.ON".
@@ -373,6 +374,7 @@ function dropTown(name, ...towns) {
     name = name.split(' ').filter(word => !slug(word).startsWith(start) && consonants(word) !== consonants(town)).join(' ');
   }
   name = name.replace(/^[\s,-]+|[\s,-]+$/g, '').replace(/\s+/g, ' ');
+  if (name !== before) name = name.replace(/(?: \p{Ll}{1,3})+$/u, ''); // Vesec u Liberce
   return /^[IVX]+\.?$/.test(name) || name !== before && /^\p{Lu}(\p{Ll}{0,2}|\p{Lu})$/u.test(name) ? '' : name; // Pod Chodovem, MŠ Satalice, Jiříkovice VIII
 }
 
@@ -409,7 +411,8 @@ function fit(name, bare, length, isInside, abbreviations) {
   const both = name.split(/[\s-]+/);
   const end = both.length === 2 ? both[1] : name.match(/(?:^\S+|\s\p{Ll}(?!\p{Ll}{0,2}\s)\S*) (\p{Lu}\S*(?: \p{Lu}\S*)*(?: \p{Ll}{4,})?)$/u)?.[1];
   const isNoun = /^\p{Ll}/u.test(end);
-  if (end?.length > 3 && fits(end)) return { name: end, penalty: isNoun ? LAST_NOUN : LAST_NAME };
+  const isGeneric = isInside && !isNoun && both.length === 2 && isVague(end) && !isVague(both[0]); // Griffith Park
+  if (end?.length > 3 && fits(end) && !isGeneric) return { name: end, penalty: isNoun ? LAST_NOUN : LAST_NAME };
   // "Jaderná elektrárna" to "Elektrar", but "Teplárna Vítkovice" to "Teplarna"
   const isFirst = both.length < 3 && !isNoun;
   const part = isFirst ? start : cutWord(slug((both.length === 2 || isInside) && end || ''), length);
@@ -449,10 +452,10 @@ function nodeName({ country, area, place, suffix = '' }) {
   return head + town + (rest && `-${rest}`);
 }
 
-// Drops the last word when less than four letters of it would be left.
+// Drops the last words of which less than four letters would be left, "Vydymac" not "VydymacUL".
 function cut(text, length) {
   if (text.length <= length) return text;
-  return text.slice(0, Math.max(0, length)).replace(/(?!^)[A-Z][a-z]{0,2}$/, '');
+  return text.slice(0, Math.max(0, length)).replace(/(?!^)([A-Z][a-z]{0,2})+$/, '');
 }
 
 // Ends the cut word where it can be read, "Flemingo" to "Fleming", "Vaclavs" to "Vaclav" and "Vyhli" to "Vyhl".

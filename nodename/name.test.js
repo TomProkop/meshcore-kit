@@ -92,7 +92,7 @@ test('things without a name', () => {
   const outside = { ...settlement('Blučina'), distance: 900 };
   assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, [thing(mast, 20), outside]), ['Blucina-Vysilac', 'Blucina']);
   assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, [thing(mast, 300), thing(mast, 400), outside]), ['Blucina']);
-  assert.deepEqual(names({ municipality: 'Chvalatice' }, { code: 'JMK' }, [thing(mast, 20), outside]), ['Chvalatice-Vysil', 'Chvalatice']);
+  assert.deepEqual(names({ municipality: 'Chvalatice' }, { code: 'JMK' }, [thing(mast, 20), outside]), ['Chvalatice-Vez', 'Chvalatice']);
   assert.deepEqual(names({ municipality: 'Chvalatice' }, { code: 'JMK' }, [thing('building=church', 20), outside]), ['Chvalatice']);
   const church = thing('building=church', 90, { name: 'Nalezení svatého Kříže' });
   assert.deepEqual(names({ village: 'Blučina' }, { code: 'JMK' }, [church, outside]), ['Blucina-Kostel', 'Blucina']);
@@ -121,6 +121,8 @@ test('English names', () => {
   const seat = { type: 'peak', name: "Arthur's Seat", distance: 10 };
   assert.deepEqual(names({ city: 'City of Edinburgh' }, { code: 'SCT' }, [seat]), ['ArthursSeat', 'Edinburgh']);
   assert.deepEqual(names({ city: 'Greater London' }, { code: 'ENG' }), ['London']);
+  const park = spot('place', 'Griffith Park', 0, { own: true, size: 4000 });
+  assert.deepEqual(names({ city: 'Los Angeles' }, { code: 'CA' }, [park]), ['LosAngeles-Griffi', 'LosAngeles']);
 });
 
 test('famous places abroad', () => {
@@ -239,7 +241,8 @@ test('spots in a town', () => {
   const vyskov = [spot('place', 'Pivovar Vyškov, a.s.', 210), spot('stop', 'Vyškov, Palánek', 100), spot('castle', 'Vyškov', 50)];
   assert.deepEqual(names({ town: 'Vyškov' }, { code: 'JMK' }, vyskov), ['Vyskov-Palanek', 'Vyskov-Pivovar', 'Vyskov']);
   assert.deepEqual(names({ town: 'Holešov' }, { code: 'ZLK' }, [spot('place', 'Holešovský rybník', 90)]), ['Holesov-Rybnik', 'Holesov']);
-  assert.deepEqual(names(zdar, vysocina, [spot('place', 'Gymnázium ve Žďáru nad Sázavou', 95), spot('place', 'Žďár VIII', 99), spot('rock', 'VIII.', 95)]), ['Zdar-GymnaziumVe', 'Zdar']);
+  assert.deepEqual(names({ town: 'Vyškov' }, { code: 'JMK' }, [spot('stop', 'Horákové', 90), spot('stop', 'Horákova', 200)]), ['Vyskov-Horakove', 'Vyskov']);
+  assert.deepEqual(names(zdar, vysocina, [spot('place', 'Gymnázium ve Žďáru nad Sázavou', 95), spot('place', 'Žďár VIII', 99), spot('rock', 'VIII.', 95)]), ['Zdar-Gymnazium', 'Zdar']);
 });
 
 test('spots in a city', () => {

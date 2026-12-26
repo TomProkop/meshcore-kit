@@ -27,7 +27,7 @@ These four are required, the rest is optional.
 | `towns` | short names of towns that people already use, `{ "Valašské Meziříčí": "Valmez" }` |
 | `overrides` | the same keys for a part of the country. It is found like `areas`, [at.json](at.json) uses it for Vienna. |
 | `short` | words to shorten, `náměstí` to `Nám`. An empty string leaves the word out. |
-| `abbreviations` | words to shorten only if the name would be too long, `nádraží` to `Nádr`, `Hauptbahnhof` to `Hbf` |
+| `abbreviations` | words to replace only if the name would be too long, `Hauptbahnhof` with `Hbf`, `vysílač` with `Věž` |
 | `words` | words for things that the map often has without a name, such as a mast or a church, by their OpenStreetMap tag. The words for stations are added to their names. An empty word switches the tag off. A new tag has to be in [default.json](default.json) first, empty if the word is not the same everywhere. |
 | `example` | a name in a format this tool cannot make. It shows the example and the source instead. |
 | `lang` | language of the page, `cs` or `en` |
