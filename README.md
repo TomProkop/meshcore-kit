@@ -10,11 +10,11 @@ Notes: [routing between countries](transit.md), [the Czech community](community.
 
 ## In other tools
 
-[name.js](nodename/name.js) and [landmarks.js](nodename/landmarks.js) run in a browser without dependencies or keys, load them with `<script>`. `defaults` and `country` are files from [countries](countries), `border` and `detail` are addresses from Nominatim with `accept-language=und` and `zoom` 10 and 17, with `en` where the country does not use Latin letters.
+[name.js](nodename/name.js) and [landmarks.js](nodename/landmarks.js) run in a browser without dependencies or keys, load them with `<script>`. `defaults` and `country` are files from [countries](countries), `words` is the file of `languageOf(country, address)` from [countries/words](countries/words) or `{}` if it has none, `border` and `detail` are addresses from Nominatim with `accept-language=und` and `zoom` 10 and 17, with `en` where the country does not use Latin letters.
 
 ```js
 const address = joinAddress(border, detail);
-const rules = applyRules(defaults, country, address);
+const rules = applyRules(applyRules(defaults, words), country, address);
 const area = getArea(address, rules); // null if nobody has listed the code
 const landmarks = await findLandmarks({ lat, lon }, Object.keys(defaults.words)); // null if Overpass is unavailable
 const [best] = suggestNames(address, area, landmarks ?? [], rules);

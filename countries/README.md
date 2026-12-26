@@ -6,6 +6,8 @@ Corrections and new countries: a [form](https://github.com/TomProkop/meshcore-ki
 
 [default.json](default.json) applies everywhere. A country file contains only what is different, and `overrides` in it only what is different in a part of the country. Tables such as `replace` are joined, other values are replaced.
 
+[words](words) has one file for each language, `fr.json` is for France as well as for Geneva. `words` name things that the map often has without a name, such as a mast, a church or a school, by their OpenStreetMap tag, and are added to the names of stations and airports. Two words are written as one, `FireStation`, otherwise a short name would have only `Station` left. `sides` name the sides and the middle of a town, used where nothing else is near. Corrections by native speakers are welcome. A new language also needs its code in `index.json`, a new tag has to be in [default.json](default.json) first, empty if the word is not the same everywhere.
+
 A new file also needs its code in `index.json`, under `offered`, or under `own` if the country has names that this tool cannot make. Such a country is not in the menu, a click on the map shows its `example` and `source`.
 
 | Key | |
@@ -28,10 +30,10 @@ These four are required, the rest is optional.
 | `overrides` | the same keys for a part of the country. It is found like `areas`, [at.json](at.json) uses it for Vienna. |
 | `replace` | words that are always replaced, `náměstí` with `Nám`. An empty string leaves the word out. |
 | `replaceIfLong` | words replaced only if the name would be too long, `Hauptbahnhof` with `Hbf`, `vysílač` with `Věž` |
-| `words` | words for things that the map often has without a name, such as a mast, a church or a school, by their OpenStreetMap tag. The words for stations and airports are added to their names. An empty word switches the tag off. A new tag has to be in [default.json](default.json) first, empty if the word is not the same everywhere. |
-| `sides` | words for the sides and the middle of a town, used where nothing else is near |
+| `words`, `sides` | only what differs from the file of the language. An empty word switches the tag off. |
 | `example` | a name in a format this tool cannot make |
 | `lang` | language of the page, `cs` or `en` |
+| `localLanguage` | language of the words, if it is not the main one of the country. [ch.json](ch.json) has it in `overrides` for the French and Italian cantons. |
 | `analyzer` | a CoreScope analyzer to check whether a name is taken |
 | `guides` | links for `repeater`, `companion`, a `glossary` and a `flasher` that can also configure the node |
 | `regions` | each item becomes a `region put` command, `{area}` is the code from `areas` |

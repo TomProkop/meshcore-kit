@@ -3,6 +3,7 @@
   "checked": "2026-12-25",
   "source": "https://map.meshcore.io",
   "center": [64.5, 13],
+  "localLanguage": "no",
   "area": "postcode",
   "town": false
 }

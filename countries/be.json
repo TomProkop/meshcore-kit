@@ -3,6 +3,10 @@
   "checked": "2026-12-26",
   "source": "https://nodenet.be/instellingen/naam-repeater/",
   "center": [50.6, 4.6],
+  "overrides": {
+    "BE-WAL": { "localLanguage": "fr" },
+    "BE-BRU": { "localLanguage": "fr" }
+  },
   "area": "municipality",
   "town": false,
   "areas": {

@@ -78,6 +78,14 @@ function applyRules(defaults, country = {}, address = {}) {
   }, defaults);
 }
 
+// The language of words such as "church", the one of most people in the country
+// unless its file says otherwise.
+function languageOf(country, address) {
+  return applyRules({}, country, address).localLanguage ?? mainLanguage(address.country_code);
+}
+
+const mainLanguage = country => new Intl.Locale('und', { region: country }).maximize().language;
+
 // "Municipality" is the last one, next to a village it is a district in France or
 // Hungary and an association of municipalities in Germany.
 const TOWN = ['city', 'town', 'township', 'village', 'municipality', 'hamlet'];
@@ -102,7 +110,7 @@ function joinAddress(border, detail) {
 // other places of the area have the same name, { 'Nová Ves': 6 }.
 // "Śnieżka / Sněžka" is Sněžka in Czechia and Śnieżka in Poland.
 function inLanguage(landmark, country) {
-  const own = country && landmark.names?.[new Intl.Locale('und', { region: country }).maximize().language];
+  const own = country && landmark.names?.[mainLanguage(country)];
   return own ? { ...landmark, name: own, knownAs: landmark.knownAs && own } : landmark;
 }
 
@@ -558,4 +566,4 @@ function parsePosition(text) {
   return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
 }
 
-if (typeof module !== 'undefined') module.exports = { applyRules, getArea, findArea, isoArea, joinAddress, suggestNames, slug, label, nodeName, parsePosition };
+if (typeof module !== 'undefined') module.exports = { applyRules, languageOf, getArea, findArea, isoArea, joinAddress, suggestNames, slug, label, nodeName, parsePosition };

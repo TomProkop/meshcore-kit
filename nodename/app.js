@@ -38,7 +38,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 const hills = L.layerGroup().addTo(map);
 let position, shifted, address, area, landmarks, namesakes, shown, edited;
-let defaults, country = {}, rules = {}, names = [], warning;
+let defaults, languages, country = {}, rules = {}, names = [], warning;
 let turn = 0; // of the last search, a late answer to an older one is ignored
 
 const translate = texts => texts[page.lang] ?? texts.en ?? Object.values(texts)[0];
@@ -68,10 +68,14 @@ function showStatus() {
   $('status').href = rules.source;
 }
 
-const read = async name => (await fetch(`../countries/${name}.json`)).json();
+// Asks for a new version every time, an old one from the cache may not fit the script.
+const read = async name => (await fetch(`../countries/${name}.json`, { cache: 'no-cache' })).json();
+
+const readWords = language => languages.includes(language) ? read(`words/${language}`) : {};
 
 async function start() {
-  const { offered, own } = await read('index');
+  const { offered, own, ...index } = await read('index');
+  ({ languages } = index);
   defaults = await read('default');
   $('country').append(...['', ...offered, ...own].map(code => new Option(code, code)));
   for (const code of own) document.querySelector(`#country [value=${code}]`).hidden = true;
@@ -196,7 +200,9 @@ async function pick(picked) {
     address = found;
     await selectCountry(found.country_code);
     if (position !== picked) return;
-    rules = applyRules(defaults, country, address);
+    const words = await readWords(languageOf(country, address));
+    if (position !== picked) return;
+    rules = applyRules(applyRules(defaults, words), country, address);
     updateLink();
   } catch (err) {
     console.error(err);

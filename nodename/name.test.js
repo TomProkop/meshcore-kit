@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { applyRules, getArea, findArea, isoArea, joinAddress, suggestNames, slug, label, nodeName, parsePosition } = require('./name.js');
+const { applyRules, languageOf, getArea, findArea, isoArea, joinAddress, suggestNames, slug, label, nodeName, parsePosition } = require('./name.js');
 const { KINDS, isLatin, readLandmarks, countNamesakes } = require('./landmarks.js');
 
 const zdar = {
@@ -43,7 +43,13 @@ test('area by the rules of the country', () => {
 const vysocina = { code: 'VYS', name: 'Kraj Vysočina' };
 const prague = { code: 'PHA', name: 'Praha' };
 const read = file => JSON.parse(fs.readFileSync(path.join(__dirname, '../countries', `${file}.json`)));
-const cz = applyRules(read('default'), read('cz'));
+function rulesOf(code, address = {}) {
+  const country = read(code);
+  const language = languageOf(country, { country_code: code, ...address });
+  const words = read('index').languages.includes(language) ? read(`words/${language}`) : {};
+  return applyRules(applyRules(read('default'), words), country, address);
+}
+const cz = rulesOf('cz');
 const names = (address, area, landmarks, more) => suggestNames(address, area, landmarks, { ...cz, ...more }).map(label);
 
 const spot = (type, name, distance, more) => ({
@@ -338,7 +344,7 @@ test('a long town has four letters of each of its first two words', () => {
 });
 
 test('short names of towns from the files of countries', () => {
-  const inCountry = (code, address, around = []) => suggestNames(address, { code: 'XX' }, around, applyRules(read('default'), read(code), address)).map(label);
+  const inCountry = (code, address, around = []) => suggestNames(address, { code: 'XX' }, around, rulesOf(code, address)).map(label);
   assert.deepEqual(inCountry('cz', { town: 'Valašské Meziříčí' }), ['Valmez']);
   assert.deepEqual(inCountry('at', { town: 'Wiener Neudorf' }), ['WrNeudorf']);
   assert.deepEqual(inCountry('at', { town: 'Sankt Pölten' }, [spot('station', 'St. Pölten Hauptbahnhof', 90)]), ['StPolten-Hbf', 'StPolten']);
@@ -461,16 +467,47 @@ test('landmarks from OpenStreetMap', () => {
   assert.ok(known.weight < read([area(1, 50.001, .0005, { name: 'A', wikipedia: 'cs:A' })])[0].weight);
 });
 
+function checkWords(words, file) {
+  for (const kind in words) {
+    assert.ok(kind in read('default').words, `${file}: add ${kind} to default.json first`);
+    assert.match(words[kind], /^\p{Lu}\p{L}{2,12}$/u, file);
+  }
+}
+
+function checkSides(sides, file) {
+  assert.deepEqual(Object.keys(sides), Object.keys(read('default').sides), file);
+  for (const side of Object.values(sides)) assert.match(side, /^\p{Lu}\p{L}{2,8}$/u, file);
+}
+
+test('languages', () => {
+  const { languages } = read('index');
+  assert.deepEqual(fs.readdirSync(path.join(__dirname, '../countries/words')).sort(), languages.map(language => `${language}.json`));
+  for (const language of languages) {
+    const { words, sides, ...rest } = read(`words/${language}`);
+    assert.deepEqual(rest, {}, language);
+    checkWords(words, language);
+    checkSides(sides, language);
+  }
+});
+
+test('words in the language of the place', () => {
+  const church = (code, address = {}) => rulesOf(code, address).words['building=church'];
+  assert.deepEqual(['at', 'fr', 'it', 'no', 'pl'].map(code => church(code)), ['Kirche', 'Église', 'Chiesa', 'Kirke', 'Kościół']);
+  assert.deepEqual([church('ch'), church('ch', { 'ISO3166-2-lvl4': 'CH-GE' }), church('ch', { 'ISO3166-2-lvl4': 'CH-TI' })], ['Kirche', 'Église', 'Chiesa']);
+  assert.deepEqual([church('be'), church('be', { 'ISO3166-2-lvl4': 'BE-WAL' })], ['Kerk', 'Église']);
+  assert.equal(languageOf({}, { country_code: 'hr' }), 'hr'); // without words, it gets the defaults
+});
+
 test('countries', () => {
   const dir = path.join(__dirname, '../countries');
-  const files = fs.readdirSync(dir).filter(f => !['README.md', 'index.json', 'default.json'].includes(f));
-  const { offered, own } = read('index');
+  const files = fs.readdirSync(dir).filter(f => !['README.md', 'index.json', 'default.json', 'words'].includes(f));
+  const { offered, own, languages } = read('index');
   assert.deepEqual([...offered, ...own].map(c => `${c}.json`).sort(), files.sort());
 
   for (const file of files) {
     assert.match(file, /^[a-z]{2}\.json$/);
     const {
-      status, checked, source, center, lang, example, area, areas = {}, town, townLength, townCut, townShort = {}, towns = {}, replace = {}, replaceIfLong = {}, sides, words = {}, overrides = {},
+      status, checked, source, center, lang, example, area, areas = {}, town, townLength, townCut, townShort = {}, towns = {}, replace = {}, replaceIfLong = {}, localLanguage, sides, words = {}, overrides = {},
       analyzer, guides = {}, regions = [], steps = [], ...rest
     } = read(path.parse(file).name);
     assert.deepEqual(rest, {}, file);
@@ -480,17 +517,15 @@ test('countries', () => {
     assert.match(area ?? 'iso', /^(iso|municipality|postcode)$/, file);
     assert.match(String(town), /^(undefined|true|false)$/, file);
     assert.ok((townCut ?? 8) <= (townLength ?? 10), file);
-    for (const more of Object.values(overrides)) assert.ok(Object.keys(more).every(key => key in cz || key === 'towns'), file);
+    for (const more of Object.values(overrides)) assert.ok(Object.keys(more).every(key => key in cz || ['towns', 'localLanguage'].includes(key)), file);
     for (const code of Object.values({ ...towns, ...townShort })) assert.ok(slug(code) === code && code.length <= 10, `${file}: ${code}`);
     assert.equal(center.length, 2, file);
     assert.match(lang ?? 'en', /^(cs|en)$/, file);
     for (const code of [areas, ...Object.values(overrides).map(more => more.areas ?? {})].flatMap(Object.values)) assert.match(code, /^[A-Z0-9-]{1,8}$/, file);
-    for (const kind in words) {
-      assert.ok(kind in read('default').words, `${file}: add ${kind} to default.json first`);
-      assert.match(words[kind], /^\p{Lu}[\p{L} ]{2,12}$/u, file);
-    }
+    for (const more of [{ localLanguage }, ...Object.values(overrides)]) assert.ok(languages.includes(more.localLanguage ?? 'en'), file);
+    checkWords(words, file);
     for (const word of Object.values(replace)) assert.match(word, /^[\p{L} ]{0,11}$/u, file);
-    if (sides) assert.deepEqual(Object.keys(sides), Object.keys(read('default').sides), file);
+    if (sides) checkSides(sides, file);
     for (const word of Object.values(replaceIfLong)) assert.match(word, /^\p{Lu}\p{L}{1,5}$/u, file);
     for (const region of regions) assert.match(region, /^[a-z0-9-]*(\{area\})?( [a-z0-9-]+)?$/, file);
     const links = steps.flatMap(step => step.links ?? []).map(link => link.url);
