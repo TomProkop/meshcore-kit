@@ -3,7 +3,7 @@ name: pages
 on:
   push:
     branches: [master]
-    paths: [index.html, nodename/**, countries/**]
+    paths: [index.html, robots.txt, sitemap.xml, nodename/**, countries/**]
   workflow_dispatch:
 
 permissions:
@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: node --test
-      - run: mkdir _site && cp -r index.html nodename countries _site/
+      - run: mkdir _site && cp -r index.html robots.txt sitemap.xml nodename countries _site/
       # Scripts stay in caches for hours, a new page must not get the old ones.
       - run: sed -i -E 's/"(\w+\.(js|css))"/"\1?'$GITHUB_SHA'"/' _site/nodename/index.html
       - uses: actions/upload-pages-artifact@v5
