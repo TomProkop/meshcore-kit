@@ -5,7 +5,7 @@ const STATUS = {
   proposed: { cs: 'návrh', en: 'proposal' },
 };
 
-const TITLE = { cs: 'Generátor jmen repeaterů MeshCore', en: 'MeshCore repeater name generator and naming convention' };
+const TITLE = { cs: 'Generátor jmen zařízení MeshCore', en: 'MeshCore node name generator and repeater naming convention' };
 
 const ORIGIN = {
   peak: { cs: 'kopec', en: 'hill' },

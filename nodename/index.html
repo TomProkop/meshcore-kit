@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>MeshCore repeater name generator and naming convention</title>
-<meta name="description" content="Point at the map. The generator finds a hill, a castle, a lake or another place that people there know and makes a name of up to 23 characters. It also prepares the setup commands.">
-<meta property="og:title" content="MeshCore repeater name generator and naming convention">
-<meta property="og:description" content="Point at the map. The generator finds a hill, a castle, a lake or another place that people there know and makes a name of up to 23 characters. It also prepares the setup commands.">
+<title>MeshCore node name generator and repeater naming convention</title>
+<meta name="description" content="The generator suggests a name from the position of the node. It finds a hill, a castle, a lake or another well known place nearby, shortens it to the length that MeshCore allows and prepares the setup commands.">
+<meta property="og:title" content="MeshCore node name generator and repeater naming convention">
+<meta property="og:description" content="The generator suggests a name from the position of the node. It finds a hill, a castle, a lake or another well known place nearby, shortens it to the length that MeshCore allows and prepares the setup commands.">
 <meta property="og:url" content="https://mesh.prokopus.com/nodename/">
 <link rel="canonical" href="https://mesh.prokopus.com/nodename/">
 <link rel="alternate" hreflang="en" href="https://mesh.prokopus.com/nodename/">
@@ -21,15 +21,22 @@
   <button type="button" lang="en" data-to="cs">Česky</button>
 </nav>
 
-<h1><span lang="cs">Generátor jmen repeaterů MeshCore</span><span lang="en">MeshCore repeater name generator</span></h1>
+<h1><span lang="cs">Generátor jmen zařízení MeshCore</span><span lang="en">MeshCore node name generator</span></h1>
 <p>
-  <span lang="cs">Aplikace MeshCore ukazuje, přes které repeatery zpráva prošla. Když se jmenují podle místa, je vidět, kudy šla. Tato urazila 25.&nbsp;prosince 2026 z&nbsp;Beskyd do Šumperka 179&nbsp;km (trasa je z&nbsp;<a href="https://analyzer.meshcore.cz">analyzeru</a>, jména z tohoto generátoru):</span>
-  <span lang="en">The MeshCore app shows the repeaters a message went through. When they are named after places, you can see its way. This one travelled 179&nbsp;km through the Czech mountains on 25 December 2026 (the path is from the <a href="https://analyzer.meshcore.cz">analyzer</a>, the names from this generator):</span>
+  <span lang="cs">Aplikace MeshCore ukazuje, přes které repeatery zpráva prošla. Když se jmenují podle místa, je vidět, kudy šla.</span>
+  <span lang="en">The MeshCore app shows the repeaters a message went through. When they are named after places, you can see its way.</span>
 </p>
-<p><code>CZ-MSK-Krasna-Kycera</code> → <code>CZ-ZLK-Radegast</code> → <code>CZ-ZLK-NovyHroz-Portas</code> → <code>CZ-OLK-Mohelnice-Loucka</code> → <code>CZ-OLK-Sumperk-Nadrazi</code></p>
+<details>
+  <summary><span lang="cs">Příklad trasy</span><span lang="en">Example of a path</span></summary>
+  <p><code>CZ-MSK-Krasna-Kycera</code> → <code>CZ-ZLK-Radegast</code> → <code>CZ-ZLK-NovyHroz-Portas</code> → <code>CZ-OLK-Mohelnice-Loucka</code> → <code>CZ-OLK-Sumperk-Nadrazi</code></p>
+  <p class="note">
+    <span lang="cs">Skutečná cesta zprávy z&nbsp;Beskyd do Šumperka, 179&nbsp;km, 25.&nbsp;prosince 2026. Jména repeaterů navrhl generátor.</span>
+    <span lang="en">The real path of a message through the Czech mountains, 179&nbsp;km, 25 December 2026. The names were suggested by the generator.</span>
+  </p>
+</details>
 <p id="summary">
-  <span lang="cs">Stačí ukázat bod na mapě. Generátor najde v okolí kopec, hrad, přehradu nebo jiné místo, které lidé znají, a složí z něj jméno do 23 znaků. Připraví i příkazy pro nastavení.</span>
-  <span lang="en">Point at the map. The generator finds a hill, a castle, a lake or another place that people there know and makes a name of up to 23 characters. It also prepares the setup commands.</span>
+  <span lang="cs">Generátor navrhne jméno podle polohy zařízení. Najde v okolí kopec, hrad, přehradu nebo jiné známé místo, zkrátí ho na délku, kterou MeshCore dovolí, a připraví příkazy pro nastavení.</span>
+  <span lang="en">The generator suggests a name from the position of the node. It finds a hill, a castle, a lake or another well known place nearby, shortens it to the length that MeshCore allows and prepares the setup commands.</span>
 </p>
 <p>
   <span lang="cs"><a href="https://github.com/TomProkop/meshcore-kit/blob/master/naming.md">Pravidla</a>, <a href="https://github.com/TomProkop/meshcore-kit/tree/master/nodename">algoritmus</a> a <a href="https://github.com/TomProkop/meshcore-kit/tree/master/countries">kódy zemí</a> jsou na GitHubu.</span>
