@@ -299,7 +299,9 @@ function render() {
   const name = nodeName({ country: address.country_code, area: code, place, suffix });
   $('name').textContent = document.querySelector('#where output').textContent = name;
   const whole = names.find(n => label(n) === label({ place, suffix })) ?? { town: place, detail: suffix };
-  $('meaning').textContent = [address.country, area?.name, whole.town, whole.detail].filter(Boolean).join(' · ');
+  // The station has often only the name of the town.
+  const detail = whole.detail && whole.detail === whole.town ? `${translate(ORIGIN[whole.from?.type] ?? {})} ${whole.detail}` : whole.detail;
+  $('meaning').textContent = [address.country, area?.name, whole.town, detail].filter(Boolean).join(' · ');
   $('length').textContent = `${name.length}/${MAX_BYTES}`;
   $('cut').hidden = name.includes(slug(place));
   for (const choice of choices) choice.checked = label({ place, suffix }) === choice.value;

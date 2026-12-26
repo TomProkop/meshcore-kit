@@ -204,7 +204,7 @@ test('city', () => {
 
 test('city that is its own area', () => {
   const satalice = { road: 'Za Kapličkou', suburb: 'Praha-Satalice', city_district: 'obvod Praha 9', city: 'Praha' };
-  assert.deepEqual(names(satalice, prague), ['Satalice-ZaKapli', 'Satalice']);
+  assert.deepEqual(names(satalice, prague), ['Satalice-ZaKapl', 'Satalice']);
   assert.deepEqual(names({ suburb: 'Praha 9', city: 'Praha' }, prague), ['Praha']);
   const borders = [{ type: 'quarter', name: 'Praha 9', level: 9 }, { type: 'quarter', name: 'Vysočany', level: 99 }];
   assert.deepEqual(names({ suburb: 'Prosek', city: 'Praha' }, prague, [...borders, spot('station', 'Vysočanská', 90, { own: false, subway: true })]), ['Vysocany-Metro', 'Vysocany']);
@@ -251,13 +251,22 @@ test('short names of towns from the files of countries', () => {
   const at = JSON.parse(fs.readFileSync(path.join(__dirname, '../countries/at.json')));
   assert.deepEqual(read(cz, { town: 'Valašské Meziříčí' }), ['Valmez']);
   assert.deepEqual(read(at, { town: 'Wiener Neudorf' }), ['WrNeudorf']);
-  assert.deepEqual(read(at, { town: 'Sankt Pölten' }, [spot('station', 'St. Pölten Hauptbahnhof', 90)]), ['StPolten-Bahnhof', 'StPolten']);
+  assert.deepEqual(read(at, { town: 'Sankt Pölten' }, [spot('station', 'St. Pölten Hauptbahnhof', 90)]), ['StPolten-Hbf', 'StPolten']);
 });
 
 test('the centre of a town is not a village', () => {
   const brod = { town: 'Havlíčkův Brod', locality: 'Vršovice' };
   const middle = { type: 'settlement', name: 'Havlíčkův Brod', distance: 125, isVillage: false };
   assert.equal(names(brod, { code: 'VYS' }, [middle, spot('place', 'Kostel', 200)])[0], 'HavlBrod-Kostel');
+});
+
+test('words with an abbreviation that people use', () => {
+  const read = (town, ...around) => suggestNames({ town }, { code: 'PAK' }, around, applyRules({ words: { 'railway=station': 'Station' } }, cz, { town })).map(label);
+  const station = name => spot('station', name, 90);
+  assert.deepEqual(read('Chvaletice', station('Chvaletice')), ['Chvaletice-Nadr', 'Chvaletice']);
+  assert.deepEqual(read('Pardubice', station('Pardubice')), ['Pardubice-Nadr', 'Pardubice']);
+  assert.deepEqual(read('Kolín', station('Kolín')), ['Kolin-Nadrazi', 'Kolin']);
+  assert.deepEqual(read('Chvaletice', { type: 'quarter', name: 'Hornická Čtvrť', level: 99 }), ['Chvaletice']);
 });
 
 test('everything is in one order', () => {
@@ -361,7 +370,7 @@ test('countries', () => {
   for (const file of files) {
     assert.match(file, /^[a-z]{2}\.json$/);
     const {
-      status, checked, source, center, lang, example, area, areas = {}, town, townLength, townCut, townShort = {}, towns = {}, short = {}, words = {}, overrides = {},
+      status, checked, source, center, lang, example, area, areas = {}, town, townLength, townCut, townShort = {}, towns = {}, short = {}, abbreviations = {}, words = {}, overrides = {},
       analyzer, guides = {}, regions = [], steps = [], ...rest
     } = read(path.parse(file).name);
     assert.deepEqual(rest, {}, file);
@@ -380,6 +389,7 @@ test('countries', () => {
       assert.match(words[kind], /^\p{Lu}[\p{L} ]{2,12}$/u, file);
     }
     for (const word of Object.values(short)) assert.match(word, /^[\p{L} ]{0,11}$/u, file);
+    for (const word of Object.values(abbreviations)) assert.match(word, /^\p{Lu}\p{L}{1,4}$/u, file);
     for (const region of regions) assert.match(region, /^[a-z0-9-]*(\{area\})?( [a-z0-9-]+)?$/, file);
     const links = steps.flatMap(step => step.links ?? []).map(link => link.url);
     for (const url of [source, analyzer, ...Object.values(guides), ...links].filter(Boolean)) assert.match(url, /^https:\/\//, file);

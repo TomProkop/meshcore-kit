@@ -4,6 +4,7 @@
   "source": "https://map.meshcore.io",
   "center": [51.2, 10.4],
   "short": { "Platz": "Pl", "GmbH": "", "Landkreis": "", "Kreis": "" },
+  "abbreviations": { "Hauptbahnhof": "Hbf", "Bahnhof": "Bhf", "Straße": "Str" },
   "words": {
     "railway=station": "Bahnhof",
     "tower:type=communication": "Sender",

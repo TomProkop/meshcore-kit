@@ -30,6 +30,7 @@
     "přírodní památka": "",
     "sběrný dvůr": "",
     "sídliště": "",
+    "čtvrť": "",
     "okres": "",
     "a.s.": "",
     "a. s.": "",
@@ -37,6 +38,7 @@
     "s.r.o.": "",
     "s. r. o.": ""
   },
+  "abbreviations": { "nádraží": "Nádr" },
   "words": {
     "railway=station": "Nádraží",
     "tower:type=communication": "Vysílač",

@@ -4,6 +4,7 @@
   "source": "https://map.meshcore.io",
   "center": [46.8, 8.2],
   "short": { "Platz": "Pl", "GmbH": "", "AG": "" },
+  "abbreviations": { "Hauptbahnhof": "HB", "Bahnhof": "Bhf", "Strasse": "Str" },
   "words": {
     "railway=station": "Bahnhof",
     "tower:type=communication": "Sender",
