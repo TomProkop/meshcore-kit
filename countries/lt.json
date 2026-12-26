@@ -1,7 +1,26 @@
 {
   "status": "common",
-  "checked": "2026-12-25",
+  "checked": "2026-12-26",
   "source": "https://map.meshcore.io",
   "center": [55.2, 23.9],
-  "area": "ask"
+  "areas": {
+    "Vilnius": "VM",
+    "Kaunas": "KM",
+    "Klaipėda": "LM",
+    "Šiauliai": "SM",
+    "Panevėžys": "PM",
+    "Alytus": "AM",
+    "Marijampolė": "MM",
+    "Utena": "UM",
+    "LT-VL": "VA",
+    "LT-KU": "KA",
+    "LT-KL": "LA",
+    "LT-SA": "SA",
+    "LT-PN": "PA",
+    "LT-AL": "AA",
+    "LT-MR": "MA",
+    "LT-UT": "UA",
+    "LT-TA": "TA",
+    "LT-TE": "EA"
+  }
 }

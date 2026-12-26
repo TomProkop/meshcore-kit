@@ -1,9 +1,21 @@
 {
-  "status": "common",
-  "checked": "2026-12-25",
-  "source": "https://t.me/meshcore_cz/28394",
+  "status": "agreed",
+  "checked": "2026-12-26",
+  "source": "https://mesh.om3kff.sk/settings.html",
   "lang": "cs",
   "center": [48.7, 19.5],
+  "guides": { "repeater": "https://mesh.om3kff.sk/settings.html" },
+  "regions": ["cs", "sk", "sk-{area}"],
+  "overrides": {
+    "SK-BL": { "regions": ["cs", "sk", "sk-{area}", "sk-zapad"] },
+    "SK-TA": { "regions": ["cs", "sk", "sk-{area}", "sk-zapad"] },
+    "SK-TC": { "regions": ["cs", "sk", "sk-{area}", "sk-zapad"] },
+    "SK-NI": { "regions": ["cs", "sk", "sk-{area}", "sk-zapad"] },
+    "SK-ZI": { "regions": ["cs", "sk", "sk-{area}", "sk-stred"] },
+    "SK-BC": { "regions": ["cs", "sk", "sk-{area}", "sk-stred"] },
+    "SK-PV": { "regions": ["cs", "sk", "sk-{area}", "sk-vychod"] },
+    "SK-KI": { "regions": ["cs", "sk", "sk-{area}", "sk-vychod"] }
+  },
   "replace": {
     "mesta": "",
     "námestie": "Nám",
