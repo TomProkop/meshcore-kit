@@ -137,6 +137,19 @@ for kind in 'request', 'direct message', 'channel message', 'channel data', 'adv
     load.append([kind, len(ones), round(statistics.median(p['payload'] for p in ones)), round(statistics.mean(relays)), round(statistics.mean(cost), 1), round(statistics.mean(cost) / (statistics.mean(relays) + 1), 2)])
 save('load', ['message', 'floods', 'payload_bytes', 'repeaters', 'airtime_s', 'airtime_per_repeater_s'], load)
 
+# What one channel message takes at one place, only copies that the observer could read
+taken = collections.defaultdict(list)
+for packet in floods:
+    if packet['kind'] == 'channel message':
+        copies = collections.defaultdict(list)
+        for observer, path, *_ in packet['heard']:
+            copies[observer].append(airtime(2 + packet['payload'] + packet['hash_bytes'] * len(path)))
+        for observer in active:
+            if listens(observer, packet):
+                taken[observer].append((len(copies[observer]), sum(copies[observer])))
+means = [[statistics.mean(column) for column in zip(*ones)] for ones in taken.values() if len(ones) >= 100]
+save('channel-message-at-observer', ['what', 'median', 'p90', 'most'], [[name, *(round(x, 1) for x in quantiles([mean[i] for mean in means], .5, .9, 1))] for i, name in enumerate(('copies', 'airtime_s'))])
+
 # The analyzer was read in blocks of 1000 packets, the time of a block gives the rate
 moment = lambda packet: datetime.datetime.fromisoformat(packet['at']).timestamp()
 spans = [moment(block[-1]) - moment(block[0]) for block in (sent[i:i + 1000] for i in range(0, len(sent), 1000))]

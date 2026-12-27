@@ -6,6 +6,7 @@ Each folder is one download, named by its date. The scripts read the newest one,
 pip install numpy pillow          # only for routes.py
 python3 transit/scripts/measure.py
 python3 transit/scripts/routes.py # after measure.py, uses its links.csv
+python3 transit/scripts/network.py
 python3 transit/scripts/bridge.py # asks the analyzers for each packet
 python3 transit/scripts/collect.py # a new download, about 2 GB
 ```

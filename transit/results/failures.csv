@@ -1,0 +1,16 @@
+lost,repeaters,rest_connected,hops_median,hops_p90
+nothing,0,1.0,4,6
+5 busiest,5,0.99,5,8
+10 busiest,10,0.96,6,11
+20 busiest,20,0.94,7,14
+50 busiest,50,0.77,7,15
+100 busiest,100,0.48,5,8
+40 km around Prague,105,0.98,4,7
+40 km around Brno,38,1.0,4,6
+40 km around Ostrava,31,1.0,4,6
+"50 random, mean of 20",50,0.95,,
+"50 random, worst of 20",50,0.65,,
+"100 random, mean of 20",100,0.9,,
+"100 random, worst of 20",100,0.59,,
+"200 random, mean of 20",200,0.62,,
+"200 random, worst of 20",200,0.36,,

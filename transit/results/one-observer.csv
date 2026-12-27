@@ -1,0 +1,12 @@
+what,p10,median,p90
+repeaters,0.91,0.97,0.98
+links,0.65,0.8,0.83
+links from adverts only,0.1,0.18,0.28
+links after 1 days,0.0,0.31,0.35
+links after 2 days,0.11,0.52,0.55
+links after 3 days,0.37,0.62,0.65
+links after 4 days,0.46,0.68,0.71
+links after 5 days,0.58,0.73,0.76
+links after 6 days,0.61,0.76,0.79
+links after 7 days,0.65,0.8,0.82
+links after 8 days,0.65,0.8,0.83

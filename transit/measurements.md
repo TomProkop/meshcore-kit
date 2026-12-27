@@ -1,6 +1,6 @@
 # Measurements
 
-From 40,000 packets and 1.23 million receptions by 56 observers in Czechia, 20 to 27 December 2026. Calculated by [measure.py](scripts/measure.py), complete tables are in [results](results).
+From 40,000 packets and 1.23 million receptions by 56 observers in Czechia, 20 to 27 December 2026. Calculated by [measure.py](scripts/measure.py) and [network.py](scripts/network.py), complete tables are in [results](results).
 
 The numbers are optimistic. A packet that no observer heard is missing, and observers tend to have good sites.
 
@@ -47,7 +47,7 @@ If every hop had the same chance and hops were independent, 90 % for a hop would
 ## Load
 
 - The Czech network sends about 890 packets an hour, 410 of them floods.
-- At least 101 repeaters forward one channel message, which takes 39 s of air time in total ([table](results/load.csv)). A direct message with a known path takes one transmission per hop.
+- One channel message is forwarded by at least 101 repeaters ([table](results/load.csv)). At one place it takes 0.5 s of the channel in the median and 1.5 s at most, 1.4 and 3.9 copies ([table](results/channel-message-at-observer.csv)). A direct message with a known path takes one transmission per hop.
 - A repeater that forwards every flood transmits 3.5 % of the time. The busiest observers report 2.7 to 3.5 %.
 - Observers receive 3.6 % of the time in the median and 16.7 % at most ([table](results/channel.csv)).
 - The limit at 869.40–869.65 MHz is 10 % (ETSI EN 300 220-2). The firmware allows 50 % by default.
@@ -62,6 +62,48 @@ The same if every flood reached every repeater of more countries, with as many m
 | CZ, SK, AT, DE, PL | 13,075 | 49 % |
 
 At SF8 CR8 it takes about 2.5 times as long ([table](results/airtime.csv)).
+
+## What one node can learn
+
+Every flood lists the repeaters it has passed, so a node that hears one neighbour learns about links far away. Compared with all observers together, one observer knows ([table](results/one-observer.csv)):
+
+| | Median | Worst tenth |
+|---|---|---|
+| Repeaters | 97 % | 91 % or less |
+| Often used links | 80 % | 65 % or less |
+| The same after 2 days | 52 % | 11 % or less |
+| The same from adverts only | 18 % | 10 % or less |
+
+The two best observers together know 91 % of the links, five know 95 % ([table](results/more-observers.csv)). The data are a sample of the traffic, a real node learns faster.
+
+## Losing repeaters
+
+The share of remaining repeaters that stay connected, over links often used in both directions, 364 repeaters ([table](results/failures.csv)):
+
+| Lost | Connected | Hops, median | 90 % within |
+|---|---|---|---|
+| nothing | 100 % | 4 | 6 |
+| 5 busiest | 99 % | 5 | 8 |
+| 20 busiest | 94 % | 7 | 14 |
+| 50 busiest | 77 % | 7 | 15 |
+| 100 busiest | 48 % | 5 | 8 |
+| 100 random | 90 %, at worst 59 % | | |
+| all within 40 km of Prague | 98 % | 4 | 7 |
+| all within 40 km of Brno | 100 % | 4 | 6 |
+
+One repeater cuts off at most 4 others. It shows only whether a way exists, not how reliable it is. The 20 repeaters that forward the most do 17 % of all forwarding, 100 do 66 % ([table](results/busiest.csv)).
+
+## Where packets get lost
+
+Reception over the same links at the start of a flood and later, when more repeaters transmit at once ([table](results/reception-by-place.csv)):
+
+| Median SNR | First repeater | Third or fourth |
+|---|---|---|
+| −8 to 0 dB | 33 % | 31 % |
+| 0 to 5 dB | 54 % | 52 % |
+| above 5 dB | 87 % | 87 % |
+
+The strength of the signal matters, the place in the flood hardly does. It is indirect evidence, collisions are not visible in the data.
 
 ## Not known
 
