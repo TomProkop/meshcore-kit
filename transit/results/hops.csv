@@ -1,0 +1,9 @@
+message,copy,messages,median,p90,p99
+request,fewest,6315,2,11,24
+request,most,6315,12,22,32
+direct message,fewest,2591,3,11,29
+direct message,most,2591,14,23,34
+channel message,fewest,2352,2,9,27
+channel message,most,2352,12,21,39
+advert,fewest,2258,1,3,5
+advert,most,2258,9,12,16

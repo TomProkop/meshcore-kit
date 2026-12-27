@@ -1,0 +1,12 @@
+network,country,other,links,median_km,packets
+be,BE,DE,22,68,1717
+be,BE,FR,3,34,29
+be,BE,NL,99,19,2269
+be,DE,NL,20,57,1269
+cz,CZ,PL,50,42,12695
+cz,CZ,SK,44,17,8147
+sk,AT,HU,1,157,57
+sk,AT,SK,22,67,840
+sk,CZ,SK,6,70,47
+sk,HU,SK,107,128,6558
+sk,PL,SK,3,46,38

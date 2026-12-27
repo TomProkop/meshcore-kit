@@ -1,0 +1,10 @@
+message,floods,payload_bytes,repeaters,airtime_s,airtime_per_repeater_s
+request,6315,20,94,20.3,0.21
+direct message,2591,36,107,30.7,0.28
+channel message,2352,67,101,38.7,0.38
+channel data,894,162,58,32.4,0.55
+advert,2258,124,79,39.7,0.49
+path,1624,36,106,29.1,0.27
+anonymous request,983,51,103,32.4,0.31
+response,364,20,105,29.0,0.27
+ack,208,4,100,19.0,0.19

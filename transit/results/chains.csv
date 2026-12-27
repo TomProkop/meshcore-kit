@@ -1,0 +1,25 @@
+from,to,km,link_up_to_km,hops_by_distance,hops_with_terrain,settings_on_the_way
+Brno,Vienna,111,26,4,4,CZ 869.432 SF7 > AT 869.618 SF8
+Brno,Vienna,111,46,2,3,CZ 869.432 SF7 > AT 869.618 SF8 > AT 869.618 SF7
+Brno,Vienna,111,84,1,2,CZ 869.432 SF7 > AT 869.618 SF8
+Bratislava,Vienna,55,26,2,2,AT 869.618 SF7 > AT 869.618 SF8
+Bratislava,Vienna,55,46,1,1,AT 869.618 SF7 > AT 869.618 SF8
+Bratislava,Vienna,55,84,1,1,AT 869.618 SF7 > AT 869.618 SF8
+Bratislava,Budapest,161,26,,,
+Bratislava,Budapest,161,46,4,7,SK 869.618 SF7 > HU 869.618 SF7
+Bratislava,Budapest,161,84,2,3,SK 869.618 SF7 > HU 869.618 SF7
+Prague,Dresden,117,26,5,16,CZ 869.432 SF7 > DE 869.618 SF8
+Prague,Dresden,117,46,2,4,CZ 869.432 SF7 > DE 869.618 SF8
+Prague,Dresden,117,84,2,3,CZ 869.432 SF7 > DE 869.618 SF8
+Prague,Berlin,280,26,13,,
+Prague,Berlin,280,46,6,12,CZ 869.432 SF7 > DE 869.618 SF8 > DE 869.618 SF7 > DE 869.618 SF8
+Prague,Berlin,280,84,4,6,CZ 869.432 SF7 > DE 869.618 SF7 > DE 869.618 SF8
+Prague,Munich,300,26,15,,
+Prague,Munich,300,46,7,,
+Prague,Munich,300,84,4,6,CZ 869.432 SF7 > DE 869.618 SF8
+Prague,Ljubljana,448,26,26,,
+Prague,Ljubljana,448,46,12,20,CZ 869.432 SF7 > AT 869.618 SF8 > SI 869.618 SF8
+Prague,Ljubljana,448,84,6,11,CZ 869.432 SF7 > AT 869.618 SF8 > SI 869.618 SF8
+Prague,Amsterdam,710,26,31,37,CZ 869.432 SF7 > DE 869.618 SF8 > DE 869.618 SF7 > DE 869.618 SF8 > DE 869.618 SF7 > DE 869.618 SF8 > NL 869.618 SF7
+Prague,Amsterdam,710,46,16,21,CZ 869.432 SF7 > DE 869.618 SF8 > DE 869.618 SF7 > DE 869.618 SF8 > NL 869.618 SF7
+Prague,Amsterdam,710,84,9,12,CZ 869.432 SF7 > DE 869.618 SF8 > NL 869.618 SF7
