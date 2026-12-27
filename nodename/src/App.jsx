@@ -88,7 +88,7 @@ export function App() {
               onChange={choose} onMore={() => change({ shown: shown + 20 })}
             />
           )}
-          {step === 2 && <Setup place={place} name={chosen.name} regions={chosen.regions} isExact={isExact} onExact={setExact} />}
+          {step === 2 && <Setup place={place} name={chosen.name} page={chosen.page} regions={chosen.regions} isExact={isExact} onExact={setExact} />}
           {step < 2 && (
             <BottomBar chosen={chosen} canCopy={step === 1} onContinue={last > step ? () => goTo(step + 1) : null}>
               {step === 0 && <Status search={search} chosen={chosen} />}

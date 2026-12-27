@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import { applyRules, languageOf, getArea, findArea, isoArea, joinAddress, suggestNames, slug, label, nodeName, parsePosition } from './name.js';
+import { applyRules, languageOf, getArea, findArea, isoArea, joinAddress, suggestNames, slug, label, nodeName, pageName, parsePosition } from './name.js';
 import { KINDS, isLatin, readLandmarks, countNamesakes } from './landmarks.js';
 
 const zdar = {
@@ -608,6 +608,12 @@ test('slug', () => {
   assert.equal(slug('VUT fsi 2'), 'VutFsi2');
   assert.equal(slug(slug('3. nádvoří')), '3Nadvori');
   assert.equal(slug('náměstí OSN'), 'NamestiOSN');
+});
+
+test('a web page has neither the country nor the area nor hyphens', () => {
+  assert.equal(pageName('CZ-VYS-Zdar-Nadrazi', 'cz', 'VYS'), 'zdarnadrazi');
+  assert.equal(pageName('CZ-JMK-NadrzVranov', 'cz', 'JMK'), 'nadrzvranov');
+  assert.equal(pageName('CZ-Brno-Spilberk2', 'cz', undefined), 'brnospilberk2');
 });
 
 test('name', () => {

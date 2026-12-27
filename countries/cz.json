@@ -67,14 +67,14 @@
         "en": "Wiki page and address"
       },
       "text": {
-        "cs": "Komunita vede na wiki evidenci repeaterů. Stránka obsahuje jméno v síti, umístění, použitý hardware, správce a fotografie, údaje z ní přebírá komunitní mapa. Den po založení stránky začne fungovat adresa {name}.meshcore.cz, která se při přejmenování repeateru nemění. Do jména repeateru ji není potřeba uvádět, .meshcore.cz zabere 12 z 23 znaků.",
-        "en": "The community keeps a register of repeaters on its wiki. The page contains the name in the network, location, hardware, operator and photos, the community map uses the data. The address {name}.meshcore.cz starts to work the day after the page is created and stays the same when the repeater is renamed. It does not need to be in the name of the repeater, .meshcore.cz takes 12 of 23 characters."
+        "cs": "Komunita vede na wiki evidenci repeaterů. Stránka obsahuje jméno v síti, umístění, použitý hardware, správce a fotografie, údaje z ní přebírá komunitní mapa. Den po založení stránky začne fungovat adresa {page}.meshcore.cz, která se při přejmenování repeateru nemění. Do jména repeateru ji není potřeba uvádět, .meshcore.cz zabere 12 z 23 znaků.",
+        "en": "The community keeps a register of repeaters on its wiki. The page contains the name in the network, location, hardware, operator and photos, the community map uses the data. The address {page}.meshcore.cz starts to work the day after the page is created and stays the same when the repeater is renamed. It does not need to be in the name of the repeater, .meshcore.cz takes 12 of 23 characters."
       },
       "links": [
         {
           "cs": "Založit stránku",
           "en": "Create the page",
-          "url": "https://meshcore.cz/doku.php?id=repeatery:{name}&do=edit"
+          "url": "https://meshcore.cz/doku.php?id=repeatery:{page}&do=edit"
         },
         {
           "cs": "Příklad",

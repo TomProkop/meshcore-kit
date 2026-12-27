@@ -5,10 +5,10 @@ import { Disclosure } from './Disclosure.jsx';
 import { Link, Text } from './Text.jsx';
 
 // Commands for the node and what else to do in the country.
-export function Setup({ place, name, regions, isExact, onExact }) {
+export function Setup({ place, name, page, regions, isExact, onExact }) {
   const t = useTexts();
   const { point, shifted, rules: { guides = {}, steps = [] } } = place;
-  const fill = text => text.replaceAll('{name}', name.toLowerCase());
+  const fill = text => text.replaceAll('{page}', page);
   return (
     <div className="setup">
       <section>

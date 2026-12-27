@@ -1,5 +1,5 @@
 // The names offered for a place and the one that is chosen.
-import { BELOW_SUMMIT, UNSURE, label, levels, nodeName, respell, slug, suggestNames } from '../name.js';
+import { BELOW_SUMMIT, UNSURE, label, levels, nodeName, pageName, respell, slug, suggestNames } from '../name.js';
 
 // Whoever shifts the position does not want the street in the name either.
 const suggest = ({ address, area, landmarks, rules, namesakes }, isExact = true) =>
@@ -37,6 +37,7 @@ export function chooseName(place, { kind, isExact, room, edit, areaCode, shown }
 
   return {
     name,
+    page: pageName(name, address.country_code, area?.code),
     area,
     typed,
     meaning: [address.country, area?.name, whole.town, detail].filter(Boolean).join(' · '),

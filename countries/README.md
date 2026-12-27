@@ -38,7 +38,7 @@ These four are required, the rest is optional.
 | `analyzer` | a CoreScope analyzer to check whether a name is taken |
 | `guides` | links for `repeater`, a `glossary` and a `flasher` that can also configure the node |
 | `regions` | each item becomes a `region put` command, `{area}` is the code from `areas` |
-| `steps` | further steps for the country, texts by language. `{name}` is the name in lower case. |
+| `steps` | further steps for the country, texts by language. `{page}` is the name without the country and area, in lower case and without hyphens. |
 
 [cz.json](cz.json) uses most of the keys. OpenStreetMap data for a place: `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=und&lat=48.34&lon=16.72`.
 

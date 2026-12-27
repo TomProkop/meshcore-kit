@@ -564,6 +564,9 @@ const label = ({ place, suffix }) => [slug(place), levels(suffix)].filter(Boolea
 // The area is left out where nobody has agreed on the codes.
 const nameHead = (country, area) => `${[country, levels(area ?? '')].filter(Boolean).join('-')}-`.toUpperCase();
 
+// A page on the web without the country and the area. Addresses with hyphens do not work everywhere.
+const pageName = (name, country, area) => name.slice(nameHead(country, area).length).replaceAll('-', '').toLowerCase();
+
 function nodeName({ country, area, place, suffix = '' }) {
   const head = nameHead(country, area);
   const space = MAX_BYTES - head.length;
@@ -601,4 +604,4 @@ function parsePosition(text) {
   return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
 }
 
-export { MAX_BYTES, BELOW_SUMMIT, UNSURE, applyRules, languageOf, getArea, findArea, isoArea, joinAddress, suggestNames, respell, slug, levels, label, nodeName, parsePosition };
+export { MAX_BYTES, BELOW_SUMMIT, UNSURE, applyRules, languageOf, getArea, findArea, isoArea, joinAddress, suggestNames, respell, slug, levels, label, nodeName, pageName, parsePosition };
