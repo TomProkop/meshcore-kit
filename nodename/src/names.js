@@ -64,7 +64,10 @@ export function chooseName(place, { kind, isExact, room, edit, areaCode, shown }
 
 // "Harusův kopec, 741 m n. m." or "Nedvědice, obec"
 function describe({ from, detail, town, namesakes }, kindOf, t) {
-  const { type, name = detail ?? town, elevation, distance, lat, lon } = from;
+  const { type, elevation, distance, lat, lon } = from;
+  const own = from.name ?? detail ?? town;
+  // "U Červené lišky (U Srpů)" and "Moravský Krumlov (Pošta)", so that it is clear what the name comes from.
+  const name = detail && !own.toLowerCase().includes(detail.toLowerCase()) ? `${own} (${detail})` : own;
   const kind = !name.toLowerCase().includes(kindOf(type)) && kindOf(type);
   return {
     title: name,

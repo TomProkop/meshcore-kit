@@ -13,7 +13,7 @@ const KINDS = {
   castle: { weight: .5, tags: { historic: ['castle', 'fort', 'ruins', 'city_gate'] } },
   view: { weight: .5, tags: { tourism: ['viewpoint'], 'tower:type': ['observation'] } },
   tower: { weight: .5, tags: { man_made: ['tower', 'water_tower', 'communications_tower', 'mast', 'chimney', 'silo', 'lighthouse', 'observatory', 'windmill'] } },
-  service: { weight: .5, tags: { amenity: ['fire_station'], man_made: ['water_works', 'wastewater_plant'] } },
+  service: { weight: .5, tags: { amenity: ['fire_station'], man_made: ['water_works'] } },
   square: { weight: .5, tags: { place: ['square'] } },
   artwork: { weight: 6, tags: { tourism: ['artwork'], historic: ['memorial'] } },
   school: { weight: 2, tags: { amenity: ['school'] } },

@@ -11,7 +11,7 @@ const inTime = (promise, seconds) => Promise.race([promise, pause(seconds * 1000
 
 // A busy server refuses some requests, so there is one more try.
 async function nominatim(query) {
-  const ask = async () => (await fetch(`${NOMINATIM}/${query}`)).json();
+  const ask = async () => (await fetch(`${NOMINATIM}/${query}`, { signal: AbortSignal.timeout(10000) })).json();
   return ask().catch(async () => {
     await pause(3000);
     return ask();

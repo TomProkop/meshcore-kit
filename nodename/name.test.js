@@ -173,6 +173,19 @@ test('no two choices for the same thing', () => {
   const ponds = ['Kačenec I', 'Kačenec II', 'Kačenec'].map(name => spot('place', name, 200));
   assert.deepEqual(names({ town: 'Vyškov' }, { code: 'JMK' }, ponds), ['Vyskov-Kacenec', 'Vyskov']);
   assert.deepEqual(names({ city: 'Tábor' }, { code: 'JHC' }, [spot('place', 'Tabačka', 90)]), ['Tabor-Tabacka', 'Tabor']);
+  const twice = [spot('place', 'Zelený trh', 50), spot('square', 'Zelený trh', 60)];
+  assert.deepEqual(names({ town: 'Vyškov' }, { code: 'JMK' }, twice), ['Vyskov-ZelenyTrh', 'Vyskov']);
+});
+
+test('a square goes before the statue on it', () => {
+  const found = suggestNames({ country_code: 'cz', town: 'Rožnov pod Radhoštěm' }, { code: 'ZLK' }, [spot('square', 'Masarykovo náměstí', 50), spot('artwork', 'T. G. Masaryk', 50, { weight: 13 })], cz);
+  assert.equal(label(found[0]), 'Roznov-Masaryk');
+  assert.equal(found[0].from.name, 'Masarykovo náměstí');
+});
+
+test('a town with two names', () => {
+  const found = names({ town: 'Brandýs nad Labem-Stará Boleslav' }, { code: 'STC' }, [spot('castle', 'zámek Brandýs nad Labem', 50, { knownAs: 'Brandýs nad Labem' })]);
+  assert.deepEqual(found, ['Brandys-Zamek', 'Brandys']);
 });
 
 test('German districts', () => {
@@ -644,6 +657,15 @@ test('position', () => {
   assert.deepEqual(parsePosition('49.0553, 16.6445'), { lat: 49.0553, lon: 16.6445 });
   assert.deepEqual(parsePosition('49.0553N, 16.6445E'), { lat: 49.0553, lon: 16.6445 });
   assert.deepEqual(parsePosition('33.86S 151.2E'), { lat: -33.86, lon: 151.2 });
+  assert.deepEqual(parsePosition('(49,0553, 16,6445)'), { lat: 49.0553, lon: 16.6445 });
+  assert.deepEqual(parsePosition('49.0553,16.6445'), { lat: 49.0553, lon: 16.6445 });
+  for (const text of ['49°30\'36.0"N 16°15\'18.0"E', 'N 49°30.600\' E 16°15.300\'', '49°30′36″N, 16°15′18″E', '49°30\'36"N16°15\'18"E']) {
+    const { lat, lon } = parsePosition(text);
+    assert.deepEqual([lat.toFixed(4), lon.toFixed(4)], ['49.5100', '16.2550'], text);
+  }
+  assert.ok(parsePosition('N 40°30\' W 74°15\'').lon < 0);
+  assert.equal(parsePosition('49.0553'), null);
+  assert.equal(parsePosition('Brno 2, 5'), null);
   assert.equal(parsePosition('Blučina'), null);
   assert.equal(parsePosition('149.0, 16.6'), null);
 });

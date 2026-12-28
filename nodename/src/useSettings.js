@@ -43,6 +43,8 @@ export function useSettings() {
     lang,
     isNew,
     setCountry: country => change({ country: isKnown(country) ? country : '' }),
+    // A click behind the border changes the rules, but not the language of the page.
+    enterCountry: country => change({ country: isKnown(country) ? country : '', chosenLang: lang }),
     setLang: chosenLang => change({ chosenLang }),
     confirm: () => {
       save({ country, lang });

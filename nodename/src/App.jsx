@@ -20,7 +20,7 @@ export function App() {
   const settings = useSettings();
   const { country } = settings;
   const t = textsIn(settings.lang);
-  const search = useSearch({ country, onCountry: settings.setCountry });
+  const search = useSearch({ country, onCountry: settings.enterCountry });
   const { place } = search;
   const { center, guides } = rulesOf(country);
 

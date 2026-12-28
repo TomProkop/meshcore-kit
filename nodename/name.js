@@ -266,7 +266,8 @@ const hasTown = ({ home, rules }, name) => withoutTown({ home, rules }, name) !=
 function withoutTown({ home, front, place, rules: { townShort } }, name) {
   const same = text => Object.entries(townShort ?? {}).reduce((result, [word, short]) =>
     result.replace(new RegExp(`(?<!\\p{L})(${literal(word)}|${literal(short)}\\.?)(?!\\p{L})`, 'gu'), short), text);
-  const rest = dropTown(same(name), ...[home, mainPart(home), front && place].filter(Boolean).map(same));
+  const [first] = home.split('-'); // Brandýs nad Labem-Stará Boleslav
+  const rest = dropTown(same(name), ...[home, first.includes(' ') && first, mainPart(home), front && place].filter(Boolean).map(same));
   return rest === same(name) ? name : rest;
 }
 
@@ -448,7 +449,19 @@ function unique(names) {
     if (group) group.push(name);
     else groups.push([name]);
   }
-  return groups.map(group => group.sort((a, b) => Boolean(a.isCut) - Boolean(b.isCut) || label(a).length - label(b).length)[0]);
+  const best = groups.map(group => {
+    const [first] = group;
+    const [{ place, suffix }] = [...group].sort((a, b) => Boolean(a.isCut) - Boolean(b.isCut) || label(a).length - label(b).length);
+    // "Masarykov" is cut from the square and "Masaryk" is a statue on it. The short name is better, but the square goes first.
+    return first.isCut ? { ...first, place, suffix } : group.find(n => n.place === place && n.suffix === suffix);
+  });
+  return best.filter((name, i) => !best.slice(0, i).some(other => isRepeated(other, name)));
+}
+
+// The map often has one thing twice, and "Praded" is enough without "MalaMora-Praded".
+function isRepeated(a, b) {
+  const [first, second] = [a, b].map(({ detail, town, from }) => from.name && (detail || town));
+  return Boolean(first) && first === second && (a.from !== b.from || !a.suffix !== !b.suffix);
 }
 
 function isSame(a, b) {
@@ -595,12 +608,21 @@ function cutWord(text, length) {
   return /[A-Z][a-z]{3,}$/.test(end) ? end : start;
 }
 
-// Accepts "49.08, 16.64" as well as "49.08N, 16.64E" from Mapy.com.
+// Accepts what people copy from maps: "49.08, 16.64", "49.08N, 16.64E" or 49°4'48"N 16°38'24"E.
 function parsePosition(text) {
-  const m = text.match(/^\s*(-?\d+(?:\.\d+)?)°?\s*([NS]?)[,;\s]+(-?\d+(?:\.\d+)?)°?\s*([EW]?)\s*$/i);
-  if (!m) return null;
-  const lat = m[1] * (/s/i.test(m[2]) ? -1 : 1);
-  const lon = m[3] * (/w/i.test(m[4]) ? -1 : 1);
+  const plain = text.replace(/[()]/g, ' ').trim();
+  return readPosition(plain) ?? readPosition(plain.replace(/(\d),(?=\d)/g, '$1.')); // 49,5725, 16,0437
+}
+
+const NUMBER = String.raw`(\d+(?:\.\d+)?)\s*`;
+const ANGLE = String.raw`(-?)${NUMBER}°?\s*(?:${NUMBER}['′’]\s*)?(?:${NUMBER}(?:["″”]|'')\s*)?`;
+const POSITION = new RegExp(String.raw`^([NS]?)\s*${ANGLE}([NS]?)(?:[,;\s]+|(?<=[NS])|(?=[EW]))([EW]?)\s*${ANGLE}([EW]?)$`, 'i');
+
+function readPosition(text) {
+  const found = text.match(POSITION)?.slice(1);
+  if (!found) return null;
+  const [lat, lon] = [found.slice(0, 6), found.slice(6)].map(([before, minus, degrees, minutes = 0, seconds = 0, after]) =>
+    (degrees / 1 + minutes / 60 + seconds / 3600) * (minus || /[SW]/i.test(before + after) ? -1 : 1));
   return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
 }
 
