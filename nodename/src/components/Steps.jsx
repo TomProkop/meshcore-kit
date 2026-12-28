@@ -1,9 +1,10 @@
 import { Fragment, useEffect, useRef } from 'react';
+import { isEmbedded } from '../embed.js';
 import { useTexts } from '../texts.js';
 import { Button, CopyButton } from './Button.jsx';
 import { Icon } from './Icon.jsx';
 
-const STEPS = ['place', 'name', 'commands'];
+const STEPS = isEmbedded ? ['place', 'name'] : ['place', 'name', 'commands'];
 
 // One step is on the screen, "last" is how far one can go.
 export function Steps({ step, last, onGo }) {
@@ -30,16 +31,21 @@ export function Steps({ step, last, onGo }) {
 }
 
 // What is known and the way forward, always at the bottom of the screen. "Copy" is
-// the name in the step where it is chosen, empty until then.
-export function BottomBar({ copy, onContinue, children }) {
+// the name in the step where it is chosen, empty until then. With "onUse" the name
+// goes to the host tool, that is the only way forward from there.
+export function BottomBar({ copy, onUse, onContinue, children }) {
   const t = useTexts();
   const canCopy = copy !== null;
   return (
     <div className="bottom">
       <div className="info" role="status">{children}</div>
       <div className="buttons">
-        {canCopy && <CopyButton isMain text={copy} disabled={!copy}>{t('copy')}</CopyButton>}
-        <Button isMain={!canCopy} disabled={!onContinue} onClick={onContinue}>{t('continue')}</Button>
+        {canCopy && onUse ? <Button isMain disabled={!copy} onClick={onUse}>{t('use')}</Button> : (
+          <>
+            {canCopy && <CopyButton isMain text={copy} disabled={!copy}>{t('copy')}</CopyButton>}
+            <Button isMain={!canCopy} disabled={!onContinue} onClick={onContinue}>{t('continue')}</Button>
+          </>
+        )}
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const WINDOWS = ['about', 'add', 'settings'];
+const WINDOWS = ['about', 'add', 'embed', 'settings'];
 const read = () => ({
   opened: WINDOWS.find(name => location.hash === `#${name}`) ?? null,
   step: history.state?.step ?? 0,

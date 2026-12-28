@@ -78,6 +78,11 @@ export function Map({ center, view, point, places, label, isHidden, onPick, onEn
       maxZoom: 19,
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map);
+    // Also the links of the attribution leave the page in a new tab.
+    map.getContainer().addEventListener('click', ({ target }) => {
+      const link = target.closest('.leaflet-control-attribution a');
+      if (link) Object.assign(link, { target: '_blank', rel: 'noopener' });
+    }, true);
     const corner = L.control({ position: 'topright' });
     corner.onAdd = () => L.DomUtil.create('div');
     corner.addTo(map);

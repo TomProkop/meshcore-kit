@@ -37,6 +37,7 @@ function Rules({ country }) {
         {source && <Item href={source}>{t('settings.source', { status: t(`status.${status}`) })}</Item>}
         <Item href={`${REPOSITORY}/blob/master/naming.md`}>{t('settings.general')}</Item>
         <Item href="#add">{t('settings.add')}</Item>
+        <Item href="#embed">{t('embed.title')}</Item>
         <Item href={REPOSITORY} icon="github">{t('settings.code')}</Item>
       </ul>
     </>

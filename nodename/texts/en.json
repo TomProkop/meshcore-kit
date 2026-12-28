@@ -9,6 +9,7 @@
   "copy": "Copy",
   "copied": "Copied",
   "notCopied": "Copying is not allowed",
+  "use": "Use this name",
   "continue": "Continue",
   "step": {
     "place": "Place",
@@ -122,6 +123,22 @@
     "save": "saves the regions",
     "regions": "Regions determine which messages the repeater relays. Firmware older than 1.15 also needs `region allowf` with the name of each region."
   },
+  "embed": {
+    "title": "Use in another page",
+    "intro": "Another tool, such as a web flasher, can show the generator next to its field for the name of a node and take over the chosen name.",
+    "params": "Parameters in the address",
+    "optional": "All are optional.",
+    "param": {
+      "country": "Code of the country, for example `cz`.",
+      "lang": "Language of the page, for example `cs`.",
+      "position": "The place where the map opens.",
+      "embed": "The page without the header and the commands, with the button Use this name."
+    },
+    "message": "Message",
+    "sent": "It is sent by the button Use this name. `lat` and `lon` are the position of the pin, which can differ from the given one. In a frame another name can then be chosen and sent.",
+    "window": "If the site does not allow frames, the same address can be opened in a new window by `window.open`, without `noopener`. The message is the same and the window closes itself after sending it.",
+    "modules": "Without this page, [the JavaScript modules alone]({repository}#in-other-tools) can be used."
+  },
   "about": {
     "title": "How it works",
     "why": {
@@ -151,7 +168,7 @@
         ["Country or area", "A [form]({repository}/issues/new?template=country.yml), or the file of the country in [`countries`]({repository}/tree/master/countries). It contains the codes of areas, short names of towns, links to guides and regions. The keys are described in the [README]({repository}/blob/master/countries/README.md)."],
         ["Words in names", "Church, mast or the sides of a town have a file for each language in [`countries/words`]({repository}/tree/master/countries/words)."],
         ["Language of the page", "It is enough to translate one file in [`nodename/texts`]({repository}/tree/master/nodename/texts), it gets into the menu by itself."],
-        ["Another tool", "The generator can be used without this page, [example of the code]({repository}#in-other-tools)."]
+        ["Another tool", "The generator can be [put in another page](#embed), or only [its modules]({repository}#in-other-tools) can be used."]
       ]
     },
     "data": {

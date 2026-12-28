@@ -9,6 +9,7 @@
   "copy": "Kopírovat",
   "copied": "Zkopírováno",
   "notCopied": "Kopírování není povoleno",
+  "use": "Použít jméno",
   "continue": "Pokračovat",
   "step": {
     "place": "Místo",
@@ -122,6 +123,22 @@
     "save": "uloží regiony",
     "regions": "Regiony určují, které zprávy repeater přepošle dál. Firmware starší než 1.15 vyžaduje pro každý region také příkaz `region allowf` s názvem regionu."
   },
+  "embed": {
+    "title": "Vložení do jiné stránky",
+    "intro": "Jiný nástroj, například webový flasher, může generátor zobrazit u pole pro jméno zařízení a zvolené jméno převzít.",
+    "params": "Parametry v adrese",
+    "optional": "Všechny jsou nepovinné.",
+    "param": {
+      "country": "Kód země, například `cz`.",
+      "lang": "Jazyk stránky, například `cs`.",
+      "position": "Místo, na kterém se otevře mapa.",
+      "embed": "Stránka bez záhlaví a příkazů, s tlačítkem Použít jméno."
+    },
+    "message": "Zpráva",
+    "sent": "Posílá se po stisknutí tlačítka Použít jméno. `lat` a `lon` udávají polohu špendlíku, ta se od zadané může lišit. V rámu lze potom zvolit a poslat jiné jméno.",
+    "window": "Pokud stránka nedovoluje rámy, lze stejnou adresu otevřít v novém okně přes `window.open`, bez `noopener`. Zpráva je stejná a okno se po odeslání samo zavře.",
+    "modules": "Bez této stránky lze použít [samotné moduly JavaScriptu]({repository}#in-other-tools)."
+  },
   "about": {
     "title": "Jak to funguje",
     "why": {
@@ -151,7 +168,7 @@
         ["Země nebo oblast", "[Formulář]({repository}/issues/new?template=country.yml), nebo soubor země v [`countries`]({repository}/tree/master/countries). Obsahuje kódy oblastí, zkrácené názvy obcí, odkazy na návody a regiony. Význam položek popisuje [README]({repository}/blob/master/countries/README.md) (anglicky)."],
         ["Slova ve jménech", "Kostel, vysílač nebo světové strany mají pro každý jazyk soubor v [`countries/words`]({repository}/tree/master/countries/words)."],
         ["Jazyk stránky", "Stačí přeložit jeden soubor v [`nodename/texts`]({repository}/tree/master/nodename/texts), do nabídky se přidá sám."],
-        ["Jiný nástroj", "Generátor lze použít i bez této stránky, [příklad kódu]({repository}#in-other-tools)."]
+        ["Jiný nástroj", "Generátor lze [vložit do jiné stránky](#embed), nebo použít jen [jeho moduly]({repository}#in-other-tools)."]
       ]
     },
     "data": {

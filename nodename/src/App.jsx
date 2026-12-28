@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { About } from './components/About.jsx';
 import { Button } from './components/Button.jsx';
+import { Embed } from './components/Embed.jsx';
 import { Header } from './components/Header.jsx';
 import { Map } from './components/Map.jsx';
 import { NameForm } from './components/NameForm.jsx';
@@ -10,6 +11,7 @@ import { Setup } from './components/Setup.jsx';
 import { BottomBar, ChosenName, Steps } from './components/Steps.jsx';
 import { OpenWindow, Text } from './components/Text.jsx';
 import { rulesOf } from './countries.js';
+import { isEmbedded, sendName } from './embed.js';
 import { UNCHANGED, chooseName } from './names.js';
 import { Texts, textsIn } from './texts.js';
 import { useNavigation } from './useNavigation.js';
@@ -52,7 +54,7 @@ export function App() {
 
   // The steps after the map belong to the place that was found when they were opened.
   const [steppedPlace, setSteppedPlace] = useState(null);
-  const last = !chosen ? 0 : chosen.name ? 2 : 1;
+  const last = !chosen ? 0 : chosen.name && !isEmbedded ? 2 : 1; // the host sets the node itself
   const step = steppedPlace === place ? Math.min(navigation.step, last) : 0;
   const goTo = next => {
     setSteppedPlace(place);
@@ -63,7 +65,7 @@ export function App() {
   return (
     <Texts value={t}>
       <OpenWindow value={navigation.open}>
-        <Header country={country} onOpen={navigation.open} />
+        {!isEmbedded && <Header country={country} onOpen={navigation.open} />}
         <main>
           <Steps step={step} last={last} onGo={goTo} />
           <div className="place" hidden={step !== 0}>
@@ -89,13 +91,18 @@ export function App() {
           )}
           {step === 2 && <Setup place={place} name={chosen.name} page={chosen.page} regions={chosen.regions} isExact={isExact} onExact={setExact} />}
           {step < 2 && (
-            <BottomBar copy={step === 1 ? chosen.name : null} onContinue={last > step ? () => goTo(step + 1) : null}>
+            <BottomBar
+              copy={step === 1 ? chosen.name : null}
+              onUse={isEmbedded ? () => sendName(chosen.name, place.point) : null}
+              onContinue={last > step ? () => goTo(step + 1) : null}
+            >
               {step === 0 ? <Status search={search} /> : <ChosenName chosen={chosen} analyzer={place.rules.analyzer} />}
             </BottomBar>
           )}
         </main>
         {shownWindow === 'settings' && <Settings settings={{ ...settings, setCountry: changeCountry }} onClose={closeWindow} />}
         {(shownWindow === 'about' || shownWindow === 'add') && <About isAdding={shownWindow === 'add'} onClose={closeWindow} />}
+        {shownWindow === 'embed' && <Embed country={country} onClose={closeWindow} />}
       </OpenWindow>
     </Texts>
   );
