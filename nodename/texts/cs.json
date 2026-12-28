@@ -11,22 +11,21 @@
   "privacy": "Zadaná poloha se odesílá službám Nominatim a Overpass, u kopců i Terrain Tiles.",
   "close": "Zavřít",
   "copy": "Kopírovat",
-  "copyText": "Zkopírovat text",
   "copied": "Zkopírováno",
   "notCopied": "Kopírování není povoleno",
   "use": "Použít jméno",
   "usage": {
     "checking": "Ověřuje se, zda je volné",
-    "unknown": "Je volné?",
-    "free": "Volné",
-    "taken": "Už se používá",
-    "help": "Ověřit v analyzeru, zda jméno už někdo nemá"
+    "unknown": "Nelze ověřit, zda je volné",
+    "free": "Jméno je volné",
+    "taken": "Jméno už se používá"
   },
   "continue": "Pokračovat",
   "step": {
     "place": "Místo",
     "name": "Jméno",
-    "commands": "Příkazy"
+    "commands": "Příkazy",
+    "wiki": "Wiki"
   },
   "settings": {
     "title": "Nastavení",
@@ -105,7 +104,8 @@
     "higher": "Kopec {name} je o {height} m výše, proto není v nabídce.",
     "unsure": "Návrhy jsou zde méně jisté. Pokud se tam používá jiný název, lze ho zadat v ruční úpravě.",
     "noNearby": "Místa v okolí se nepodařilo načíst.",
-    "noUnique": "Jedinečnost jména v oblasti se nepodařilo ověřit."
+    "noUnique": "Jedinečnost jména v oblasti se nepodařilo ověřit.",
+    "taken": "Už se používá"
   },
   "origin": {
     "peak": "kopec",
@@ -215,5 +215,14 @@
         "Názvy jsou z OpenStreetMap, výšky z [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)."
       ]
     }
+  },
+  "wiki": {
+    "next": "Zbývá stránka repeateru na wiki.",
+    "title": "Stránka repeateru na wiki",
+    "account": "Pro založení je nutné být na wiki přihlášený. Účet vytvoří správci [na požádání]({account}).",
+    "fields": "Prázdná pole se na stránce vynechají, vše lze později upravit.",
+    "open": "Otevřít v editoru wiki",
+    "saved": "Stránka vznikne až uložením na wiki. Pokud už existuje, její text se nahradí.",
+    "example": "Příklad stránky"
   }
 }

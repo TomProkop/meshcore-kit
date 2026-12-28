@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { About } from './components/About.jsx';
-import { Button } from './components/Button.jsx';
+import { Button, CopyButton } from './components/Button.jsx';
 import { ChosenName } from './components/ChosenName.jsx';
 import { Embed } from './components/Embed.jsx';
 import { Header } from './components/Header.jsx';
@@ -12,6 +12,7 @@ import { Settings } from './components/Settings.jsx';
 import { Setup } from './components/Setup.jsx';
 import { BottomBar, Steps } from './components/Steps.jsx';
 import { OpenWindow, Text } from './components/Text.jsx';
+import { WikiForm } from './components/WikiForm.jsx';
 import { rulesOf } from './countries.js';
 import { givenKind, isEmbedded, sendName } from './embed.js';
 import { UNCHANGED, chooseName } from './names.js';
@@ -20,6 +21,7 @@ import { Texts, textsIn } from './texts.js';
 import { useNavigation } from './useNavigation.js';
 import { useSearch } from './useSearch.js';
 import { useSettings } from './useSettings.js';
+import { wikiPage } from './wiki.js';
 
 export function App() {
   const settings = useSettings();
@@ -73,12 +75,15 @@ export function App() {
 
   // The steps after the map belong to the place that was found when they were opened.
   const [steppedPlace, setSteppedPlace] = useState(null);
-  const last = !chosen ? 0 : (usableName || chosen.keepsName) && !isEmbedded ? 2 : 1; // the host sets the node itself
+  const wiki = kind === 'repeater' && !chosen?.keepsName ? place?.rules.wiki : null;
+  const steps = ['place', 'name', !isEmbedded && 'commands', !isEmbedded && wiki && 'wiki'].filter(Boolean); // a host sets the node itself
+  const last = !chosen ? 0 : usableName || chosen.keepsName ? steps.length - 1 : 1;
   const step = steppedPlace === place ? Math.min(navigation.step, last) : 0;
   const goTo = next => {
     setSteppedPlace(place);
     navigation.goTo(next, step);
   };
+  const goOn = { disabled: last <= step, onClick: () => goTo(step + 1) };
   const showNearest = () => {
     search.show(place.point, 1.1 * nearest.at(-1).distance);
     goTo(0);
@@ -93,7 +98,7 @@ export function App() {
       <OpenWindow value={navigation.open}>
         {!isEmbedded && <Header country={country} onOpen={navigation.open} />}
         <main>
-          <Steps step={step} last={last} onGo={goTo} />
+          <Steps names={steps} step={step} last={last} onGo={goTo} />
           {step < 2 && <h2 className="unseen">{t(step ? 'step.name' : 'step.place')}</h2>}
           <div className="place" hidden={step !== 0}>
             <p><Text>{t('summary')}</Text></p>
@@ -102,7 +107,7 @@ export function App() {
           <Map
             center={center} view={search.view} point={search.point}
             places={chosen?.choices ?? NONE} label={step === 1 ? chosen.label : ''} repeaters={step === 0 ? nearest : NONE}
-            isHidden={step === 2} onPick={search.pick}
+            isHidden={step > 1} onPick={search.pick}
             onEnlarge={step === 1 ? () => goTo(0) : null}
           >
             <Button icon="target" onClick={search.locate}>{t('search.here')}</Button>
@@ -117,14 +122,31 @@ export function App() {
             />
           )}
           {step === 1 && kind === 'repeater' && nearest.length > 0 && <Nearest repeaters={nearest} onShow={showNearest} />}
-          {step === 2 && <Setup place={place} chosen={chosen} kind={kind} isExact={isExact} onExact={setExact} />}
-          {step < 2 && (
-            <BottomBar
-              copy={step === 1 ? usableName : null}
-              onUse={isEmbedded ? () => sendName(usableName, kind, place.point) : null}
-              onContinue={last > step ? () => goTo(step + 1) : null}
-            >
-              {step === 0 ? <Status search={search} /> : <ChosenName chosen={chosen} analyzer={analyzer} onEdit={editName} />}
+          {step === 2 && <Setup place={place} chosen={chosen} isExact={isExact} onExact={setExact} />}
+          {step === 3 && <WikiForm wiki={wiki} chosen={chosen} filled={current.filled} onFill={filled => change({ filled })} />}
+          {step === 0 && (
+            <BottomBar info={<Status search={search} />}>
+              <Button isMain {...goOn}>{t('continue')}</Button>
+            </BottomBar>
+          )}
+          {step === 1 && (
+            <BottomBar info={<ChosenName chosen={chosen} analyzer={analyzer} onEdit={editName} />}>
+              {isEmbedded ? <Button isMain disabled={!usableName} onClick={() => sendName(usableName, kind, place.point)}>{t('use')}</Button> : (
+                <>
+                  <CopyButton isMain text={usableName} disabled={!usableName}>{t('copy')}</CopyButton>
+                  <Button {...goOn}>{t('continue')}</Button>
+                </>
+              )}
+            </BottomBar>
+          )}
+          {step === 2 && wiki && (
+            <BottomBar info={<p>{t('wiki.next')}</p>}>
+              <Button isMain {...goOn}>{t('continue')}</Button>
+            </BottomBar>
+          )}
+          {step === 3 && (
+            <BottomBar info={<p className="note">{t('wiki.saved')}</p>}>
+              <Button isMain icon="external" href={wikiPage(wiki, chosen, current.filled).url}>{t('wiki.open')}</Button>
             </BottomBar>
           )}
         </main>

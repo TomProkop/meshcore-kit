@@ -11,22 +11,21 @@
   "privacy": "The position is sent to Nominatim and Overpass, near hills also to Terrain Tiles.",
   "close": "Close",
   "copy": "Copy",
-  "copyText": "Copy the text",
   "copied": "Copied",
   "notCopied": "Copying is not allowed",
   "use": "Use this name",
   "usage": {
     "checking": "Checking if it is free",
-    "unknown": "Is it free?",
-    "free": "Free",
-    "taken": "In use",
-    "help": "Check in the analyzer whether somebody has the name"
+    "unknown": "Not known if it is free",
+    "free": "The name is free",
+    "taken": "The name is in use"
   },
   "continue": "Continue",
   "step": {
     "place": "Place",
     "name": "Name",
-    "commands": "Commands"
+    "commands": "Commands",
+    "wiki": "Wiki"
   },
   "settings": {
     "title": "Settings",
@@ -105,7 +104,8 @@
     "higher": "{name} is {height} m higher, so it is not offered.",
     "unsure": "The suggestions here are less certain. If people there use another name, enter it in the manual edit.",
     "noNearby": "Nearby places could not be loaded.",
-    "noUnique": "Could not verify that the name is unique in the area."
+    "noUnique": "Could not verify that the name is unique in the area.",
+    "taken": "In use"
   },
   "origin": {
     "peak": "hill",
@@ -215,5 +215,14 @@
         "Names come from OpenStreetMap, heights from [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)."
       ]
     }
+  },
+  "wiki": {
+    "next": "The page on the wiki is left.",
+    "title": "Page of the repeater on the wiki",
+    "account": "You need to be logged in to the wiki. An account is created by its administrators [on request]({account}).",
+    "fields": "Empty fields are left out, everything can be changed later.",
+    "open": "Open in the wiki editor",
+    "saved": "The page is created when it is saved on the wiki. If it exists, its text will be replaced.",
+    "example": "Example of a page"
   }
 }

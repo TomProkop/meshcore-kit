@@ -8,31 +8,26 @@ export function ChosenName({ chosen: { name, parts, use, keepsName }, analyzer, 
   const t = useTexts();
   if (!name) return <p className="title">{t(keepsName ? 'result.kept' : 'result.unchosen')}</p>;
   return (
-    <div className="name">
-      <output>{parts.map(({ type, text }, i) => <Fragment key={i}>{i > 0 && '-'}<span data-part={type}>{text}</span></Fragment>)}</output>
-      <div className="about">
-        {use !== 'taken' && (
-          <ul className="parts">
-            {parts.map(({ type, text, meaning }, i) => <li key={i} data-part={type}>{meaning || text}</li>)}
-          </ul>
-        )}
-        {analyzer && <Use of={name} use={use} analyzer={analyzer} />}
-        {use === 'taken' && <Button onClick={onEdit}>{t('result.edit')}</Button>}
+    <div className="chosen-name">
+      <div className="name">
+        <output>{parts.map(({ type, text }, i) => <Fragment key={i}>{i > 0 && '-'}<span data-part={type}>{text}</span></Fragment>)}</output>
       </div>
+      <Button onClick={onEdit}>{t('result.edit')}</Button>
+      {analyzer && <Usage of={name} use={use} analyzer={analyzer} />}
+      <ul className="parts">
+        {parts.map(({ type, text, meaning }, i) => <li key={i} data-part={type}>{meaning || text}</li>)}
+      </ul>
     </div>
   );
 }
 
 // Whether somebody has the name. The analyzer shows who, or that nobody has.
-function Use({ of: name, use, analyzer }) {
+function Usage({ of: name, use, analyzer }) {
   const t = useTexts();
   return (
-    <span className="use" data-use={use} role="status">
-      {use === 'checking' ? t('usage.checking') : (
-        <a href={`${analyzer}/#/nodes?search=${encodeURIComponent(name)}`} target="_blank" rel="noopener" title={t('usage.help')}>
-          {t(`usage.${use}`)}<Icon name="external" />
-        </a>
-      )}
-    </span>
+    <p className="usage" data-use={use}>
+      <span role="status">{t(`usage.${use}`)}</span>{' '}
+      <a href={`${analyzer}/#/nodes?search=${encodeURIComponent(name)}`} target="_blank" rel="noopener">Analyzer<Icon name="external" /></a>
+    </p>
   );
 }

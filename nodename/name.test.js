@@ -566,7 +566,7 @@ test('countries', () => {
     assert.match(file, /^[a-z]{2}\.json$/);
     const {
       status, checked, source, center, lang, example, area, areas = {}, town, roomTown, townLength, townCut, townDrop = [], townShort = {}, towns = {}, replace = {}, replaceIfLong = {}, localLanguage, sides, words = {}, overrides = {},
-      analyzer, guides = {}, regions = [], steps = [], ...rest
+      analyzer, guides = {}, regions = [], steps = [], wiki, ...rest
     } = read(path.parse(file).name);
     assert.deepEqual(rest, {}, file);
     assert.equal(Boolean(example), own.includes(path.parse(file).name), file);
@@ -586,11 +586,13 @@ test('countries', () => {
     if (sides) checkSides(sides, file);
     for (const word of Object.values(replaceIfLong)) assert.match(word, /^\p{Lu}\p{L}{1,5}$/u, file);
     for (const region of regions) assert.match(region, /^[a-z0-9-]*(\{area\})?( [a-z0-9-]+)?$/, file);
-    for (const { title, kind, isOpen, text, template = [], links = [], ...rest } of steps) {
-      assert.deepEqual(rest, {}, file);
-      assert.ok(title.en && text.en, file);
-      assert.match(String(kind), /^(undefined|repeater|room)$/, file);
-      for (const [, key] of JSON.stringify([text, template, links]).matchAll(/\{(\w+)\}/g)) assert.match(key, /^(name|page|where|regions|date)$/, file);
+    if (wiki) {
+      const { text, account, example, fields, template, url, ...more } = wiki;
+      assert.deepEqual(more, {}, file);
+      const known = ['name', 'page', 'regions', 'date', 'where', ...fields.map(field => field.id)];
+      for (const [, key] of [text.en, ...template].join().matchAll(/\{(\w+)\}/g)) assert.ok(known.includes(key), `${file}: ${key}`);
+      for (const link of [account, example, url]) assert.match(link, /^https:\/\//, file);
+      assert.ok(url.includes('{page}') && url.includes('{text}'), file);
     }
     const links = steps.flatMap(step => step.links ?? []).map(link => link.url);
     for (const url of [source, analyzer, ...Object.values(guides), ...links].filter(Boolean)) assert.match(url, /^https:\/\//, file);

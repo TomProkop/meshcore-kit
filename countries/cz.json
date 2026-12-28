@@ -60,56 +60,37 @@
     "CZ-72": "ZLK",
     "CZ-80": "MSK"
   },
-  "steps": [
-    {
-      "title": {
-        "cs": "Stránka repeateru na wiki",
-        "en": "Page of the repeater on the wiki"
-      },
-      "kind": "repeater",
-      "isOpen": true,
-      "text": {
-        "cs": [
-          "Na stránce ostatní najdou, kdo se o repeater stará, na čem běží a co pokrývá. Fotky a údaje z ní ukazuje i [mapa.meshcore.cz](https://mapa.meshcore.cz).",
-          "Druhý den po založení začne fungovat adresa `{page}.meshcore.cz`, která zůstane stejná i po přejmenování repeateru. Do jména ji není potřeba psát, `.meshcore.cz` zabere 12 z 23 znaků.",
-          "Text níže má vyplněné jméno, místo a regiony. Na nové stránce se vloží místo šablony a doplní se zbytek. Účet na wiki zakládají [správci na požádání](https://meshcore.cz/komunita:prispivani)."
-        ],
-        "en": [
-          "The page tells others who takes care of the repeater, what it runs on and what it covers. Its photos and details are also shown on [mapa.meshcore.cz](https://mapa.meshcore.cz).",
-          "The address `{page}.meshcore.cz` starts to work the day after the page is created and stays the same when the repeater is renamed. It does not need to be in the name, `.meshcore.cz` takes 12 of 23 characters.",
-          "The text below has the name, place and regions filled in. Paste it into the new page instead of the template and complete the rest. An account on the wiki is created [by its administrators on request](https://meshcore.cz/komunita:prispivani)."
-        ]
-      },
-      "template": [
-        "====== {page}.meshcore.cz ======",
-        "",
-        "//Ověřeno {date} na firmwaru v1.xx, přezdívka.//",
-        "",
-        "^ Jméno v síti | ''{name}'' |",
-        "^ Místo | {where} |",
-        "^ Region | {regions} |",
-        "^ Stav | |",
-        "^ Správce | |",
-        "^ Zařízení | |",
-        "^ Anténa | |",
-        "^ Napájení | |",
-        "^ Firmware | |",
-        "",
-        "===== Co pokrývá =====",
-        ""
-      ],
-      "links": [
-        {
-          "cs": "Založit stránku",
-          "en": "Create the page",
-          "url": "https://meshcore.cz/doku.php?id=repeatery:{page}&do=edit"
-        },
-        {
-          "cs": "Příklad",
-          "en": "Example",
-          "url": "https://meshcore.cz/repeatery:pramama"
-        }
-      ]
-    }
-  ]
+  "wiki": {
+    "text": {
+      "cs": "Na stránce ostatní najdou, kdo se o repeater stará, na čem běží a co pokrývá. Údaje a fotky z ní ukazuje i [mapa.meshcore.cz](https://mapa.meshcore.cz). Druhý den po založení začne fungovat adresa `{page}.meshcore.cz`, která zůstane i po přejmenování repeateru, do jména ji proto není potřeba psát.",
+      "en": "The page tells others who takes care of the repeater, what it runs on and what it covers. Its details and photos are also shown on [mapa.meshcore.cz](https://mapa.meshcore.cz). The address `{page}.meshcore.cz` starts to work the day after the page is created and stays when the repeater is renamed, so it does not need to be in the name."
+    },
+    "account": "https://meshcore.cz/komunita:prispivani",
+    "example": "https://meshcore.cz/repeatery:pramama",
+    "fields": [
+      { "id": "where", "cs": "Místo", "en": "Place" },
+      { "id": "admin", "cs": "Správce", "en": "Operator", "example": "přezdívka" },
+      { "id": "status", "cs": "Stav", "en": "Status", "example": "v provozu" },
+      { "id": "device", "cs": "Zařízení", "en": "Device", "example": "Heltec V3" },
+      { "id": "antenna", "cs": "Anténa a výkon", "en": "Antenna and power", "example": "5 dBi, 22 dBm" },
+      { "id": "power", "cs": "Napájení", "en": "Power supply", "example": "solár a 4× 18650" },
+      { "id": "firmware", "cs": "Firmware", "en": "Firmware", "example": "v1.19.0" },
+      { "id": "coverage", "cs": "Co pokrývá", "en": "Coverage", "example": "obce a směry" }
+    ],
+    "template": [
+      "====== {page}.meshcore.cz ======\n",
+      "//Ověřeno {date} na firmwaru {firmware}, {admin}.//\n",
+      "^ Jméno v síti | ''{name}'' |",
+      "^ Místo | {where} |",
+      "^ Region | {regions} |",
+      "^ Stav | {status} |",
+      "^ Správce | {admin} |",
+      "^ Zařízení | {device} |",
+      "^ Anténa | {antenna} |",
+      "^ Napájení | {power} |",
+      "^ Firmware | ''{firmware}'' |",
+      "\n===== Co pokrývá =====\n\n{coverage}"
+    ],
+    "url": "https://meshcore.cz/doku.php?id=repeatery:{page}&do=edit&wikitext={text}"
+  }
 }

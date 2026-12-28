@@ -8,7 +8,7 @@ export function Choices({ head, choices, keepsName, onChoose, onKeep }) {
       <legend>{t('choices.label')} <small>{t('choices.head')} <code>{head}</code></small></legend>
       {choices.map(choice => (
         <Choice key={choice.label} isChosen={choice.isChosen} onChoose={() => onChoose(choice)} note={choice.origin} distance={choice.distance}>
-          <code>{choice.label}</code>{choice.isTaken && <> <span className="badge">{t('usage.taken')}</span></>}
+          <code>{choice.label}</code>{choice.isTaken && <> <span className="badge">{t('choices.taken')}</span></>}
         </Choice>
       ))}
       {onKeep && <Choice isChosen={keepsName} onChoose={onKeep} note={t('choices.keepHelp')}>{t('choices.keep')}</Choice>}
