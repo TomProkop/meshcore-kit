@@ -6,7 +6,7 @@ A proposal. MeshCore has `set owner.info` for a text about the operator, from fi
 set owner.info Nickname|t.me/nickname|name@example.org
 ```
 
-1. The first part is a nickname or callsign, the others are contacts. At least one contact is needed.
+1. The first part is a nickname or callsign, the others are contacts. A name alone is better than nothing, but there should be at least one contact.
 2. Each contact is a part of its own. Parts are separated by `|`, the firmware shows each on its own line.
 3. The text alone tells which service a contact belongs to. It is an e-mail, a link without `https://` such as `t.me/nickname`, or the service and a name such as `Discord: nickname`, `Signal: nickname.12` or `Matrix: @nickname:example.org`. `@nickname` could be any of them. No service is preferred.
 4. All of it fits in 119 bytes. The firmware cuts the rest without a warning, a letter with an accent takes two.

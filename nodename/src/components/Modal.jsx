@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { useTexts } from '../texts.js';
 import { Button } from './Button.jsx';
 
@@ -7,7 +7,8 @@ import { Button } from './Button.jsx';
 export function Modal({ title, isWide, onClose, children }) {
   const t = useTexts();
   const dialog = useRef(null);
-  useEffect(() => {
+  // The layout effect ends before the window is gone, so the browser returns the focus.
+  useLayoutEffect(() => {
     const element = dialog.current;
     element.showModal();
     element.focus(); // not the first field, it would look as if it was being changed

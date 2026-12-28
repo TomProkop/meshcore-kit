@@ -2,6 +2,8 @@
 
 // The fields are the same everywhere, a country chooses some of them. Labels are in the texts.
 export const PROFILE_FIELDS = ['where', 'status', 'device', 'antenna', 'power', 'firmware', 'coverage'];
+// The rest describes the repeater, it stays when somebody chooses another place for it.
+export const PLACE_FIELDS = ['where', 'coverage'];
 
 // Known from the name and the place, the rest somebody writes into the form.
 export function knownValues({ name, page, where, area, regions }, { lat, lon }, owner) {

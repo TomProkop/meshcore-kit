@@ -29,7 +29,7 @@ export function Search({ onFind }) {
 // What the page is waiting for, why it failed or what it has found.
 export function Status({ search }) {
   const t = useTexts();
-  const { step, error, place } = search;
+  const { step, error, place, isTown } = search;
   if (error) return <p role="alert">{t(`error.${error}`)}</p>;
   if (step) return <div className="loading" role="status">{t(`loading.${step}`, { radius: RADIUS })}<progress /></div>;
   if (!place) return <p className="note"><Text>{t('privacy')}</Text></p>;
@@ -39,6 +39,7 @@ export function Status({ search }) {
     <div role="status">
       <p className="title line">{where}</p>
       {around.length > 0 && <p className="note line">{around.join(' · ')}</p>}
+      {isTown && <p className="note">{t('search.exact')}</p>}
     </div>
   );
 }

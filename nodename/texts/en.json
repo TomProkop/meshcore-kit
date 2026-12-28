@@ -58,7 +58,8 @@
     "example": "Bristol or 51.4545, -2.5879",
     "find": "Find",
     "here": "My location",
-    "map": "Back to the map"
+    "map": "Back to the map",
+    "exact": "Tap the map to set the exact place."
   },
   "map": {
     "spots": "places for the name",
@@ -85,8 +86,8 @@
     "unchosen": "No name chosen yet",
     "kept": "The current name stays",
     "edit": "Edit",
-    "cut": "It does not fit, a shorter one is better.",
-    "cutTown": "It does not fit, a shorter one is better or one without the town.",
+    "cut": "The name is shortened, all of it does not fit. A shorter one is better.",
+    "cutTown": "The name is shortened, all of it does not fit. A shorter one is better or one without the town.",
     "room": "Name of the room",
     "roomTown": "Include in the name: {town}",
     "example": "This country uses a different format, for example `{example}`. [Description]({source})",
@@ -147,11 +148,10 @@
     "service": "Service",
     "confirm": "Add",
     "result": "The command will have",
-    "invalid": "This is not valid yet.",
+    "invalid": "It should look like {example}.",
     "length": "{length} of {max} bytes used.",
-    "noContact": "The command needs a contact too.",
     "long": "This does not fit in 119 bytes, the repeater would cut it.",
-    "left": "The contact is not complete, the commands will be without it."
+    "left": "The contact is too long, the commands will be without it."
   },
   "services": {
     "email": {
@@ -228,7 +228,8 @@
         "label": "Coverage",
         "example": "towns and directions"
       }
-    }
+    },
+    "name": "Current name of the repeater"
   },
   "commands": {
     "title": "Setup commands",

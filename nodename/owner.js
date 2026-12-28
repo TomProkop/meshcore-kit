@@ -27,11 +27,10 @@ export const SERVICES = {
 export const readContact = (service, text) => SERVICES[service](text.trim());
 
 // "Parts" are "name" and "contact" in the order of the country, "contacts" are already read.
-// Without a contact there is no text, a name alone does not help anybody to reach them.
 export function ownerInfo(parts, { name: written = '', contacts = [] }) {
   const name = written.replace(/\s*\|\s*/g, ' ').trim();
   const text = parts.flatMap(part => part === 'name' ? name || [] : contacts).join('|');
   const length = new TextEncoder().encode(text).length;
-  const problem = name && !contacts.length ? 'noContact' : length > MAX_OWNER_BYTES ? 'long' : null;
-  return { text: contacts.length && !problem ? text : '', length, name, contacts, problem };
+  const isLong = length > MAX_OWNER_BYTES;
+  return { text: isLong ? '' : text, length, name, contacts, isLong };
 }

@@ -3,6 +3,8 @@ import { RADIUS } from '../landmarks.js';
 import { parsePosition } from '../name.js';
 import { explore, findPlace } from './search.js';
 
+const TWO_NUMBERS = /^\s*-?\d+(\.\d+)?\s*[,;]\s*-?\d+(\.\d+)?\s*$/; // not a place, a position out of range
+
 // One search at a time, a newer one stops the older one. "View" is where the map
 // should go, "point" where the pin is.
 export function useSearch({ country, onCountry }) {
@@ -13,7 +15,7 @@ export function useSearch({ country, onCountry }) {
     running.current.abort();
     const { signal } = running.current = new AbortController();
     const update = changes => signal.aborted || setState(state => ({ ...state, ...changes }));
-    update({ step, error: null, place: null });
+    update({ step, error: null, place: null, isTown: false });
     try {
       await work({ signal, update });
     } catch (err) {
@@ -37,10 +39,11 @@ export function useSearch({ country, onCountry }) {
       return goTo(point, search);
     }),
     find: text => run('place', async search => {
-      const point = parsePosition(text) ?? await findPlace(text, country);
+      const point = parsePosition(text) ?? (TWO_NUMBERS.test(text) ? null : await findPlace(text, country));
       search.signal.throwIfAborted();
+      const isTown = point && !parsePosition(text);
       if (!point) return search.update({ step: null, error: 'failed' });
-      search.update({ view: around(point) });
+      search.update({ view: around(point), isTown });
       return goTo(point, search);
     }),
     locate: () => run('here', async search => {

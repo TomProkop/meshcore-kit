@@ -7,7 +7,7 @@ import { Link, Text } from './Text.jsx';
 // Commands for the node, where to enter them and what else to do in the country.
 // Without a name the node keeps the one it has.
 // "Owner" is the text about the operator, if there is any.
-export function Setup({ place, chosen, isExact, owner }) {
+export function Setup({ place, chosen, isRepeater, isExact, owner }) {
   const t = useTexts();
   const { name, regions } = chosen;
   const { point, shifted, rules: { guides = {}, steps = [] } } = place;
@@ -26,8 +26,8 @@ export function Setup({ place, chosen, isExact, owner }) {
       {regions.length > 0 && <p className="note"><Text>{t('commands.regions')}</Text></p>}
       <Disclosure isOpen title={t('commands.where')}>
         <p><Text>{t('commands.how')}</Text></p>
-        {guides.flasher && <p><Text>{t('commands.flasher', { url: guides.flasher })}</Text></p>}
-        {guides.repeater && <p><Link href={guides.repeater}>{t('commands.guide')}</Link></p>}
+        {isRepeater && guides.flasher && <p><Text>{t('commands.flasher', { url: guides.flasher })}</Text></p>}
+        {isRepeater && guides.repeater && <p><Link href={guides.repeater}>{t('commands.guide')}</Link></p>}
       </Disclosure>
       {steps.map(step => <Further key={t.pick(step.title)} step={step} />)}
     </div>

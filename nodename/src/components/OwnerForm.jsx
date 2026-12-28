@@ -23,8 +23,8 @@ export function OwnerForm({ owner, filled, onFill, onAdd }) {
         </ul>
       )}
       <Button icon="add" className="wide" onClick={onAdd}>{t('owner.add')}</Button>
-      {owner.problem && <p className="problem">{t(`owner.${owner.problem}`)}</p>}
-      {contacts.length > 0 && <p className="note">{t('owner.length', { length: owner.length, max: MAX_OWNER_BYTES })}</p>}
+      {owner.isLong && <p className="problem">{t('owner.long')}</p>}
+      {owner.length > 0 && <p className="note">{t('owner.length', { length: owner.length, max: MAX_OWNER_BYTES })}</p>}
     </section>
   );
 }

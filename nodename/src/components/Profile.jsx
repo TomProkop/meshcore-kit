@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { pageName } from '../../name.js';
 import { ownerInfo } from '../../owner.js';
 import { knownValues } from '../profile.js';
 import { useTexts } from '../texts.js';
@@ -10,12 +11,17 @@ import { PageForm } from './PageForm.jsx';
 export function Profile({ place, chosen, isRepeater, isExact, onExact, contact, onContact, onAddContact, filled, onFill }) {
   const { point, shifted, rules } = place;
   const owner = ownerInfo(rules.owner, contact);
+  const current = filled.name?.trim() ?? ''; // of a repeater that keeps its name
   return (
     <div className="setup">
       <Position isExact={isExact} onExact={onExact} />
       {isRepeater && <OwnerForm owner={owner} filled={contact} onFill={onContact} onAdd={onAddContact} />}
-      {isRepeater && rules.profile && !chosen.keepsName && (
-        <PageForm profile={rules.profile} known={knownValues(chosen, isExact ? point : shifted, owner)} filled={filled} onFill={onFill} />
+      {isRepeater && rules.profile && (
+        <PageForm
+          profile={rules.profile} asksName={chosen.keepsName}
+          known={knownValues(chosen.keepsName ? { ...chosen, name: current, page: pageName(current, place.address.country_code, chosen.area?.code) } : chosen, isExact ? point : shifted, owner)}
+          filled={filled} onFill={onFill}
+        />
       )}
     </div>
   );

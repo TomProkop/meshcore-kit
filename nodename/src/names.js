@@ -13,8 +13,8 @@ export function placesToCheck(place) {
 // What somebody has done about the name: "edit" is the chosen or typed one, "room"
 // the own name of a room and "roomTown" if the town is in front of it, by the rules of
 // the country until somebody decides. A node with "keepsName" has a name already. Then a
-// typed code of the area, the number of offered names and the fields "filled" for the profile.
-export const UNCHANGED = { edit: null, keepsName: false, room: '', roomTown: null, areaCode: '', shown: 6, filled: {} };
+// typed code of the area and the number of offered names.
+export const UNCHANGED = { edit: null, keepsName: false, room: '', roomTown: null, areaCode: '', shown: 6 };
 
 // The town and what is around it, outside settlements only the latter.
 export function whereIs({ address, area }) {
@@ -56,7 +56,7 @@ export function chooseName(place, { kind, room, roomTown, edit, keepsName, areaC
     keepsName: !isRoom && keepsName,
     head: nameHead(address.country_code, area?.code),
     where: [whole.town, whole.detail !== whole.town && whole.detail].filter(Boolean).join(', '),
-    label: isNamed ? short : '',
+    label: name.slice(nameHead(address.country_code, area?.code).length),
     page: pageName(name, address.country_code, area?.code),
     area,
     typed,

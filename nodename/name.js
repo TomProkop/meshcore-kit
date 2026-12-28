@@ -578,7 +578,10 @@ const label = ({ place, suffix }) => [slug(place), levels(suffix)].filter(Boolea
 const nameHead = (country, area) => `${[country, levels(area ?? '')].filter(Boolean).join('-')}-`.toUpperCase();
 
 // A page on the web without the country and the area. Addresses with hyphens do not work everywhere.
-const pageName = (name, country, area) => name.slice(nameHead(country, area).length).replaceAll('-', '').toLowerCase();
+function pageName(name, country, area) {
+  const head = nameHead(country, area);
+  return slug(name.startsWith(head) ? name.slice(head.length) : name).replaceAll('-', '').toLowerCase();
+}
 
 function nodeName({ country, area, place, suffix = '' }) {
   const head = nameHead(country, area);

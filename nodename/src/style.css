@@ -242,6 +242,10 @@ progress { display: block; width: 100%; height: 4px; margin-top: .375rem }
   .bar img, .path tr > :nth-child(2) { display: none }
 }
 
+@media (max-width: 22rem) {
+  .bar h1 { font-size: .875rem }
+}
+
 @media (hover: hover) {
   .button:enabled:hover, .choices label:hover, .switch label:not(:has(:checked)):hover, .steps button:enabled:hover, .disclosure summary:hover { background: var(--shade) }
   .button.main:enabled:hover { background: var(--accent-dark) }

@@ -34,7 +34,7 @@ export function AddContact({ parts, filled, onFill, onClose }) {
           value={written} onChange={setWritten} maxLength={MAX_OWNER_BYTES} autoCapitalize="none" spellCheck={false}
           problem={isLong && t('owner.long')}
         />
-        <p className="note">{contact ? <>{t('owner.result')} <code>{contact}</code></> : written ? t('owner.invalid') : '\u00a0'}</p>
+        <p className="note">{contact ? <>{t('owner.result')} <code>{contact}</code></> : written ? t('owner.invalid', { example: t(`services.${service}.example`) }) : '\u00a0'}</p>
         <Button isMain type="submit" className="wide" disabled={!contact || isLong}>{t('owner.confirm')}</Button>
       </form>
     </Modal>

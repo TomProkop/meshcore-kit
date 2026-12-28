@@ -628,10 +628,10 @@ test('the contact of the operator', () => {
   const info = (filled, parts = ['name', 'contact']) => ownerInfo(parts, filled);
   assert.equal(info({ name: 'OK1ABC', contacts: ['t.me/somebody', 'me@example.org'] }).text, 'OK1ABC|t.me/somebody|me@example.org');
   assert.equal(info({ name: 'A | B', contacts: ['me@example.org'] }, ['contact', 'name']).text, 'me@example.org|A B');
-  assert.deepEqual([info({}), info({ name: 'Me' })].map(({ text, problem }) => [text, problem]), [['', null], ['', 'noContact']]);
+  assert.deepEqual([info({}).text, info({ name: 'Me' }).text], ['', 'Me']);
   const contacts = ['@example.org'.padStart(MAX_OWNER_BYTES - 3, 'x')];
   assert.equal(info({ name: 'ab', contacts }).length, MAX_OWNER_BYTES);
-  assert.deepEqual([info({ name: 'ab', contacts }).problem, info({ name: 'áb', contacts }).problem], [null, 'long']); // two bytes in UTF-8
+  assert.deepEqual([info({ name: 'ab', contacts }).isLong, info({ name: 'áb', contacts }).isLong, info({ name: 'áb', contacts }).text], [false, true, '']); // two bytes in UTF-8
 });
 
 test('nodes from an analyzer', () => {
@@ -676,6 +676,7 @@ test('slug', () => {
 
 test('a web page has neither the country nor the area nor hyphens', () => {
   assert.equal(pageName('CZ-VYS-Zdar-Nadrazi', 'cz', 'VYS'), 'zdarnadrazi');
+  assert.equal(pageName('Žďár 2', 'cz', 'VYS'), 'zdar2'); // a name of its own
   assert.equal(pageName('CZ-JMK-NadrzVranov', 'cz', 'JMK'), 'nadrzvranov');
   assert.equal(pageName('CZ-Brno-Spilberk2', 'cz', undefined), 'brnospilberk2');
 });

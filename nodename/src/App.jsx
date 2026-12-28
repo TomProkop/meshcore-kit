@@ -19,6 +19,7 @@ import { givenKind, isEmbedded, sendName } from './embed.js';
 import { ownerInfo } from '../owner.js';
 import { UNCHANGED, chooseName } from './names.js';
 import { nearestRepeaters, useNodes } from './nodes.js';
+import { PLACE_FIELDS } from './profile.js';
 import { Texts, textsIn } from './texts.js';
 import { useNavigation } from './useNavigation.js';
 import { useSearch } from './useSearch.js';
@@ -36,6 +37,10 @@ export function App() {
   const [kind, setKind] = useState(givenKind ?? 'repeater');
   const [isExact, setExact] = useState(true);
   const [contact, setContact] = useState({}); // of the operator, stays only in this page
+  const [filled, setFilled] = useState({}); // fields of the page about the repeater
+  useEffect(() => {
+    setFilled(filled => Object.fromEntries(Object.entries(filled).filter(([field]) => !PLACE_FIELDS.includes(field))));
+  }, [place]);
   // Changes of the name belong to one place, the next one starts without them.
   const [changes, setChanges] = useState(UNCHANGED);
   const current = changes.place === place ? changes : UNCHANGED;
@@ -139,10 +144,10 @@ export function App() {
           {step === 2 && (
             <Profile
               place={place} chosen={chosen} isRepeater={kind === 'repeater'} isExact={isExact} onExact={setExact}
-              contact={contact} onContact={setContact} onAddContact={() => navigation.open('contact')} filled={current.filled} onFill={filled => change({ filled })}
+              contact={contact} onContact={setContact} onAddContact={() => navigation.open('contact')} filled={filled} onFill={setFilled}
             />
           )}
-          {step === 3 && <Setup place={place} chosen={chosen} isExact={isExact} owner={owner?.text} />}
+          {step === 3 && <Setup place={place} chosen={chosen} isRepeater={kind === 'repeater'} isExact={isExact} owner={owner?.text} />}
           {step === 0 && (
             <BottomBar info={<Status search={search} />}>
               <Button isMain {...goOn}>{t('continue')}</Button>
@@ -159,7 +164,7 @@ export function App() {
             </BottomBar>
           )}
           {step === 2 && (
-            <BottomBar info={<p>{t(owner?.problem ? 'owner.left' : 'profile.optional')}</p>}>
+            <BottomBar info={<p>{t(owner?.isLong ? 'owner.left' : 'profile.optional')}</p>}>
               <Button isMain {...goOn}>{t('continue')}</Button>
             </BottomBar>
           )}

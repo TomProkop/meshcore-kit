@@ -58,7 +58,8 @@
     "example": "Jihlava nebo 49.3961, 15.5912",
     "find": "Najít",
     "here": "Moje poloha",
-    "map": "Zpět na mapu"
+    "map": "Zpět na mapu",
+    "exact": "Přesné místo se určí klepnutím do mapy."
   },
   "map": {
     "spots": "místa pro jméno",
@@ -85,8 +86,8 @@
     "unchosen": "Jméno zatím není zvoleno",
     "kept": "Současné jméno zůstane",
     "edit": "Upravit",
-    "cut": "Celé se nevejde, vhodnější je zadat kratší.",
-    "cutTown": "Celé se nevejde, vhodnější je zadat kratší nebo vynechat obec.",
+    "cut": "Jméno je zkrácené, celé se nevejde. Vhodnější je zadat kratší.",
+    "cutTown": "Jméno je zkrácené, celé se nevejde. Vhodnější je zadat kratší nebo vynechat obec.",
     "room": "Jméno místnosti",
     "roomTown": "Uvést ve jméně: {town}",
     "example": "V této zemi se používá jiný formát, například `{example}`. [Popis formátu]({source})",
@@ -147,11 +148,10 @@
     "service": "Služba",
     "confirm": "Přidat",
     "result": "V příkazu bude",
-    "invalid": "Zatím to není platný tvar.",
+    "invalid": "Očekává se tvar jako {example}.",
     "length": "Obsazeno {length} ze {max} bajtů.",
-    "noContact": "Do příkazu je potřeba i kontakt.",
     "long": "Údaje se nevejdou do 119 bajtů, repeater by je zkrátil.",
-    "left": "Kontakt není úplný, v příkazech zatím nebude."
+    "left": "Kontakt je příliš dlouhý, v příkazech nebude."
   },
   "services": {
     "email": {
@@ -228,7 +228,8 @@
         "label": "Co pokrývá",
         "example": "obce a směry"
       }
-    }
+    },
+    "name": "Současné jméno repeateru"
   },
   "commands": {
     "title": "Příkazy pro nastavení",
