@@ -51,6 +51,7 @@ export function useSearch({ country, onCountry }) {
       if (isRough) return search.update({ step: null, error: 'rough' });
       return goTo({ lat, lon }, search);
     }),
+    show: (point, radius) => setState(state => ({ ...state, view: around(point, radius) })),
     clear: () => {
       running.current.abort();
       setState({});

@@ -35,7 +35,7 @@ export const hasNode = (nodes, name) => nodes.some(node => plain(node.name) === 
 export function nearestRepeaters(nodes, point, count = 5) {
   return nodes
     .filter(({ role, name, lat, lon }) => role === 'repeater' && name && (lat || lon))
-    .map(({ public_key: key, name, lat, lon }) => ({ key, name, distance: metresBetween(point, { lat, lon }) }))
+    .map(({ public_key: key, name, lat, lon }) => ({ key, name, at: { lat, lon }, distance: metresBetween(point, { lat, lon }) }))
     .sort((a, b) => a.distance - b.distance)
     .slice(0, count);
 }

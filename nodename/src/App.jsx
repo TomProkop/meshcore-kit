@@ -37,12 +37,13 @@ export function App() {
 
   const analyzer = place?.rules.analyzer;
   const nodes = useNodes(analyzer);
-  const nearest = useMemo(() => nodes && place ? nearestRepeaters(nodes, place.point) : [], [nodes, place]);
+  const nearest = useMemo(() => nodes && place ? nearestRepeaters(nodes, place.point) : NONE, [nodes, place]);
   const { edit, room, roomTown, areaCode, shown } = current;
   const chosen = useMemo(
     () => place && !place.rules.example ? chooseName(place, { kind, room, roomTown, edit, areaCode, shown }, nodes, t) : null,
     [place, kind, room, roomTown, edit, areaCode, shown, nodes, t],
   );
+  const freeName = chosen && !chosen.isTaken ? chosen.name : ''; // two nodes with one name cannot be told apart
   const choose = ({ place, suffix }) => change({ edit: { place, suffix } });
 
   const navigation = useNavigation(settings.query);
@@ -58,11 +59,15 @@ export function App() {
 
   // The steps after the map belong to the place that was found when they were opened.
   const [steppedPlace, setSteppedPlace] = useState(null);
-  const last = !chosen ? 0 : chosen.name && !isEmbedded ? 2 : 1; // the host sets the node itself
+  const last = !chosen ? 0 : freeName && !isEmbedded ? 2 : 1; // the host sets the node itself
   const step = steppedPlace === place ? Math.min(navigation.step, last) : 0;
   const goTo = next => {
     setSteppedPlace(place);
     navigation.goTo(next, step);
+  };
+  const showNearest = () => {
+    search.show(place.point, 1.1 * nearest.at(-1).distance);
+    goTo(0);
   };
   // The forward button does not get further than the steps that are ready.
   useEffect(() => {
@@ -81,7 +86,7 @@ export function App() {
           </div>
           <Map
             center={center} view={search.view} point={search.point}
-            places={chosen?.choices ?? NONE} label={step === 1 ? chosen.label : ''}
+            places={chosen?.choices ?? NONE} label={step === 1 ? chosen.label : ''} repeaters={step === 0 ? nearest : NONE}
             isHidden={step === 2} onPick={search.pick}
             onEnlarge={step === 1 ? () => goTo(0) : null}
           >
@@ -93,14 +98,14 @@ export function App() {
               kind={kind} onKind={givenKind ? null : setKind}
               room={room} onRoom={room => change({ room })} onRoomTown={roomTown => change({ roomTown })}
               areaCode={areaCode} onAreaCode={areaCode => change({ areaCode })}
-              onChange={choose} onMore={() => change({ shown: shown + 20 })}
+              onNearest={showNearest} onChange={choose} onMore={() => change({ shown: shown + 20 })}
             />
           )}
           {step === 2 && <Setup place={place} name={chosen.name} page={chosen.page} regions={chosen.regions} isExact={isExact} onExact={setExact} />}
           {step < 2 && (
             <BottomBar
-              copy={step === 1 ? chosen.name : null}
-              onUse={isEmbedded ? () => sendName(chosen.name, kind, place.point) : null}
+              copy={step === 1 ? freeName : null}
+              onUse={isEmbedded ? () => sendName(freeName, kind, place.point) : null}
               onContinue={last > step ? () => goTo(step + 1) : null}
             >
               {step === 0 ? <Status search={search} /> : <ChosenName chosen={chosen} analyzer={analyzer} />}

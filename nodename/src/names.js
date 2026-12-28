@@ -61,10 +61,9 @@ export function chooseName(place, { kind, room, roomTown, edit, areaCode, shown 
     length: isNamed ? name.length : (slug(first) ? join(first, 'X') : join('X')).length - 1,
     parts: isNamed ? partsOf(name, { country: address.country, code: address.country_code, area, town: whole.town, detail, isTown: !isRoom && !whole.from?.name }) : [],
     isCut: isNamed && !name.endsWith(short),
-    choices: names.slice(0, shown).map(n => ({ ...describe({ ...n, isTaken: isTaken(join(n.place, n.suffix)) }, kindOf, t), label: label(n), isChosen: isNamed && label(n) === short, place: n.place, suffix: n.suffix })),
+    choices: names.slice(0, shown).map(n => ({ ...describe(n, kindOf, t), isTaken: isTaken(join(n.place, n.suffix)), label: label(n), isChosen: isNamed && label(n) === short, place: n.place, suffix: n.suffix })),
     more: Math.max(names.length - shown, 0),
     notes: isRoom ? [] : [
-      isNamed && isTaken(name) && t('choices.second'),
       hill && t('choices.higher', { name: hill.name, height: hill.below }),
       missing ? t(`choices.${missing}`) : names[0]?.cost > UNSURE && t('choices.unsure'),
     ].filter(Boolean),
@@ -86,7 +85,7 @@ function partsOf(name, { country, code, area, town, detail, isTown }) {
 }
 
 // "Harusův kopec, 741 m n. m." or "Nedvědice, obec"
-function describe({ from, detail, town, namesakes, isTaken }, kindOf, t) {
+function describe({ from, detail, town, namesakes }, kindOf, t) {
   const { type, elevation, distance, lat, lon } = from;
   const own = from.name ?? detail ?? town;
   // "U Červené lišky (U Srpů)" and "Moravský Krumlov (Pošta)", so that it is clear what the name comes from.
@@ -99,7 +98,6 @@ function describe({ from, detail, town, namesakes, isTaken }, kindOf, t) {
       kind,
       type === 'peak' && elevation && t('choices.height', { height: elevation }),
       namesakes && t('choices.repeats', { count: namesakes }),
-      isTaken && t('choices.taken'),
     ].filter(Boolean).join(', '),
     distance: distance ? `${distance} m` : distance === 0 ? t('choices.here') : '',
     at: lat ? { lat, lon } : null,

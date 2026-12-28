@@ -14,6 +14,9 @@ const PIN = L.divIcon({
   iconAnchor: [14, 35],
 });
 
+// The icon of a repeater on map.meshcore.io, MIT
+const TOWER = '<svg viewBox="0 0 512 512"><circle cx="256" cy="256" r="256"/><path fill-rule="evenodd" d="m196.7 284l15-15c-12.5-12.5-18.7-28.7-18.7-43.6 0-16.2 6.2-32.4 18.7-43.7l-15-14.9c-16.2 16.2-24.9 37.4-24.9 58.6 0 21.2 8.7 42.4 24.9 58.6zm147.1-147.1l-15 14.9c19.9 20 29.9 47.4 29.9 73.6 0 26.2-10 53.6-29.9 73.5l15 15c24.9-24.9 36.1-56.1 36.1-88.5 0-32.4-12.5-63.6-36.1-88.5zm-162 14.9l-15-14.9c-23.7 24.9-36.1 56.1-36.1 88.5 0 32.4 12.4 63.6 36.1 88.5l15-15c-20-19.9-29.9-47.3-29.9-73.5 0-26.2 9.9-53.6 29.9-73.6zm132 132.2c16.2-16.2 25-37.4 25-58.6-1.3-21.2-8.8-42.4-25-58.6l-14.9 14.9c12.5 12.5 18.7 28.7 18.7 43.7 0 16.2-6.2 32.4-18.7 43.6zm-27.4-58.6c0-17.2-14-31.1-31.2-31.1-17.2 0-31.1 13.9-31.1 31.1 0 9.5 4.2 17.7 10.8 23.5l-42 126.1h24.9l8.4-24.9h58.2l8.2 24.9h24.9l-42-126.1c6.6-5.8 10.9-14 10.9-23.5zm-52 99.7l20.8-62.3 20.8 62.3z"/></svg>';
+
 const positionOf = latlng => {
   const { lat, lng } = latlng.wrap();
   return { lat, lon: lng };
@@ -62,11 +65,21 @@ function zoomFor(map, point, places, margin, closest = 17) {
   return Math.max(fit(points), fit(points.slice(0, 4)) - 1);
 }
 
+// A point with a label, "sign" is HTML of what is in the middle.
+function spotMarker(at, title, className, sign, zIndexOffset) {
+  const html = document.createElement('div');
+  const middle = document.createElement('b');
+  middle.innerHTML = sign;
+  html.append(middle, Object.assign(document.createElement('span'), { textContent: title }));
+  // A click on a point moves the pin as anywhere else, it does not choose a name.
+  return L.marker(at, { icon: L.divIcon({ className, html, iconSize: [18, 18] }), zIndexOffset, riseOnHover: true, bubblingMouseEvents: true });
+}
+
 // "Center" is the country, "view" where to go, "point" the pin, "places" the
-// offered names and "label" the chosen one. Children are in the corner of the map.
+// offered names, "label" the chosen one and "repeaters" those nearby. Children are in the corner of the map.
 // With "onEnlarge" it is only a preview that leads back to the whole map, the
 // chosen point is marked there.
-export function Map({ center, view, point, places, label, isHidden, onPick, onEnlarge, children }) {
+export function Map({ center, view, point, places, repeaters, label, isHidden, onPick, onEnlarge, children }) {
   const t = useTexts();
   const container = useRef(null);
   const [layers, setLayers] = useState(null);
@@ -99,10 +112,11 @@ export function Map({ center, view, point, places, label, isHidden, onPick, onEn
     map.on('dblclick', () => clearTimeout(click));
 
     const spots = L.layerGroup().addTo(map);
-    map.on('moveend', () => arrange(map, spots.getLayers()));
+    const towers = L.layerGroup().addTo(map);
+    map.on('moveend', () => arrange(map, [...spots.getLayers(), ...towers.getLayers()]));
     const size = new ResizeObserver(() => map.invalidateSize());
     size.observe(container.current);
-    setLayers({ map, pin, corner: corner.getContainer(), places: spots });
+    setLayers({ map, pin, corner: corner.getContainer(), places: spots, repeaters: towers });
     return () => {
       clearTimeout(click);
       size.disconnect();
@@ -115,9 +129,15 @@ export function Map({ center, view, point, places, label, isHidden, onPick, onEn
     if (layers && !point) layers.map.setView([lat, lon], center ? 7 : 4);
   }, [layers, lat, lon, !point]);
 
+  // From the preview it waits until the whole map is back.
+  const isPreview = Boolean(onEnlarge);
+  const viewed = useRef(null);
   useEffect(() => {
-    if (layers && view) layers.map.fitBounds(L.latLng(view.point).toBounds(2 * view.radius));
-  }, [layers, view]);
+    if (!layers || !view || isPreview || viewed.current === view) return;
+    viewed.current = view;
+    layers.map.invalidateSize({ animate: false });
+    layers.map.fitBounds(L.latLng(view.point).toBounds(2 * view.radius));
+  }, [layers, view, isPreview]);
 
   useEffect(() => {
     if (!layers) return;
@@ -125,8 +145,6 @@ export function Map({ center, view, point, places, label, isHidden, onPick, onEn
     layers.pin.setLatLng(point).addTo(layers.map);
     layers.map.panInside(point, { padding: [80, 80] });
   }, [layers, point]);
-
-  const isPreview = Boolean(onEnlarge);
 
   // The map comes closer once for each place, then it is in the hands of the user.
   const fitted = useRef(null);
@@ -157,13 +175,15 @@ export function Map({ center, view, point, places, label, isHidden, onPick, onEn
     }
     // The chosen one goes first, so that its label finds a place.
     for (const { at, title, isMarked } of [...spots.values()].sort((a, b) => b.isMarked - a.isMarked)) {
-      const html = document.createElement('div');
-      html.append(document.createElement('b'), Object.assign(document.createElement('span'), { textContent: title }));
-      const icon = L.divIcon({ className: isMarked ? 'spot chosen' : 'spot', html, iconSize: [18, 18] });
-      // A click on a point moves the pin as anywhere else, it does not choose a name.
-      L.marker(at, { icon, zIndexOffset: isMarked ? -500 : -1000, riseOnHover: true, bubblingMouseEvents: true }).addTo(layers.places);
+      spotMarker(at, title, isMarked ? 'spot chosen' : 'spot', '', isMarked ? -500 : -1000).addTo(layers.places);
     }
   }, [layers, places, isPreview]);
+
+  useEffect(() => {
+    if (!layers) return;
+    layers.repeaters.clearLayers();
+    for (const { at, name } of repeaters) spotMarker(at, name, 'spot repeater', TOWER, -2000).addTo(layers.repeaters);
+  }, [layers, repeaters]);
 
   useEffect(() => {
     if (!layers || !label) return;
@@ -195,10 +215,11 @@ export function Map({ center, view, point, places, label, isHidden, onPick, onEn
     show(labelled ?? closest);
   }, [layers, isPreview, places, label]);
 
-  // The labels of the points avoid the one of the pin, so they go after it.
+  // The labels of the points avoid the one of the pin, so they go after it. Those
+  // of the repeaters get only the room that is left.
   useEffect(() => {
-    if (layers) arrange(layers.map, layers.places.getLayers());
-  }, [layers, places, label, isPreview, isHidden]);
+    if (layers) arrange(layers.map, [...layers.places.getLayers(), ...layers.repeaters.getLayers()]);
+  }, [layers, places, repeaters, label, isPreview, isHidden]);
 
   return (
     <div className={isPreview ? 'map preview' : 'map'} hidden={isHidden}>

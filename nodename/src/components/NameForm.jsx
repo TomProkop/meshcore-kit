@@ -7,7 +7,7 @@ import { Link } from './Text.jsx';
 
 // Everything that changes the name. A repeater is named after a place, a room has its own name.
 // Without "onKind" somebody else has decided which one it is.
-export function NameForm({ place, chosen, nearest, guides, kind, onKind, room, onRoom, onRoomTown, onChange, onMore, areaCode, onAreaCode }) {
+export function NameForm({ place, chosen, nearest, guides, kind, onKind, room, onRoom, onRoomTown, onNearest, onChange, onMore, areaCode, onAreaCode }) {
   const t = useTexts();
   const { name, typed, choices } = chosen;
   const areaField = !place.area && <Field label={t('edit.area')} value={areaCode} onChange={onAreaCode} maxLength={8} />;
@@ -29,6 +29,7 @@ export function NameForm({ place, chosen, nearest, guides, kind, onKind, room, o
           {areaField}
           <Field label={t('result.room')} value={room} onChange={onRoom} placeholder="Hackerspace" />
           <Length chosen={chosen} />
+          {chosen.isTaken && <p className="note">{t('result.second')}</p>}
           {chosen.room.town && <Checkbox label={t('result.roomTown', { town: chosen.room.town })} checked={chosen.room.hasTown} onChange={onRoomTown} />}
         </div>
       ) : (
@@ -42,8 +43,9 @@ export function NameForm({ place, chosen, nearest, guides, kind, onKind, room, o
             <Field label={t('edit.place')} value={typed.place} onChange={place => onChange({ ...typed, place })} />
             <Field label={t('edit.suffix')} value={typed.suffix} onChange={suffix => onChange({ ...typed, suffix })} maxLength={16} />
             <Length chosen={chosen} />
+            {chosen.isTaken && !choices.some(choice => choice.isChosen) && <p className="note">{t('result.second')}</p>}
           </Disclosure>
-          {nearest.length > 0 && <Disclosure title={t('nearest')}><Nearest repeaters={nearest} /></Disclosure>}
+          {nearest.length > 0 && <Disclosure isNeeded title={t('nearest.title')}><Nearest repeaters={nearest} onShow={onNearest} /></Disclosure>}
         </>
       )}
     </section>
@@ -64,13 +66,16 @@ function Length({ chosen: { length, isCut, room } }) {
   );
 }
 
-function Nearest({ repeaters }) {
-  const { lang } = useTexts();
-  const inKm = distance => (distance / 1000).toLocaleString(lang, { maximumFractionDigits: distance < 10000 ? 1 : 0 });
+function Nearest({ repeaters, onShow }) {
+  const t = useTexts();
+  const inKm = distance => (distance / 1000).toLocaleString(t.lang, { maximumFractionDigits: distance < 10000 ? 1 : 0 });
   return (
-    <ul className="nearest">
-      {repeaters.map(({ key, name, distance }) => <li key={key}><span>{name}</span><small>{inKm(distance)} km</small></li>)}
-    </ul>
+    <>
+      <ul className="nearest">
+        {repeaters.map(({ key, name, distance }) => <li key={key}><span>{name}</span><small>{inKm(distance)} km</small></li>)}
+      </ul>
+      <Button className="more" onClick={onShow}>{t('nearest.show')}</Button>
+    </>
   );
 }
 
@@ -82,7 +87,11 @@ function Choices({ choices, onChoose }) {
       {choices.map(choice => (
         <label key={choice.label}>
           <input type="radio" name="choice" value={choice.label} checked={choice.isChosen} onChange={() => onChoose(choice)} />
-          <span><code>{choice.label}</code><small>{choice.origin}</small></span>
+          <span>
+            <code>{choice.label}</code>{choice.isTaken && <> <span className="badge" data-state="taken">{t('result.taken')}</span></>}
+            <small>{choice.origin}</small>
+            {choice.isTaken && choice.isChosen && <small>{t('result.second')}</small>}
+          </span>
           <small>{choice.distance}</small>
         </label>
       ))}

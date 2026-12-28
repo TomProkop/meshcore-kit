@@ -4,7 +4,10 @@
   "description": "When repeaters are named after places, you can see which way a message went. The generator suggests a name for a MeshCore node from its position and prepares the setup commands.",
   "name": "Node name generator",
   "summary": "Suggests a name for a MeshCore repeater by its place, so that you can see which way a message went. [How it works](#about)",
-  "nearest": "Nearest repeaters",
+  "nearest": {
+    "title": "Nearest repeaters",
+    "show": "Show on the map"
+  },
   "privacy": "The position is sent to Nominatim and Overpass, near hills also to Terrain Tiles.",
   "close": "Close",
   "copy": "Copy",
@@ -67,6 +70,7 @@
     "check": "Is it free?",
     "free": "Free",
     "taken": "In use",
+    "second": "A node with this name is already in the network. Choose another place or add a number at the end in the manual edit.",
     "checkHelp": "Check in the analyzer whether somebody has the name",
     "cut": "It does not fit, a shorter one is better.",
     "cutTown": "It does not fit, a shorter one is better or one without the town.",
@@ -82,8 +86,6 @@
     "here": "at the position",
     "height": "{height} m a.s.l.",
     "repeats": "{count} more in the area",
-    "taken": "in use",
-    "second": "This name is already in the network. Another node in the same place has a number at the end.",
     "higher": "{name} is {height} m higher, so it is not offered.",
     "unsure": "The suggestions here are less certain. If people there use another name, enter it in the manual edit.",
     "noNearby": "Nearby places could not be loaded.",

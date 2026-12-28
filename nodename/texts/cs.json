@@ -4,7 +4,10 @@
   "description": "Když se repeatery jmenují podle místa, je z cesty zprávy poznat, kudy šla. Generátor navrhne jméno podle polohy a připraví příkazy pro nastavení.",
   "name": "Generátor jmen zařízení",
   "summary": "Navrhne jméno repeateru podle místa, aby bylo z cesty zprávy poznat, kudy šla. [Jak to funguje](#about)",
-  "nearest": "Nejbližší repeatery",
+  "nearest": {
+    "title": "Nejbližší repeatery",
+    "show": "Ukázat na mapě"
+  },
   "privacy": "Zadaná poloha se odesílá službám Nominatim a Overpass, u kopců i Terrain Tiles.",
   "close": "Zavřít",
   "copy": "Kopírovat",
@@ -67,6 +70,7 @@
     "check": "Je volné?",
     "free": "Volné",
     "taken": "Už se používá",
+    "second": "Zařízení s tímto jménem už v síti je. Vhodnější je jiné místo, nebo číslo na konci jména v ruční úpravě.",
     "checkHelp": "Ověřit v analyzeru, zda jméno už někdo nemá",
     "cut": "Celé se nevejde, vhodnější je zadat kratší.",
     "cutTown": "Celé se nevejde, vhodnější je zadat kratší nebo vynechat obec.",
@@ -82,8 +86,6 @@
     "here": "v místě",
     "height": "{height} m n. m.",
     "repeats": "v oblasti další {count}×",
-    "taken": "už se používá",
-    "second": "Toto jméno už v síti je. Další zařízení na stejném místě má na konci číslo.",
     "higher": "Kopec {name} je o {height} m výše, proto není v nabídce.",
     "unsure": "Návrhy jsou zde méně jisté. Pokud se tam používá jiný název, lze ho zadat v ruční úpravě.",
     "noNearby": "Místa v okolí se nepodařilo načíst.",

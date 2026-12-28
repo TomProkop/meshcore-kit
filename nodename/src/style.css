@@ -168,6 +168,10 @@ main { display: flex; flex: 1; flex-direction: column; padding: 0 1rem }
 .spot[data-side^=above-] span { top: auto; bottom: 100% }
 .spot[data-side^=below-] span { top: 100% }
 .spot[data-side] span, .spot:hover span, .spot:focus-visible span { opacity: 1 }
+.spot.repeater b { inset: 0; border: 0; background: none; box-shadow: none; rotate: none }
+.repeater svg { display: block; fill: #fff }
+.repeater circle { fill: #667b89 }
+.spot.repeater span { border-color: #667b89; color: #475a66; font-weight: 500 }
 .spot.chosen b { inset: 1px; background: var(--bar); box-shadow: 0 0 0 2px var(--accent) }
 .spot.chosen span { border-color: var(--accent); background: var(--accent); color: #fff }
 .loading { margin: 1rem 0; font-size: .875rem }
@@ -187,9 +191,10 @@ progress { display: block; width: 100%; height: 4px; margin-top: .375rem }
 .parts { display: flex; flex-wrap: wrap; gap: .125rem .75rem; align-items: center; align-content: start; min-height: 2.625rem; margin: .375rem 0 0; padding: 0; font-size: .8125rem; line-height: 1.25rem; list-style: none } /* two lines, the buttons stay in place */
 .parts [data-part]::before { display: inline-block; width: .625rem; height: .625rem; margin-right: .375rem; border-radius: 2px; background: var(--part); content: '' }
 .parts li:not([data-part]) { margin-left: auto }
-.check { position: relative; display: flex; flex: none; gap: .25rem; align-items: center; padding: 0 .5rem; border-radius: 1rem; background: #e9f0f9; color: var(--accent-dark); font-size: .8125rem; font-weight: 600; line-height: 1.25rem; text-decoration: none }
-.check[data-state=free] { background: #e6f3ea; color: #1d6a3d }
-.check[data-state=taken] { background: #fdeedd; color: #8f4400 }
+.badge { display: inline-block; padding: 0 .5rem; border-radius: 1rem; background: #e9f0f9; color: var(--accent-dark); font-size: .8125rem; font-weight: 600; line-height: 1.25rem; white-space: nowrap }
+.badge[data-state=free] { background: #e6f3ea; color: #1d6a3d }
+.badge[data-state=taken] { background: #fdeedd; color: #8f4400 }
+.check { position: relative; display: flex; flex: none; gap: .25rem; align-items: center; text-decoration: none }
 .check .icon { width: .75rem; height: .75rem; stroke-width: 1.75 }
 .check::after { position: absolute; inset: -.75rem -.5rem -.625rem; content: '' } /* large enough for a finger */
 .name output, .commands code { -webkit-user-select: all; user-select: all }
