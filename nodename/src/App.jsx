@@ -7,21 +7,21 @@ import { Header } from './components/Header.jsx';
 import { Map } from './components/Map.jsx';
 import { NameForm } from './components/NameForm.jsx';
 import { Nearest } from './components/Nearest.jsx';
+import { ProfileForm } from './components/ProfileForm.jsx';
 import { Search, Status } from './components/Search.jsx';
 import { Settings } from './components/Settings.jsx';
 import { Setup } from './components/Setup.jsx';
 import { BottomBar, Steps } from './components/Steps.jsx';
 import { OpenWindow, Text } from './components/Text.jsx';
-import { ProfileForm } from './components/ProfileForm.jsx';
 import { rulesOf } from './countries.js';
 import { givenKind, isEmbedded, sendName } from './embed.js';
 import { UNCHANGED, chooseName } from './names.js';
 import { nearestRepeaters, useNodes } from './nodes.js';
+import { knownValues } from './profile.js';
 import { Texts, textsIn } from './texts.js';
 import { useNavigation } from './useNavigation.js';
 import { useSearch } from './useSearch.js';
 import { useSettings } from './useSettings.js';
-import { knownValues } from './profile.js';
 
 export function App() {
   const settings = useSettings();
