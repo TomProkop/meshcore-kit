@@ -59,16 +59,17 @@ There is no worldwide list, countries use what they already have.
 | Area | Where | Example |
 |---|---|---|
 | ISO 3166-2 letters | CH, RO, HU and countries without other rules | `CH-ZH-` |
-| number plates | [AT](https://meshcore.at/en/), [SK](https://mesh.om3kff.sk/settings.html), PL | `AT-GF-` |
+| number plates | [AT](https://meshcore.at/en/), [SK](https://mesh.om3kff.sk/settings.html), PL, HR | `AT-GF-` |
 | ISO 3166-2 letters and the number plate | [DE](https://meshcore-hessen.de/wp-content/uploads/2026/10/MeshCore_Hessen_Repeater_Handbuch_2026.pdf) | `DE-HE-GI-` |
 | county, the largest town apart | LT | `LT-VM-` is Vilnius, `LT-VA-` the rest of its county |
 | department | FR, where people write `FR29-` | `FR-29-` |
 | [shortened region](https://www.meshcoreitalia.it/regional-scope/) | IT | `IT-LOM-` |
 | [MeshCore regions](https://meshcore.cz/reference:regiony) | CZ | `CZ-JMK-` is in `cz-jmk` |
 | postcode | NO, DK | `NO-1426-` |
-| municipality | [SE](https://github.com/MrBengt666/Meshcore-naming-convention-in-Sweden), by UN/LOCODE in [BE and NL](https://nodenet.be/instellingen/naam-repeater/) | `SE-GOT-` |
+| municipality by UN/LOCODE | [BE and NL](https://nodenet.be/instellingen/naam-repeater/) | `BE-BRU-` |
 | none | SI and countries where nobody has listed the codes | `SI-Maribor-` |
 | own format | [PT](https://www.meshcore.pt/en/docs/help/nomenclature) | `LI.LSB Olaias R4` |
+| own format, a proposal | [SE](https://github.com/MrBengt666/Meshcore-naming-convention-in-Sweden) | `SE-BST-KattvkRep1-EF34` |
 
 The codes listed so far are in [countries](countries).
 
