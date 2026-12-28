@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { About } from './components/About.jsx';
 import { Button } from './components/Button.jsx';
 import { Header } from './components/Header.jsx';
@@ -22,6 +22,7 @@ export function App() {
   const t = textsIn(settings.lang);
   const search = useSearch({ country, onCountry: settings.enterCountry });
   const { place } = search;
+  useEffect(() => { if (settings.position) search.pick(settings.position, true); }, []);
   const { center, guides } = rulesOf(country);
 
   const [kind, setKind] = useState('repeater');

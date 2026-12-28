@@ -10,6 +10,8 @@ Notes: [routing between countries](transit) with collected data, [the Czech comm
 
 ## In other tools
 
+A link can open the map at a position, `https://mesh.prokopus.com/nodename/?country=cz&lat=48.896&lon=16.064`. Without `country` it is the one where the position is, `lang` is the language of the page.
+
 [name.js](nodename/name.js) and [landmarks.js](nodename/landmarks.js) are JavaScript modules without dependencies or keys, they run in a browser. This makes names for a position:
 
 ```js

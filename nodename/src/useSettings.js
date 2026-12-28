@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { parsePosition } from '../name.js';
 import { guessCountry, isKnown, rulesOf } from './countries.js';
 import { isLanguage, textsIn } from './texts.js';
 
@@ -10,21 +11,29 @@ function save(settings) {
   try { localStorage.setItem('nodename', JSON.stringify(settings)); } catch {}
 }
 
+// Other tools can open the page at a position. A node without one has zeros.
+function readPosition(params) {
+  const position = parsePosition(`${params.get('lat')}, ${params.get('lon')}`);
+  return position && (position.lat || position.lon) ? position : null;
+}
+
 function start() {
   const params = new URLSearchParams(location.search);
+  const position = readPosition(params);
   const saved = load();
   const country = params.get('country') ?? saved.country;
   return {
     country: country === undefined ? guessCountry() : isKnown(country) ? country : '',
     chosenLang: [params.get('lang'), saved.lang].find(isLanguage),
-    isNew: country === undefined, // the first visit starts with the settings
+    position,
+    isNew: country === undefined && !position, // the first visit starts with the settings
     isLinked: false,
   };
 }
 
 // The country and the language, from the address, the last visit or a guess.
 export function useSettings() {
-  const [{ country, chosenLang, isNew, isLinked }, set] = useState(start);
+  const [{ country, chosenLang, position, isNew, isLinked }, set] = useState(start);
   const change = changes => set(settings => ({ ...settings, ...changes, isLinked: true }));
   const countryLang = rulesOf(country).lang;
   const lang = chosenLang ?? (isLanguage(countryLang) ? countryLang : 'en'); // until chosen it follows the country
@@ -41,6 +50,7 @@ export function useSettings() {
   return {
     country,
     lang,
+    position,
     isNew,
     setCountry: country => change({ country: isKnown(country) ? country : '' }),
     // A click behind the border changes the rules, but not the language of the page.
@@ -51,7 +61,7 @@ export function useSettings() {
       change({ isNew: false });
     },
     // A forwarded link opens with the same country and language. The position
-    // stays out, it may be somebody's home.
+    // stays out, also the one from the link, it may be somebody's home.
     query: isLinked ? `?${new URLSearchParams({ country, lang })}` : null,
   };
 }
