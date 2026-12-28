@@ -1,5 +1,5 @@
 // The names offered for a place and the one that is chosen.
-import { BELOW_SUMMIT, UNSURE, label, levels, nameHead, nodeName, pageName, respell, slug, suggestNames, townOf } from '../name.js';
+import { BELOW_SUMMIT, MAX_BYTES, UNSURE, label, levels, nameHead, nodeName, pageName, respell, slug, suggestNames, townOf } from '../name.js';
 import { hasNode } from './nodes.js';
 
 const suggest = ({ address, area, landmarks, rules, namesakes }) => suggestNames(address, area, landmarks, { ...rules, namesakes });
@@ -44,7 +44,8 @@ export function chooseName(place, { kind, room, roomTown, edit, areaCode, shown 
   const isTaken = name => Boolean(nodes && hasNode(nodes, name));
 
   const kindOf = type => t(`origin.${type}`) ?? '';
-  const whole = names.find(n => label(n) === short) ?? { town: hasTown ? inTown.town : first, detail: suffix };
+  // The second node is still at the same place.
+  const whole = names.find(n => label(n) === short) ?? names.find(n => label(n) === short.replace(/[2-9]$/, '')) ?? { town: hasTown ? inTown.town : first, detail: suffix };
   // The station has often only the name of the town.
   const detail = whole.detail && whole.detail === whole.town ? `${kindOf(whole.from?.type)} ${whole.detail}`.trim() : whole.detail;
   const hill = landmarks.find(l => l.below > BELOW_SUMMIT && !names.some(({ from }) => from === l));
@@ -52,6 +53,7 @@ export function chooseName(place, { kind, room, roomTown, edit, areaCode, shown 
   return {
     name,
     isTaken: nodes && isNamed ? isTaken(name) : null,
+    numbered: isNamed && isTaken(name) ? withNumber(name, short, isTaken) : null,
     label: isNamed ? short : '',
     page: pageName(name, address.country_code, area?.code),
     area,
@@ -70,6 +72,18 @@ export function chooseName(place, { kind, room, roomTown, edit, areaCode, shown 
     // Room servers do not relay unless told to, so regions are for repeaters.
     regions: !isRoom && area ? (rules.regions ?? []).map(region => region.replace('{area}', area.code.toLowerCase())) : [],
   };
+}
+
+// "Spilberk2" for a second node in the same place
+function withNumber(name, short, isTaken) {
+  const head = name.slice(0, name.length - short.length);
+  for (let number = 2; number < 10; number++) {
+    const next = short.slice(0, MAX_BYTES - head.length - 1) + number;
+    if (isTaken(head + next)) continue;
+    const [place, suffix = ''] = next.split('-');
+    return { number, place, suffix };
+  }
+  return null;
 }
 
 // What the name consists of and what each part stands for, "VYS" for Kraj Vysočina.

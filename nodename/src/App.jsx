@@ -46,6 +46,8 @@ export function App() {
   const freeName = chosen && !chosen.isTaken ? chosen.name : ''; // two nodes with one name cannot be told apart
   const choose = ({ place, suffix }) => change({ edit: { place, suffix } });
 
+  const addNumber = ({ place, suffix }) => kind === 'room' ? change({ room: suffix || place }) : choose({ place, suffix });
+
   const navigation = useNavigation(settings.query);
   const shownWindow = navigation.opened ?? (settings.isNew ? 'settings' : null);
   function closeWindow() {
@@ -108,7 +110,7 @@ export function App() {
               onUse={isEmbedded ? () => sendName(freeName, kind, place.point) : null}
               onContinue={last > step ? () => goTo(step + 1) : null}
             >
-              {step === 0 ? <Status search={search} /> : <ChosenName chosen={chosen} analyzer={analyzer} />}
+              {step === 0 ? <Status search={search} /> : <ChosenName chosen={chosen} analyzer={analyzer} onNumber={addNumber} />}
             </BottomBar>
           )}
         </main>

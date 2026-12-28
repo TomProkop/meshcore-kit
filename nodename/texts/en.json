@@ -70,7 +70,7 @@
     "check": "Is it free?",
     "free": "Free",
     "taken": "In use",
-    "second": "A node with this name is already in the network. Choose another place or add a number at the end in the manual edit.",
+    "addNumber": "Add {number} at the end",
     "checkHelp": "Check in the analyzer whether somebody has the name",
     "cut": "It does not fit, a shorter one is better.",
     "cutTown": "It does not fit, a shorter one is better or one without the town.",

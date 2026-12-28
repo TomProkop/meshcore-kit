@@ -70,7 +70,7 @@
     "check": "Je volné?",
     "free": "Volné",
     "taken": "Už se používá",
-    "second": "Zařízení s tímto jménem už v síti je. Vhodnější je jiné místo, nebo číslo na konci jména v ruční úpravě.",
+    "addNumber": "Přidat na konec {number}",
     "checkHelp": "Ověřit v analyzeru, zda jméno už někdo nemá",
     "cut": "Celé se nevejde, vhodnější je zadat kratší.",
     "cutTown": "Celé se nevejde, vhodnější je zadat kratší nebo vynechat obec.",

@@ -51,23 +51,23 @@ export function BottomBar({ copy, onUse, onContinue, children }) {
   );
 }
 
-export function ChosenName({ chosen, analyzer }) {
+export function ChosenName({ chosen: { name, parts, isTaken, numbered }, analyzer, onNumber }) {
   const t = useTexts();
-  const { isTaken } = chosen;
   return (
     <div className="name">
-      {chosen.name
-        ? <output>{chosen.parts.map(({ type, text }, i) => <Fragment key={i}>{i > 0 && '-'}<span data-part={type}>{text}</span></Fragment>)}</output>
+      {name
+        ? <output>{parts.map(({ type, text }, i) => <Fragment key={i}>{i > 0 && '-'}<span data-part={type}>{text}</span></Fragment>)}</output>
         : <p className="title">{t('result.unchosen')}</p>}
       <ul className="parts">
-        {chosen.parts.map(({ type, text, meaning }, i) => <li key={i} data-part={type}>{meaning || text}</li>)}
-        {chosen.name && analyzer && (
+        {!isTaken && parts.map(({ type, text, meaning }, i) => <li key={i} data-part={type}>{meaning || text}</li>)}
+        {name && analyzer && (
           <li>
-            <a className="badge check" data-state={isTaken === null ? undefined : isTaken ? 'taken' : 'free'} href={`${analyzer}/#/nodes?search=${encodeURIComponent(chosen.name)}`} target="_blank" rel="noopener" title={t('result.checkHelp')}>
+            <a className="badge check" data-state={isTaken === null ? undefined : isTaken ? 'taken' : 'free'} href={`${analyzer}/#/nodes?search=${encodeURIComponent(name)}`} target="_blank" rel="noopener" title={t('result.checkHelp')}>
               {t(isTaken === null ? 'result.check' : isTaken ? 'result.taken' : 'result.free')}<Icon name="external" />
             </a>
           </li>
         )}
+        {numbered && <li><Button onClick={() => onNumber(numbered)}>{t('result.addNumber', { number: numbered.number })}</Button></li>}
       </ul>
     </div>
   );

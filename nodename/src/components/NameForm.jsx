@@ -29,7 +29,6 @@ export function NameForm({ place, chosen, nearest, guides, kind, onKind, room, o
           {areaField}
           <Field label={t('result.room')} value={room} onChange={onRoom} placeholder="Hackerspace" />
           <Length chosen={chosen} />
-          {chosen.isTaken && <p className="note">{t('result.second')}</p>}
           {chosen.room.town && <Checkbox label={t('result.roomTown', { town: chosen.room.town })} checked={chosen.room.hasTown} onChange={onRoomTown} />}
         </div>
       ) : (
@@ -43,7 +42,6 @@ export function NameForm({ place, chosen, nearest, guides, kind, onKind, room, o
             <Field label={t('edit.place')} value={typed.place} onChange={place => onChange({ ...typed, place })} />
             <Field label={t('edit.suffix')} value={typed.suffix} onChange={suffix => onChange({ ...typed, suffix })} maxLength={16} />
             <Length chosen={chosen} />
-            {chosen.isTaken && !choices.some(choice => choice.isChosen) && <p className="note">{t('result.second')}</p>}
           </Disclosure>
           {nearest.length > 0 && <Disclosure isNeeded title={t('nearest.title')}><Nearest repeaters={nearest} onShow={onNearest} /></Disclosure>}
         </>
@@ -90,7 +88,6 @@ function Choices({ choices, onChoose }) {
           <span>
             <code>{choice.label}</code>{choice.isTaken && <> <span className="badge" data-state="taken">{t('result.taken')}</span></>}
             <small>{choice.origin}</small>
-            {choice.isTaken && choice.isChosen && <small>{t('result.second')}</small>}
           </span>
           <small>{choice.distance}</small>
         </label>
