@@ -12,7 +12,7 @@ import { Settings } from './components/Settings.jsx';
 import { Setup } from './components/Setup.jsx';
 import { BottomBar, Steps } from './components/Steps.jsx';
 import { OpenWindow, Text } from './components/Text.jsx';
-import { WikiForm } from './components/WikiForm.jsx';
+import { ProfileForm } from './components/ProfileForm.jsx';
 import { rulesOf } from './countries.js';
 import { givenKind, isEmbedded, sendName } from './embed.js';
 import { UNCHANGED, chooseName } from './names.js';
@@ -21,7 +21,7 @@ import { Texts, textsIn } from './texts.js';
 import { useNavigation } from './useNavigation.js';
 import { useSearch } from './useSearch.js';
 import { useSettings } from './useSettings.js';
-import { wikiPage } from './wiki.js';
+import { knownValues } from './profile.js';
 
 export function App() {
   const settings = useSettings();
@@ -75,8 +75,8 @@ export function App() {
 
   // The steps after the map belong to the place that was found when they were opened.
   const [steppedPlace, setSteppedPlace] = useState(null);
-  const wiki = kind === 'repeater' && !chosen?.keepsName ? place?.rules.wiki : null;
-  const steps = ['place', 'name', !isEmbedded && 'commands', !isEmbedded && wiki && 'wiki'].filter(Boolean); // a host sets the node itself
+  const profile = kind === 'repeater' && !chosen?.keepsName ? place?.rules.profile : null;
+  const steps = ['place', 'name', !isEmbedded && 'commands', !isEmbedded && profile && 'profile'].filter(Boolean); // a host sets the node itself
   const last = !chosen ? 0 : usableName || chosen.keepsName ? steps.length - 1 : 1;
   const step = steppedPlace === place ? Math.min(navigation.step, last) : 0;
   const goTo = next => {
@@ -123,7 +123,12 @@ export function App() {
           )}
           {step === 1 && kind === 'repeater' && nearest.length > 0 && <Nearest repeaters={nearest} onShow={showNearest} />}
           {step === 2 && <Setup place={place} chosen={chosen} isExact={isExact} onExact={setExact} />}
-          {step === 3 && <WikiForm wiki={wiki} chosen={chosen} filled={current.filled} onFill={filled => change({ filled })} />}
+          {step === 3 && (
+            <ProfileForm
+              profile={profile} known={knownValues(chosen, isExact ? place.point : place.shifted)}
+              filled={current.filled} onFill={filled => change({ filled })}
+            />
+          )}
           {step === 0 && (
             <BottomBar info={<Status search={search} />}>
               <Button isMain {...goOn}>{t('continue')}</Button>
@@ -139,14 +144,9 @@ export function App() {
               )}
             </BottomBar>
           )}
-          {step === 2 && wiki && (
-            <BottomBar info={<p>{t('wiki.next')}</p>}>
+          {step === 2 && profile && (
+            <BottomBar info={<p>{t('profile.next', profile)}</p>}>
               <Button isMain {...goOn}>{t('continue')}</Button>
-            </BottomBar>
-          )}
-          {step === 3 && (
-            <BottomBar info={<p className="note">{t('wiki.saved')}</p>}>
-              <Button isMain icon="external" href={wikiPage(wiki, chosen, current.filled).url}>{t('wiki.open')}</Button>
             </BottomBar>
           )}
         </main>

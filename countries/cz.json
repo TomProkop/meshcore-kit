@@ -60,7 +60,8 @@
     "CZ-72": "ZLK",
     "CZ-80": "MSK"
   },
-  "wiki": {
+  "profile": {
+    "site": "meshcore.cz",
     "text": {
       "cs": "Na stránce ostatní najdou, kdo se o repeater stará, na čem běží a co pokrývá. Údaje a fotky z ní ukazuje i [mapa.meshcore.cz](https://mapa.meshcore.cz). Druhý den po založení začne fungovat adresa `{page}.meshcore.cz`, která zůstane i po přejmenování repeateru, do jména ji proto není potřeba psát.",
       "en": "The page tells others who takes care of the repeater, what it runs on and what it covers. Its details and photos are also shown on [mapa.meshcore.cz](https://mapa.meshcore.cz). The address `{page}.meshcore.cz` starts to work the day after the page is created and stays when the repeater is renamed, so it does not need to be in the name."
@@ -82,7 +83,7 @@
       "//Ověřeno {date} na firmwaru {firmware}, {admin}.//\n",
       "^ Jméno v síti | ''{name}'' |",
       "^ Místo | {where} |",
-      "^ Region | {regions} |",
+      "^ Region | ''{regions}'' |",
       "^ Stav | {status} |",
       "^ Správce | {admin} |",
       "^ Zařízení | {device} |",

@@ -40,7 +40,7 @@ These four are required, the rest is optional.
 | `guides` | links for `repeater`, a `glossary` and a `flasher` that can also configure the node |
 | `regions` | each item becomes a `region put` command, `{area}` is the code from `areas` |
 | `steps` | further steps for the country, texts by language |
-| `wiki` | the wiki where the community keeps a page for each repeater. `fields` are a form, `template` is the text of the page and `url` opens the editor with it. `{page}` is the name without the country and area, in lower case and without hyphens, `{name}`, `{where}`, `{regions}` and `{date}` are known too. A part of the template with an empty value is left out. |
+| `profile` | where the community keeps details of each repeater, on its wiki or elsewhere. `site` is its name shown on the page, `text` says what it is good for, `account` how to get an account, `example` an optional example. `fields` are a form, `template` is the text made from it and `url` the page. With `{text}` in `url` the link opens an editor with the text, without it the text is copied by hand. `{name}`, `{page}`, `{where}`, `{area}`, `{position}`, `{regions}` and `{date}` are known, a field with such an `id` starts with that value. `{page}` is the name without the country and area, in lower case and without hyphens. A part of the template with an empty value is left out. |
 
 [cz.json](cz.json) uses most of the keys. OpenStreetMap data for a place: `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=und&lat=48.34&lon=16.72`.
 

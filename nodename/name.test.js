@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import { applyRules, languageOf, getArea, findArea, isoArea, joinAddress, suggestNames, slug, label, nodeName, pageName, parsePosition } from './name.js';
+import { knownValues, profileText } from './src/profile.js';
 import { KINDS, isLatin, readLandmarks, countNamesakes } from './landmarks.js';
 
 const zdar = {
@@ -566,7 +567,7 @@ test('countries', () => {
     assert.match(file, /^[a-z]{2}\.json$/);
     const {
       status, checked, source, center, lang, example, area, areas = {}, town, roomTown, townLength, townCut, townDrop = [], townShort = {}, towns = {}, replace = {}, replaceIfLong = {}, localLanguage, sides, words = {}, overrides = {},
-      analyzer, guides = {}, regions = [], steps = [], wiki, ...rest
+      analyzer, guides = {}, regions = [], steps = [], profile, ...rest
     } = read(path.parse(file).name);
     assert.deepEqual(rest, {}, file);
     assert.equal(Boolean(example), own.includes(path.parse(file).name), file);
@@ -586,17 +587,28 @@ test('countries', () => {
     if (sides) checkSides(sides, file);
     for (const word of Object.values(replaceIfLong)) assert.match(word, /^\p{Lu}\p{L}{1,5}$/u, file);
     for (const region of regions) assert.match(region, /^[a-z0-9-]*(\{area\})?( [a-z0-9-]+)?$/, file);
-    if (wiki) {
-      const { text, account, example, fields, template, url, ...more } = wiki;
+    for (const each of [profile, ...Object.values(overrides).map(more => more.profile)].filter(Boolean)) {
+      const { site, text, account, example, fields, template, url, ...more } = each;
       assert.deepEqual(more, {}, file);
-      const known = ['name', 'page', 'regions', 'date', 'where', ...fields.map(field => field.id)];
-      for (const [, key] of [text.en, ...template].join().matchAll(/\{(\w+)\}/g)) assert.ok(known.includes(key), `${file}: ${key}`);
-      for (const link of [account, example, url]) assert.match(link, /^https:\/\//, file);
-      assert.ok(url.includes('{page}') && url.includes('{text}'), file);
+      assert.ok(site && text.cs && text.en && fields.every(field => field.id && field.cs && field.en), file);
+      const known = ['name', 'page', 'where', 'area', 'position', 'regions', 'date', ...fields.map(field => field.id)];
+      for (const [, key] of [text.cs, text.en, url.replace('{text}', ''), ...template].join().matchAll(/\{(\w+)\}/g)) assert.ok(known.includes(key), `${file}: ${key}`);
+      for (const link of [account, example ?? url, url]) assert.match(link, /^https:\/\//, file);
     }
     const links = steps.flatMap(step => step.links ?? []).map(link => link.url);
     for (const url of [source, analyzer, ...Object.values(guides), ...links].filter(Boolean)) assert.match(url, /^https:\/\//, file);
   }
+});
+
+test('the profile is linked with its text or copied', () => {
+  const known = knownValues({ name: 'CZ-JMK-A', page: 'a', regions: ['cz', 'cz-jmk cz'] }, { lat: 49, lon: 16 });
+  const template = ["^ Region | ''{regions}'' |", '^ Operator | {admin} |', '{position}'];
+  const linked = profileText({ template, url: 'https://x/{page}?t={text}' }, known, { admin: ' a|b ' });
+  assert.equal(linked.text, "^ Region | ''*'', ''cz'', ''cz-jmk'' |\n^ Operator | a, b |\n49.0000, 16.0000");
+  assert.equal(linked.url, `https://x/a?t=${encodeURIComponent(`${linked.text}\n`)}`);
+  assert.ok(linked.isPrefilled);
+  const opened = profileText({ template, url: 'https://x/list' }, known, {});
+  assert.deepEqual([opened.url, opened.isPrefilled, opened.text.includes('Operator')], ['https://x/list', false, false]);
 });
 
 test('communities', () => {

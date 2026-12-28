@@ -25,7 +25,7 @@
     "place": "Place",
     "name": "Name",
     "commands": "Commands",
-    "wiki": "Wiki"
+    "profile": "Profile"
   },
   "settings": {
     "title": "Settings",
@@ -216,13 +216,16 @@
       ]
     }
   },
-  "wiki": {
-    "next": "The page on the wiki is left.",
-    "title": "Page of the repeater on the wiki",
-    "account": "You need to be logged in to the wiki. An account is created by its administrators [on request]({account}).",
+  "profile": {
+    "next": "The profile of the repeater on {site} is left.",
+    "title": "Profile of the repeater on {site}",
+    "account": "Editing pages on {site} needs an account. [How to get one]({account}).",
     "fields": "Empty fields are left out, everything can be changed later.",
-    "open": "Open in the wiki editor",
-    "saved": "The page is created when it is saved on the wiki. If it exists, its text will be replaced.",
+    "open": "Open in the editor",
+    "saved": "The page is created when it is saved on {site}. If it exists, its text will be replaced.",
+    "copy": "Copy",
+    "visit": "Open",
+    "paste": "The copied details are pasted by hand.",
     "example": "Example of a page"
   }
 }
