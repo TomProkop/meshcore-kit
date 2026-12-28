@@ -11,6 +11,7 @@ export function Steps({ names, step, last, keepsFocus, onGo }) {
     if (shown.current === step) return;
     shown.current = step;
     document.querySelector('#root').scrollTo(0, 0);
+    current.current.scrollIntoView({ block: 'nearest', inline: 'nearest' }); // large text
     if (!keepsFocus.current) current.current.focus({ preventScroll: true });
     keepsFocus.current = false;
   }, [step]);

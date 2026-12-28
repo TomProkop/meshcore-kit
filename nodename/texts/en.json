@@ -14,6 +14,7 @@
   "copied": "Copied",
   "notCopied": "Copying is not allowed",
   "use": "Use this name",
+  "used": "Name sent",
   "usage": {
     "checking": "Checking if it is free",
     "unknown": "Not known if it is free",
@@ -253,14 +254,14 @@
     "optional": "All are optional.",
     "param": {
       "country": "Code of the country, for example `cz`.",
-      "lang": "Language of the page, for example `cs`.",
+      "lang": "Language of the page, `cs` or `en`.",
       "position": "The place where the map opens. An embedded page then goes straight to the names.",
       "embed": "Only the choice of the place and the name with the Use this name button, without the header, the profile and the commands.",
       "kind": "`repeater` or `room`. The embedded page then does not offer the other type of node."
     },
     "message": "Message",
     "sent": "It is sent by the button Use this name. `lat` and `lon` are the position of the pin, which can differ from the given one. In a frame another name can then be chosen and sent.",
-    "window": "If the site does not allow frames, the same address can be opened in a new window by `window.open`, without `noopener`. The message is the same and the window closes itself after sending it.",
+    "window": "If the site does not allow frames, the same address can be opened in a new window by `window.open`, without `noopener`. The message is the same and the window closes itself after sending it. A frame with `sandbox` needs both `allow-scripts` and `allow-same-origin`, otherwise the message has no origin.",
     "modules": "Without this page, [the JavaScript modules alone]({repository}#in-other-tools) can be used."
   },
   "about": {

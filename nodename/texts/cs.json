@@ -14,6 +14,7 @@
   "copied": "Zkopírováno",
   "notCopied": "Kopírování není povoleno",
   "use": "Použít jméno",
+  "used": "Jméno předáno",
   "usage": {
     "checking": "Ověřuje se, zda je volné",
     "unknown": "Nelze ověřit, zda je volné",
@@ -253,14 +254,14 @@
     "optional": "Všechny jsou nepovinné.",
     "param": {
       "country": "Kód země, například `cz`.",
-      "lang": "Jazyk stránky, například `cs`.",
+      "lang": "Jazyk stránky, `cs` nebo `en`.",
       "position": "Místo, na kterém se otevře mapa. Vložená stránka po jeho načtení přejde rovnou na výběr jména.",
       "embed": "Jen výběr místa a jména s tlačítkem Použít jméno, bez záhlaví, profilu a příkazů.",
       "kind": "`repeater` nebo `room`. Ve vložené stránce pak nelze zvolit druhý typ zařízení."
     },
     "message": "Zpráva",
     "sent": "Posílá se po stisknutí tlačítka Použít jméno. `lat` a `lon` udávají polohu špendlíku, ta se od zadané může lišit. V rámu lze potom zvolit a poslat jiné jméno.",
-    "window": "Pokud stránka nedovoluje rámy, lze stejnou adresu otevřít v novém okně přes `window.open`, bez `noopener`. Zpráva je stejná a okno se po odeslání samo zavře.",
+    "window": "Pokud stránka nedovoluje rámy, lze stejnou adresu otevřít v novém okně přes `window.open`, bez `noopener`. Zpráva je stejná a okno se po odeslání samo zavře. Rám s atributem `sandbox` potřebuje `allow-scripts` i `allow-same-origin`, jinak zpráva nemá adresu odesílatele.",
     "modules": "Bez této stránky lze použít [samotné moduly JavaScriptu]({repository}#in-other-tools)."
   },
   "about": {

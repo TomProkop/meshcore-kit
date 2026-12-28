@@ -7,7 +7,7 @@
 }
 * { box-sizing: border-box }
 [hidden] { display: none !important }
-body { margin: 0; background: #fff; color: var(--text) }
+body { margin: 0; background: #fff; color: var(--text); overflow-wrap: break-word }
 a { color: var(--accent) }
 code, output { font-family: ui-monospace, monospace; font-size: .9375em }
 p code { white-space: nowrap }
@@ -35,7 +35,7 @@ section:has(input:focus) .problem { display: none } /* not while somebody is sti
 .bar .quiet { color: #a9b4c8 }
 
 /* Steps, the bar at the bottom stays on the screen */
-.steps { position: sticky; z-index: 1001; top: 0; display: flex; margin: 0 -1rem; padding: 0; border-bottom: 1px solid var(--line); background: #fff; list-style: none }
+.steps { position: sticky; z-index: 1001; top: 0; display: flex; overflow-x: auto; margin: 0 -1rem; padding: 0; border-bottom: 1px solid var(--line); background: #fff; list-style: none }
 .steps li { flex: 1 1 auto }
 .steps button { display: flex; flex-wrap: wrap; gap: 0 .375rem; align-items: center; justify-content: center; width: 100%; min-height: 2.75rem; padding: 0; border: solid transparent; border-width: 2px 0; background: none; color: var(--accent); font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer }
 .steps button:focus-visible { outline-offset: -2px }
@@ -210,7 +210,7 @@ progress { display: block; width: 100%; height: 4px; margin-top: .375rem }
 .usage a { position: relative; display: inline-flex; gap: .25rem; align-items: center; margin-left: .5rem }
 .usage a::after { position: absolute; inset: -.75rem -.5rem; content: '' } /* large enough for a finger */
 .usage .icon { width: .75rem; height: .75rem; stroke-width: 1.75 }
-.badge { display: inline-block; padding: 0 .5rem; border-radius: 1rem; background: #fdeedd; color: #8f4400; font-size: .8125rem; font-weight: 600; line-height: 1.25rem; white-space: nowrap }
+.badge { display: inline-block; padding: 0 .5rem; border-radius: 1rem; background: #fdeedd; color: #8f4400; font-size: .8125rem; font-weight: 600; line-height: 1.25rem }
 .name output, .contacts { margin-bottom: 1rem; overflow-wrap: anywhere }
 .commands code { -webkit-user-select: all; user-select: all }
 .choices legend { margin-bottom: .375rem }
@@ -218,7 +218,8 @@ progress { display: block; width: 100%; height: 4px; margin-top: .375rem }
 .choices label:last-child { border-bottom: 1px solid var(--line) }
 .choices label:has(:checked) { background: var(--shade) }
 .choices label:has(:checked) code { font-weight: 600 }
-.choices label small { display: block; overflow-wrap: anywhere }
+.choices label > span { overflow-wrap: anywhere }
+.choices label small { display: block }
 .nearest { margin: 0; padding: 0; list-style: none }
 .nearest li { display: flex; gap: .75rem; align-items: baseline; justify-content: space-between; padding: .375rem 0; overflow-wrap: anywhere }
 .nearest li + li { border-top: 1px solid var(--line) }
@@ -271,8 +272,13 @@ progress { display: block; width: 100%; height: 4px; margin-top: .375rem }
   .bottom { gap: .5rem; padding-block: .5rem calc(.5rem + env(safe-area-inset-bottom)) }
 }
 
+/* Large text leaves no place for a bar that is always on the screen. */
+@media (max-height: 27rem) and (max-width: 34.99rem) {
+  .bottom { position: static }
+}
+
 /* A phone on its side, the map is next to the names */
-@media (max-height: 26rem) {
+@media (max-height: 26rem) and (min-width: 35rem) {
   .legend, .result > .field legend { display: none }
   .map:not(.preview) { min-height: 6.5rem }
   .bottom { flex-direction: row; align-items: center }

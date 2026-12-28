@@ -35,6 +35,7 @@ export function App() {
   const { center, guides } = rulesOf(country);
 
   const [kind, setKind] = useState(givenKind ?? 'repeater');
+  const [sent, setSent] = useState(''); // the name another tool has got
   const [isExact, setExact] = useState(true);
   const [contact, setContact] = useState({}); // of the operator, stays only in this page
   const [filled, setFilled] = useState({}); // fields of the page about the repeater
@@ -120,7 +121,7 @@ export function App() {
           <Steps names={steps} step={step} last={last} keepsFocus={keepsFocus} onGo={goTo} />
           {step < 2 && <h2 className="unseen">{t(step ? 'step.name' : 'step.place')}</h2>}
           <div className="place" hidden={step !== 0}>
-            <p><Text>{t('summary')}</Text></p>
+            {givenKind !== 'room' && <p><Text>{t('summary')}</Text></p>}
             <Search onFind={search.find} />
           </div>
           <Map
@@ -155,7 +156,7 @@ export function App() {
           )}
           {step === 1 && (
             <BottomBar info={<ChosenName chosen={chosen} analyzer={analyzer} onEdit={editName} />}>
-              {isEmbedded ? <Button isMain disabled={!usableName} onClick={() => sendName(usableName, kind, place.point)}>{t('use')}</Button> : (
+              {isEmbedded ? <Button isMain disabled={!usableName} onClick={() => { sendName(usableName, kind, place.point); setSent(usableName); }}>{t(usableName && sent === usableName ? 'used' : 'use')}</Button> : (
                 <>
                   <CopyButton text={usableName} disabled={!usableName}>{t('copy')}</CopyButton>
                   <Button isMain {...goOn}>{t('continue')}</Button>
