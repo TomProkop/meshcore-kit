@@ -132,7 +132,8 @@
       "country": "Kód země, například `cz`.",
       "lang": "Jazyk stránky, například `cs`.",
       "position": "Místo, na kterém se otevře mapa.",
-      "embed": "Stránka bez záhlaví a příkazů, s tlačítkem Použít jméno."
+      "embed": "Stránka bez záhlaví a příkazů, s tlačítkem Použít jméno.",
+      "kind": "`repeater` nebo `room`. Ve vložené stránce pak nelze zvolit druhý typ zařízení."
     },
     "message": "Zpráva",
     "sent": "Posílá se po stisknutí tlačítka Použít jméno. `lat` a `lon` udávají polohu špendlíku, ta se od zadané může lišit. V rámu lze potom zvolit a poslat jiné jméno.",

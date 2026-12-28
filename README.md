@@ -29,7 +29,7 @@ addEventListener('message', ({ origin, data }) => {
 </script>
 ```
 
-The message is `{ type: 'nodename', name: 'CZ-JMK-Unanov-Vodojem', lat: 48.896, lon: 16.064 }`. A site that does not allow frames can open the same address by `window.open`, without `noopener`, the window closes itself after sending.
+The message is `{ type: 'nodename', name: 'CZ-JMK-Unanov-Vodojem', kind: 'repeater', lat: 48.896, lon: 16.064 }`. With `kind=repeater` or `kind=room` in the address people cannot choose the other one. A site that does not allow frames can open the same address by `window.open`, without `noopener`, the window closes itself after sending.
 
 [name.js](nodename/name.js) and [landmarks.js](nodename/landmarks.js) are JavaScript modules without dependencies or keys, they run in a browser. This makes names for a position:
 

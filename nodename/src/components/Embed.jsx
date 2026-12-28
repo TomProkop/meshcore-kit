@@ -4,9 +4,9 @@ import { Modal } from './Modal.jsx';
 import { Text } from './Text.jsx';
 
 const ORIGIN = 'https://mesh.prokopus.com';
-const PARAMS = [['country', 'country'], ['lang', 'lang'], ['lat, lon', 'position'], ['embed=1', 'embed']];
+const PARAMS = [['country', 'country'], ['lang', 'lang'], ['lat, lon', 'position'], ['embed=1', 'embed'], ['kind', 'kind']];
 const MESSAGE = `{ type: 'nodename', name: 'CZ-JMK-Unanov-Vodojem',
-  lat: 48.896, lon: 16.064 }`;
+  kind: 'repeater', lat: 48.896, lon: 16.064 }`;
 
 const snippet = query => `<iframe allow="geolocation"
   src="${ORIGIN}/nodename/?${query}"

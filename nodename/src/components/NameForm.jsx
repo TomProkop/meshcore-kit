@@ -6,19 +6,24 @@ import { Checkbox, Field, Switch } from './Field.jsx';
 import { Link } from './Text.jsx';
 
 // Everything that changes the name. A repeater is named after a place, a room has its own name.
+// Without "onKind" somebody else has decided which one it is.
 export function NameForm({ place, chosen, guides, kind, onKind, room, onRoom, onRoomTown, onChange, onMore, areaCode, onAreaCode }) {
   const t = useTexts();
   const { name, typed, choices } = chosen;
   const areaField = !place.area && <Field label={t('edit.area')} value={areaCode} onChange={onAreaCode} maxLength={8} />;
   return (
     <section className="result">
-      <Switch
-        label={t('node.label')}
-        value={kind}
-        onChange={onKind}
-        options={[{ value: 'repeater', name: 'Repeater' }, { value: 'room', name: 'Room server' }]}
-      />
-      <p className="note">{t(`node.${kind}`)} {guides?.glossary && <Link href={guides.glossary}>{t('node.glossary')}</Link>}</p>
+      {onKind && (
+        <>
+          <Switch
+            label={t('node.label')}
+            value={kind}
+            onChange={onKind}
+            options={[{ value: 'repeater', name: 'Repeater' }, { value: 'room', name: 'Room server' }]}
+          />
+          <p className="note">{t(`node.${kind}`)} {guides?.glossary && <Link href={guides.glossary}>{t('node.glossary')}</Link>}</p>
+        </>
+      )}
       {kind === 'room' ? (
         <div className="room">
           {areaField}

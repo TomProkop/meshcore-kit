@@ -11,7 +11,7 @@ import { Setup } from './components/Setup.jsx';
 import { BottomBar, ChosenName, Steps } from './components/Steps.jsx';
 import { OpenWindow, Text } from './components/Text.jsx';
 import { rulesOf } from './countries.js';
-import { isEmbedded, sendName } from './embed.js';
+import { givenKind, isEmbedded, sendName } from './embed.js';
 import { UNCHANGED, chooseName } from './names.js';
 import { Texts, textsIn } from './texts.js';
 import { useNavigation } from './useNavigation.js';
@@ -27,7 +27,7 @@ export function App() {
   useEffect(() => { if (settings.position) search.pick(settings.position, true); }, []);
   const { center, guides } = rulesOf(country);
 
-  const [kind, setKind] = useState('repeater');
+  const [kind, setKind] = useState(givenKind ?? 'repeater');
   const [isExact, setExact] = useState(true);
   // Changes of the name belong to one place, the next one starts without them.
   const [changes, setChanges] = useState(UNCHANGED);
@@ -83,7 +83,7 @@ export function App() {
           {step === 1 && (
             <NameForm
               place={place} chosen={chosen} guides={guides}
-              kind={kind} onKind={setKind}
+              kind={kind} onKind={givenKind ? null : setKind}
               room={room} onRoom={room => change({ room })} onRoomTown={roomTown => change({ roomTown })}
               areaCode={areaCode} onAreaCode={areaCode => change({ areaCode })}
               onChange={choose} onMore={() => change({ shown: shown + 20 })}
@@ -93,7 +93,7 @@ export function App() {
           {step < 2 && (
             <BottomBar
               copy={step === 1 ? chosen.name : null}
-              onUse={isEmbedded ? () => sendName(chosen.name, place.point) : null}
+              onUse={isEmbedded ? () => sendName(chosen.name, kind, place.point) : null}
               onContinue={last > step ? () => goTo(step + 1) : null}
             >
               {step === 0 ? <Status search={search} /> : <ChosenName chosen={chosen} analyzer={place.rules.analyzer} />}

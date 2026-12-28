@@ -132,7 +132,8 @@
       "country": "Code of the country, for example `cz`.",
       "lang": "Language of the page, for example `cs`.",
       "position": "The place where the map opens.",
-      "embed": "The page without the header and the commands, with the button Use this name."
+      "embed": "The page without the header and the commands, with the button Use this name.",
+      "kind": "`repeater` or `room`. The embedded page then does not offer the other type of node."
     },
     "message": "Message",
     "sent": "It is sent by the button Use this name. `lat` and `lon` are the position of the pin, which can differ from the given one. In a frame another name can then be chosen and sent.",

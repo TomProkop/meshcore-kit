@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { parsePosition } from '../name.js';
 import { guessCountry, isKnown, rulesOf } from './countries.js';
-import { isEmbedded } from './embed.js';
+import { embedQuery, isEmbedded } from './embed.js';
 import { isLanguage, textsIn } from './texts.js';
 
 // A browser with blocked storage throws, the page then asks every time.
@@ -63,6 +63,6 @@ export function useSettings() {
     },
     // A forwarded link opens with the same country and language. The position
     // stays out, also the one from the link, it may be somebody's home.
-    query: isLinked ? `?${new URLSearchParams({ country, lang, ...isEmbedded && { embed: 1 } })}` : null,
+    query: isLinked ? `?${new URLSearchParams({ country, lang, ...embedQuery })}` : null,
   };
 }
