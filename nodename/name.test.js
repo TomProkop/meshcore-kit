@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { applyRules, languageOf, getArea, findArea, isoArea, joinAddress, suggestNames, slug, label, nodeName, pageName, parsePosition } from './name.js';
 import { MAX_OWNER_BYTES, ownerInfo, readContact } from './owner.js';
+import { hasNode, nearestRepeaters, readNodes } from './src/nodes.js';
 import { PROFILE_FIELDS, knownValues, profileText } from './src/profile.js';
 import { KINDS, isLatin, readLandmarks, countNamesakes } from './landmarks.js';
 
@@ -631,6 +632,14 @@ test('the contact of the operator', () => {
   const contacts = ['@example.org'.padStart(MAX_OWNER_BYTES - 3, 'x')];
   assert.equal(info({ name: 'ab', contacts }).length, MAX_OWNER_BYTES);
   assert.deepEqual([info({ name: 'ab', contacts }).problem, info({ name: 'áb', contacts }).problem], [null, 'long']); // two bytes in UTF-8
+});
+
+test('nodes from an analyzer', () => {
+  for (const answer of [null, {}, { nodes: null }, { nodes: 'x' }, { nodes: [] }, { nodes: [null, {}, { name: null }] }]) assert.equal(readNodes(answer), null);
+  const near = { name: 'CZ-JMK-A', role: 'repeater', lat: 49, lon: 16 };
+  const nodes = readNodes({ nodes: [null, near, { ...near, name: 'No position', lat: null, lon: null }, { ...near, name: 'Text', lat: 'a' }] });
+  assert.ok(hasNode(nodes, 'cz-jmk-a ') && hasNode(nodes, 'Text') && !hasNode(nodes, 'CZ-JMK-B'));
+  assert.deepEqual(nearestRepeaters(nodes, { lat: 49, lon: 16 }).map(({ name }) => name), ['CZ-JMK-A']);
 });
 
 test('communities', () => {

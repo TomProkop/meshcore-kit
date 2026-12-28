@@ -9,10 +9,16 @@ const lists = new Map();
 async function load(analyzer) {
   try {
     const answer = await fetch(`${analyzer}/api/nodes?limit=5000`, { signal: AbortSignal.timeout(8000) });
-    return answer.ok ? (await answer.json()).nodes : null;
+    return answer.ok ? readNodes(await answer.json()) : null;
   } catch {
     return null;
   }
+}
+
+// An empty list does not mean that all names are free, more likely that something is wrong.
+export function readNodes(answer) {
+  const nodes = Array.isArray(answer?.nodes) ? answer.nodes.filter(node => typeof node?.name === 'string') : [];
+  return nodes.length ? nodes : null;
 }
 
 // Undefined while they are loading, null if there are none to be had.
@@ -30,13 +36,13 @@ export function useNodes(analyzer) {
   return found.analyzer === analyzer ? found.nodes : undefined;
 }
 
-const plain = name => (name ?? '').trim().toLowerCase();
+const plain = name => name.trim().toLowerCase();
 
 export const hasNode = (nodes, name) => nodes.some(node => plain(node.name) === plain(name));
 
 export function nearestRepeaters(nodes, point, count = 5) {
   return nodes
-    .filter(({ role, name, lat, lon }) => role === 'repeater' && name && (lat || lon))
+    .filter(({ role, name, lat, lon }) => role === 'repeater' && name && Number.isFinite(lat) && Number.isFinite(lon) && (lat || lon))
     .map(({ public_key: key, name, lat, lon }) => ({ key, name, at: { lat, lon }, distance: metresBetween(point, { lat, lon }) }))
     .sort((a, b) => a.distance - b.distance)
     .slice(0, count);
