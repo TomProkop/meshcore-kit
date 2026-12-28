@@ -146,7 +146,19 @@
     "lon": "zeměpisná délka",
     "region": "přidá region {region}",
     "save": "uloží regiony",
-    "regions": "Regiony určují, které zprávy repeater přepošle dál. Firmware starší než 1.15 vyžaduje pro každý region také příkaz `region allowf` s názvem regionu."
+    "regions": "Regiony určují, které zprávy repeater přepošle dál. Firmware starší než 1.15 vyžaduje pro každý region také příkaz `region allowf` s názvem regionu.",
+    "owner": "kontakt na správce"
+  },
+  "owner": {
+    "title": "Kontakt na správce",
+    "why": "Kontakt si z repeateru přečte kdokoli, například když je potřeba řešit rušení. Vyplňuje se jen to, co může být veřejné. Tato stránka ho nikam neposílá.",
+    "name": "Přezdívka nebo volací znak",
+    "email": "E-mail",
+    "telegram": "Telegram",
+    "discord": "Discord",
+    "wrong": "Tento tvar není platný.",
+    "noContact": "Pro vytvoření příkazu je potřeba alespoň jeden kontakt.",
+    "long": "Kontakt je delší než 119 bajtů, repeater by ho zkrátil."
   },
   "embed": {
     "title": "Vložení do jiné stránky",

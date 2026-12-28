@@ -146,7 +146,19 @@
     "lon": "longitude",
     "region": "adds the region {region}",
     "save": "saves the regions",
-    "regions": "Regions determine which messages the repeater relays. Firmware older than 1.15 also needs `region allowf` with the name of each region."
+    "regions": "Regions determine which messages the repeater relays. Firmware older than 1.15 also needs `region allowf` with the name of each region.",
+    "owner": "contact of the operator"
+  },
+  "owner": {
+    "title": "Contact of the operator",
+    "why": "Anybody can read the contact from the repeater, for example when interference has to be solved. Only what can be public belongs there. This page does not send it anywhere.",
+    "name": "Nickname or callsign",
+    "email": "E-mail",
+    "telegram": "Telegram",
+    "discord": "Discord",
+    "wrong": "This is not valid.",
+    "noContact": "The command needs at least one contact.",
+    "long": "The contact is longer than 119 bytes, the repeater would cut it."
   },
   "embed": {
     "title": "Use in another page",

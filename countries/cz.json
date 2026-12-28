@@ -60,6 +60,7 @@
     "CZ-72": "ZLK",
     "CZ-80": "MSK"
   },
+  "owner": ["name", "telegram", "email"],
   "profile": {
     "site": "meshcore.cz",
     "text": {
@@ -71,6 +72,7 @@
     "fields": [
       { "id": "where", "cs": "Místo", "en": "Place" },
       { "id": "admin", "cs": "Správce", "en": "Operator", "example": "přezdívka" },
+      { "id": "contact", "cs": "Kontakt", "en": "Contact", "example": "t.me/prezdivka" },
       { "id": "status", "cs": "Stav", "en": "Status", "example": "v provozu" },
       { "id": "device", "cs": "Zařízení", "en": "Device", "example": "Heltec V3" },
       { "id": "antenna", "cs": "Anténa a výkon", "en": "Antenna and power", "example": "5 dBi, 22 dBm" },
@@ -86,6 +88,7 @@
       "^ Region | ''{regions}'' |",
       "^ Stav | {status} |",
       "^ Správce | {admin} |",
+      "^ Kontakt | {contact} |",
       "^ Zařízení | {device} |",
       "^ Anténa | {antenna} |",
       "^ Napájení | {power} |",

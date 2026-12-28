@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import { applyRules, languageOf, getArea, findArea, isoArea, joinAddress, suggestNames, slug, label, nodeName, pageName, parsePosition } from './name.js';
+import { MAX_OWNER_BYTES, OWNER_PARTS, ownerInfo } from './owner.js';
 import { knownValues, profileText } from './src/profile.js';
 import { KINDS, isLatin, readLandmarks, countNamesakes } from './landmarks.js';
 
@@ -567,7 +568,7 @@ test('countries', () => {
     assert.match(file, /^[a-z]{2}\.json$/);
     const {
       status, checked, source, center, lang, example, area, areas = {}, town, roomTown, townLength, townCut, townDrop = [], townShort = {}, towns = {}, replace = {}, replaceIfLong = {}, localLanguage, sides, words = {}, overrides = {},
-      analyzer, guides = {}, regions = [], steps = [], profile, ...rest
+      analyzer, guides = {}, regions = [], steps = [], owner = ['name', 'email'], profile, ...rest
     } = read(path.parse(file).name);
     assert.deepEqual(rest, {}, file);
     assert.equal(Boolean(example), own.includes(path.parse(file).name), file);
@@ -584,6 +585,7 @@ test('countries', () => {
     for (const more of [{ localLanguage }, ...Object.values(overrides)]) assert.ok(languages.includes(more.localLanguage ?? 'en'), file);
     checkWords(words, file);
     for (const word of Object.values(replace)) assert.match(word, /^[\p{L} ]{0,11}$/u, file);
+    assert.ok(owner.some(part => part !== 'name') && owner.every(part => part in OWNER_PARTS), file);
     if (sides) checkSides(sides, file);
     for (const word of Object.values(replaceIfLong)) assert.match(word, /^\p{Lu}\p{L}{1,5}$/u, file);
     for (const region of regions) assert.match(region, /^[a-z0-9-]*(\{area\})?( [a-z0-9-]+)?$/, file);
@@ -591,7 +593,7 @@ test('countries', () => {
       const { site, text, account, example, fields, template, url, ...more } = each;
       assert.deepEqual(more, {}, file);
       assert.ok(site && text.cs && text.en && fields.every(field => field.id && field.cs && field.en), file);
-      const known = ['name', 'page', 'where', 'area', 'position', 'regions', 'date', ...fields.map(field => field.id)];
+      const known = ['name', 'page', 'where', 'area', 'position', 'admin', 'contact', 'regions', 'date', ...fields.map(field => field.id)];
       for (const [, key] of [text.cs, text.en, url.replace('{text}', ''), ...template].join().matchAll(/\{(\w+)\}/g)) assert.ok(known.includes(key), `${file}: ${key}`);
       for (const link of [account, example ?? url, url]) assert.match(link, /^https:\/\//, file);
     }
@@ -601,7 +603,7 @@ test('countries', () => {
 });
 
 test('the profile is linked with its text or copied', () => {
-  const known = knownValues({ name: 'CZ-JMK-A', page: 'a', regions: ['cz', 'cz-jmk cz'] }, { lat: 49, lon: 16 });
+  const known = knownValues({ name: 'CZ-JMK-A', page: 'a', regions: ['cz', 'cz-jmk cz'] }, { lat: 49, lon: 16 }, { name: '', contacts: [] });
   const template = ["^ Region | ''{regions}'' |", '^ Operator | {admin} |', '{position}'];
   const linked = profileText({ template, url: 'https://x/{page}?t={text}' }, known, { admin: ' a|b ' });
   assert.equal(linked.text, "^ Region | ''*'', ''cz'', ''cz-jmk'' |\n^ Operator | a, b |\n49.0000, 16.0000");
@@ -609,6 +611,19 @@ test('the profile is linked with its text or copied', () => {
   assert.ok(linked.isPrefilled);
   const opened = profileText({ template, url: 'https://x/list' }, known, {});
   assert.deepEqual([opened.url, opened.isPrefilled, opened.text.includes('Operator')], ['https://x/list', false, false]);
+});
+
+test('the contact of the operator', () => {
+  const parts = ['name', 'telegram', 'email', 'discord'];
+  const text = filled => ownerInfo(parts, filled).text;
+  assert.equal(text({ name: 'OK1ABC', telegram: '@somebody', email: 'me@example.org' }), 'OK1ABC|t.me/somebody|me@example.org');
+  assert.equal(ownerInfo(['name', 'email', 'telegram'], { telegram: 'https://t.me/somebody/', email: 'me@example.org' }).text, 'me@example.org|t.me/somebody');
+  assert.equal(text({ name: 'A | B', discord: '@some.body' }), 'A B|Discord: some.body');
+  assert.deepEqual([text({ name: 'Me' }), ownerInfo(parts, { name: 'Me' }).problem, ownerInfo(parts, {}).problem], ['', 'noContact', null]);
+  assert.deepEqual([text({ email: 'me@example' }), ownerInfo(parts, { email: 'me@example', telegram: 'a b' }).wrong], ['', ['telegram', 'email']]);
+  const email = '@example.org'.padStart(MAX_OWNER_BYTES - 3, 'x');
+  assert.ok(text({ name: 'ab', email }));
+  assert.equal(ownerInfo(parts, { name: 'áb', email }).problem, 'long'); // two bytes in UTF-8
 });
 
 test('communities', () => {

@@ -4,7 +4,7 @@
 
 **[Name generator](https://mesh.prokopus.com/nodename/)**. The result is a name such as `CZ-PHA-Chodov-Tvrz` and the configuration commands. The rules are the same everywhere, a country can override parts of them.
 
-The rules are in [naming.md](naming.md), country data and how to correct them in [countries](countries). There is also a [list of local groups](countries/communities.json) and their links.
+The rules are in [naming.md](naming.md), a proposal for the contact of the operator in [owner-info.md](owner-info.md), country data and how to correct them in [countries](countries). There is also a [list of local groups](countries/communities.json) and their links.
 
 Notes: [routing between countries](transit) with collected data, [the Czech community](community.md).
 

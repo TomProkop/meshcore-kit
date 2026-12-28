@@ -108,11 +108,12 @@ function describe({ from, detail, town, namesakes }, kindOf, t) {
   };
 }
 
-export function commandsFor(name, { lat, lon }, regions, t) {
+export function commandsFor(name, { lat, lon }, owner, regions, t) {
   return [
     ...name ? [{ command: `set name ${name}`, help: t('commands.name') }] : [],
     { command: `set lat ${lat.toFixed(4)}`, help: t('commands.lat') },
     { command: `set lon ${lon.toFixed(4)}`, help: t('commands.lon') },
+    ...owner ? [{ command: `set owner.info ${owner}`, help: t('commands.owner') }] : [],
     ...regions.map(region => ({ command: `region put ${region}`, help: t('commands.region', { region: region.split(' ')[0] }) })),
     ...regions.length ? [{ command: 'region save', help: t('commands.save') }] : [],
   ];

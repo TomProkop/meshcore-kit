@@ -2,14 +2,16 @@ import { commandsFor } from '../names.js';
 import { useTexts } from '../texts.js';
 import { CopyButton } from './Button.jsx';
 import { Disclosure } from './Disclosure.jsx';
+import { OwnerForm } from './OwnerForm.jsx';
 import { Link, Text } from './Text.jsx';
 
 // Commands for the node, where to enter them and what else to do in the country.
 // Without a name the node keeps the one it has.
-export function Setup({ place, chosen, isExact, onExact }) {
+// "Owner" is null for a room, nobody can ask it for the contact.
+export function Setup({ place, chosen, isExact, onExact, owner, contact, onContact }) {
   const t = useTexts();
   const { name, regions } = chosen;
-  const { point, shifted, rules: { guides = {}, steps = [] } } = place;
+  const { point, shifted, rules: { guides = {}, steps = [], owner: parts } } = place;
   return (
     <div className="setup">
       <h2>{t('commands.title')}</h2>
@@ -22,8 +24,9 @@ export function Setup({ place, chosen, isExact, onExact }) {
           </label>
         ))}
       </fieldset>
+      {owner && <OwnerForm parts={parts} owner={owner} filled={contact} onFill={onContact} />}
       <ul className="commands">
-        {commandsFor(name, isExact ? point : shifted, regions, t).map(({ command, help }) => (
+        {commandsFor(name, isExact ? point : shifted, owner?.text, regions, t).map(({ command, help }) => (
           <li key={command}>
             <span><code>{command}</code><small>{help}</small></span>
             <CopyButton text={command} />

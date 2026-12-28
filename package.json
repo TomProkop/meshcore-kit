@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "test": "node --test",
-    "build": "vite build && cp nodename/name.js nodename/landmarks.js _site/nodename && cp -r index.html robots.txt sitemap.xml countries _site"
+    "build": "vite build && cp nodename/name.js nodename/landmarks.js nodename/owner.js _site/nodename && cp -r index.html robots.txt sitemap.xml countries _site"
   },
   "dependencies": {
     "leaflet": "^1.9.4",

@@ -1,12 +1,14 @@
 import { useId } from 'react';
 import { Icon } from './Icon.jsx';
 
-export function Field({ label, onChange, ...rest }) {
+// "Problem" is a text about what is wrong with the value.
+export function Field({ label, problem, onChange, ...rest }) {
   const id = useId();
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      <input id={id} autoComplete="off" onChange={event => onChange(event.target.value)} {...rest} />
+      <input id={id} autoComplete="off" aria-invalid={problem ? true : undefined} aria-describedby={problem ? `${id}-problem` : undefined} onChange={event => onChange(event.target.value)} {...rest} />
+      {problem && <p id={`${id}-problem`} className="problem">{problem}</p>}
     </div>
   );
 }

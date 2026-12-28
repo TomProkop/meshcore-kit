@@ -1,11 +1,13 @@
 // What a community keeps about each repeater, on its wiki or elsewhere.
 
 // Known from the name and the place, the rest somebody writes into the form.
-export function knownValues({ name, page, where, area, regions }, { lat, lon }) {
+export function knownValues({ name, page, where, area, regions }, { lat, lon }, owner) {
   return {
     name, page, where,
     area: area?.code,
     position: `${lat.toFixed(4)}, ${lon.toFixed(4)}`,
+    admin: owner.name,
+    contact: owner.contacts.join(', '),
     regions: ['*', ...regions.map(region => region.split(' ')[0])],
     date: new Date().toLocaleDateString('sv'), // 2026-12-31
   };

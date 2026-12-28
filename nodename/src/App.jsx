@@ -15,6 +15,7 @@ import { BottomBar, Steps } from './components/Steps.jsx';
 import { OpenWindow, Text } from './components/Text.jsx';
 import { rulesOf } from './countries.js';
 import { givenKind, isEmbedded, sendName } from './embed.js';
+import { ownerInfo } from '../owner.js';
 import { UNCHANGED, chooseName } from './names.js';
 import { nearestRepeaters, useNodes } from './nodes.js';
 import { knownValues } from './profile.js';
@@ -34,6 +35,7 @@ export function App() {
 
   const [kind, setKind] = useState(givenKind ?? 'repeater');
   const [isExact, setExact] = useState(true);
+  const [contact, setContact] = useState({}); // of the operator, stays only in this page
   // Changes of the name belong to one place, the next one starts without them.
   const [changes, setChanges] = useState(UNCHANGED);
   const current = changes.place === place ? changes : UNCHANGED;
@@ -72,6 +74,8 @@ export function App() {
     search.clear();
     settings.setCountry(code);
   }
+
+  const owner = ownerInfo(place?.rules.owner ?? [], contact);
 
   // The steps after the map belong to the place that was found when they were opened.
   const [steppedPlace, setSteppedPlace] = useState(null);
@@ -121,11 +125,16 @@ export function App() {
               onChange={choose} onKeep={isEmbedded ? null : () => change({ keepsName: true })} onMore={() => change({ shown: shown + 20 })}
             />
           )}
-          {step === 1 && kind === 'repeater' && nearest.length > 0 && <Nearest repeaters={nearest} onShow={showNearest} />}
-          {step === 2 && <Setup place={place} chosen={chosen} isExact={isExact} onExact={setExact} />}
+          {step === 1 && kind === 'repeater' && !isEmbedded && nearest.length > 0 && <Nearest repeaters={nearest} onShow={showNearest} />}
+          {step === 2 && (
+            <Setup
+              place={place} chosen={chosen} isExact={isExact} onExact={setExact}
+              owner={kind === 'repeater' ? owner : null} contact={contact} onContact={setContact}
+            />
+          )}
           {step === 3 && (
             <ProfileForm
-              profile={profile} known={knownValues(chosen, isExact ? place.point : place.shifted)}
+              profile={profile} known={knownValues(chosen, isExact ? place.point : place.shifted, owner)}
               filled={current.filled} onFill={filled => change({ filled })}
             />
           )}
