@@ -8,7 +8,6 @@
 * { box-sizing: border-box }
 [hidden] { display: none !important }
 body { margin: 0; background: #fff; color: var(--text) }
-body:has(dialog[open]) { overflow: hidden }
 a { color: var(--accent) }
 code, output { font-family: ui-monospace, monospace; font-size: .9375em }
 p code { white-space: nowrap }
@@ -22,7 +21,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0 }
 [role=alert] { margin: 1rem 0; padding: .5rem .75rem; border-left: 3px solid #c4442e; background: var(--shade); font-size: .875rem }
 
 /* Header */
-.bar { position: relative; z-index: 1001; display: flex; gap: .5rem; align-items: center; height: 3rem; padding: 0 1rem; background: var(--bar); color: #fff; white-space: nowrap }
+.bar { position: relative; z-index: 1001; display: flex; flex: none; gap: .5rem; align-items: center; height: 3rem; padding: 0 1rem; background: var(--bar); color: #fff; white-space: nowrap }
 .bar img { width: 2rem }
 .bar h1 { flex: 1; margin: 0; font-size: 1rem; font-weight: 600 }
 .bar nav { display: flex; gap: .25rem; margin-right: -.5rem }
@@ -94,7 +93,7 @@ input[type=radio] { flex: none; width: 1.125rem; height: 1.125rem; margin: 0 }
 .disclosure > .content > :last-child { margin-bottom: 0 }
 
 /* Modal, on a phone from the bottom */
-.modal { width: 100%; max-width: none; max-height: calc(100dvh - 2rem); margin: auto 0 0; padding: 0; border: 0; border-radius: 10px 10px 0 0; color: inherit }
+.modal { width: 100%; max-width: none; max-height: calc(100% - 2rem); margin: auto 0 0; padding: 0; border: 0; border-radius: 10px 10px 0 0; color: inherit }
 .modal[open] { display: flex }
 .modal:focus-visible { outline: 0 }
 .modal::backdrop { background: #13192a80 }
@@ -127,7 +126,9 @@ input[type=radio] { flex: none; width: 1.125rem; height: 1.125rem; margin: 0 }
 .path code { color: var(--accent); font-weight: 600 }
 
 /* Search and map */
-#root { display: flex; flex-direction: column; min-height: 100dvh }
+/* The page scrolls inside. Telegram and Safari have their buttons over the page and what is outside the window shows under them. */
+#root { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden auto }
+#root:has(dialog[open]) { overflow: hidden }
 main { display: flex; flex: 1; flex-direction: column; padding: 0 1rem }
 .place > p:first-child { margin: 1rem 0 }
 .search { display: grid; grid-template-columns: 1fr auto; column-gap: .5rem; margin: 1rem 0 }
@@ -215,7 +216,7 @@ progress { display: block; width: 100%; height: 4px; margin-top: .375rem }
   .bar button { min-height: 2rem }
   .only-wide { display: flex !important }
   main { width: 48rem; margin: 0 auto; border: solid var(--line); border-width: 0 1px }
-  .modal { width: 26rem; max-height: calc(100dvh - 4rem); margin: auto; border-radius: 8px; box-shadow: 0 12px 40px #13192a4d }
+  .modal { width: 26rem; max-height: calc(100% - 4rem); margin: auto; border-radius: 8px; box-shadow: 0 12px 40px #13192a4d }
   .modal.wide { width: 42rem }
   .window header { padding-left: 1.5rem }
   .window > .content { padding: 1.25rem 1.5rem 1.5rem }

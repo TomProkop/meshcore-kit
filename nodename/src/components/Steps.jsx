@@ -12,7 +12,7 @@ export function Steps({ step, last, onGo }) {
   useEffect(() => {
     if (shown.current === step) return;
     shown.current = step;
-    scrollTo(0, 0);
+    document.querySelector('#root').scrollTo(0, 0);
     current.current.focus({ preventScroll: true });
   }, [step]);
   return (
