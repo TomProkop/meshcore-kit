@@ -142,13 +142,53 @@
     "title": "Kontakt na správce",
     "why": "Přečte si ho z repeateru kdokoli, například když je potřeba řešit rušení, proto sem patří jen to, co může být veřejné. Generátor ho neukládá.",
     "name": "Přezdívka nebo volací znak",
-    "contact": "Kontakt",
-    "example": "jmeno@example.org",
-    "forms": "Stačí jeden, více se odděluje čárkou. E‑mail, odkaz jako `t.me/jmeno` nebo služba a jméno jako `Discord: jmeno`.",
-    "unclear": "Není poznat, o jakou službu jde.",
+    "add": "Přidat kontakt",
+    "remove": "Odebrat {contact}",
+    "service": "Služba",
+    "confirm": "Přidat",
+    "result": "V příkazu bude",
+    "invalid": "Zatím to není platný tvar.",
+    "length": "Obsazeno {length} ze {max} bajtů.",
     "noContact": "Do příkazu je potřeba i kontakt.",
-    "long": "Údaje jsou delší než 119 bajtů, repeater by je zkrátil.",
+    "long": "Údaje se nevejdou do 119 bajtů, repeater by je zkrátil.",
     "left": "Kontakt není úplný, v příkazech zatím nebude."
+  },
+  "services": {
+    "email": {
+      "name": "E-mail",
+      "label": "Adresa",
+      "example": "jmeno@example.org"
+    },
+    "discord": {
+      "name": "Discord",
+      "label": "Uživatelské jméno",
+      "example": "jmeno"
+    },
+    "telegram": {
+      "name": "Telegram",
+      "label": "Uživatelské jméno",
+      "example": "jmeno"
+    },
+    "signal": {
+      "name": "Signal",
+      "label": "Uživatelské jméno nebo odkaz",
+      "example": "jmeno.12"
+    },
+    "matrix": {
+      "name": "Matrix",
+      "label": "Uživatelské jméno",
+      "example": "@jmeno:example.org"
+    },
+    "web": {
+      "name": "Web",
+      "label": "Adresa",
+      "example": "example.org/kontakt"
+    },
+    "other": {
+      "name": "Jiná",
+      "label": "Služba a jméno",
+      "example": "XMPP: jmeno@example.org"
+    }
   },
   "profile": {
     "title": "Stránka na {site}",

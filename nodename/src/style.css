@@ -20,7 +20,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0 }
 h2 small, summary small { margin-left: .25rem; font-weight: 400 }
 .note a { white-space: nowrap }
 .line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-section:focus-within .problem { display: none } /* not while somebody is still writing */
+section:has(input:focus) .problem { display: none } /* not while somebody is still writing */
 .problem { margin: .375rem 0 0; color: #a8341f; font-size: .875rem }
 .unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%) } /* only for a screen reader */
 [role=alert] { margin: 1rem 0; padding: .5rem .75rem; border-left: 3px solid #c4442e; background: var(--shade); font-size: .875rem }
@@ -213,7 +213,8 @@ progress { display: block; width: 100%; height: 4px; margin-top: .375rem }
 .usage a::after { position: absolute; inset: -.75rem -.5rem; content: '' } /* large enough for a finger */
 .usage .icon { width: .75rem; height: .75rem; stroke-width: 1.75 }
 .badge { display: inline-block; padding: 0 .5rem; border-radius: 1rem; background: #fdeedd; color: #8f4400; font-size: .8125rem; font-weight: 600; line-height: 1.25rem; white-space: nowrap }
-.name output, .commands code { -webkit-user-select: all; user-select: all }
+.name output, .contacts { margin-bottom: 1rem; overflow-wrap: anywhere }
+.commands code { -webkit-user-select: all; user-select: all }
 .choices legend { margin-bottom: .375rem }
 .choices label { display: grid; grid-template-columns: auto 1fr auto; column-gap: .75rem; align-items: center; padding: .5rem; border-top: 1px solid var(--line); font-size: 1rem; font-weight: 400; line-height: 1.35; cursor: pointer }
 .choices label:last-child { border-bottom: 1px solid var(--line) }
@@ -226,11 +227,12 @@ progress { display: block; width: 100%; height: 4px; margin-top: .375rem }
 .nearest small { flex: none }
 .setup { padding: 1.25rem 0 1.5rem }
 .setup h2 { margin: 0 0 .75rem; font-size: 1.125rem; font-weight: 600 }
-.setup .note { margin-bottom: 1.25rem }
+.setup .note:not(section > :last-child) { margin-bottom: 1.25rem }
+.setup section + .disclosure { margin-top: 1.5rem }
 .setup section + section { margin-top: 1.5rem; border-top: 1px solid var(--line); padding-top: 1.5rem }
-.commands { margin: .5rem 0 0; padding: 0; list-style: none }
-.commands li { display: flex; gap: .75rem; align-items: center; justify-content: space-between; padding: .5rem 0; border-top: 1px solid var(--line); line-height: 1.35 }
-.commands li:last-child { border-bottom: 1px solid var(--line) }
+:is(.commands, .contacts) { margin: .5rem 0 0; padding: 0; list-style: none }
+:is(.commands, .contacts) li { display: flex; gap: .75rem; align-items: center; justify-content: space-between; padding: .5rem 0; border-top: 1px solid var(--line); line-height: 1.35 }
+:is(.commands, .contacts) li:last-child { border-bottom: 1px solid var(--line) }
 .commands code { display: block; font-size: .875rem; overflow-wrap: anywhere }
 .inline { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: .75rem 0 0; padding: 0; list-style: none }
 

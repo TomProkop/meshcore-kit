@@ -2,27 +2,36 @@
 
 export const MAX_OWNER_BYTES = 119; // the firmware cuts the rest without a word
 
-// One contact as it is written into the text, or null if the text does not tell which
-// service it belongs to. "@name" and "name" could be any.
-export function readContact(text) {
-  if (/^[^\s@:/]+@[^\s@:/]+\.[^\s@:/.]+$/.test(text)) return text; // name@example.org
-  const link = text.match(/^(https?:\/\/)?([\w-]+(?:\.[\w-]+)+(?::\d+)?(\/\S+)?)\/?$/i);
-  if (link && (link[1] || link[3])) return link[2].replace(/\/$/, ''); // t.me/name
-  const [, service, name] = text.match(/^(\p{L}[\p{L} ]*?)\s*:\s*([^\s/].*)$/u) ?? [];
-  return service ? `${service}: ${name}` : null; // Discord: name
-}
+const link = text => text.match(/^(?:https?:\/\/)?([\w-]+(?:\.[\w-]+)+(?::\d+)?(?:\/[^\s|]+)?)\/?$/i)?.[1].replace(/\/$/, '');
+const on = (site, text) => link(text)?.startsWith(`${site}/`) ? link(text) : null;
+const named = (service, name) => name ? `${service}: ${name}` : null;
 
-const split = text => (text ?? '').split(/[|,;\n]/).map(part => part.trim()).filter(Boolean);
+// Each returns the contact as it is written into the text, or null if it is not one. It is
+// clear from the text alone which service it is, "@name" could be any.
+export const SERVICES = {
+  email: text => /^[^\s@|]+@[^\s@|]+\.[^\s@|.]+$/.test(text) ? text : null,
+  discord: text => named('Discord', text.match(/^@?([\w.]{2,32})$/)?.[1]),
+  telegram: text => {
+    const name = (on('t.me', text)?.slice(5) ?? text).match(/^@?(\w{4,32})$/)?.[1];
+    return name ? `t.me/${name}` : null;
+  },
+  signal: text => on('signal.me', text) ?? named('Signal', text.match(/^@?(\w{3,32}\.\d{2,})$/)?.[1]),
+  matrix: text => on('matrix.to', text) ?? named('Matrix', text.match(/^@[^\s:|]+:[^\s|]+$/)?.[0]),
+  web: text => link(text) ?? null,
+  other: text => {
+    const [, service, name] = text.match(/^(\p{L}[\p{L} ]*?)\s*:\s*([^\s/|][^|]*)$/u) ?? [];
+    return named(service, name);
+  },
+};
 
-// "Parts" are "name" and "contact" in the order of the country, "filled" what somebody has
-// written. Without a contact there is no text, a name alone does not help anybody to reach them.
-export function ownerInfo(parts, filled) {
-  const name = split(filled.name).join(' ');
-  const read = split(filled.contact).map(readContact);
-  const contacts = read.filter(Boolean);
+export const readContact = (service, text) => SERVICES[service](text.trim());
+
+// "Parts" are "name" and "contact" in the order of the country, "contacts" are already read.
+// Without a contact there is no text, a name alone does not help anybody to reach them.
+export function ownerInfo(parts, { name: written = '', contacts = [] }) {
+  const name = written.replace(/\s*\|\s*/g, ' ').trim();
   const text = parts.flatMap(part => part === 'name' ? name || [] : contacts).join('|');
-  const problem = read.includes(null) ? 'unclear'
-    : name && !contacts.length ? 'noContact'
-    : new TextEncoder().encode(text).length > MAX_OWNER_BYTES ? 'long' : null;
-  return { text: contacts.length && !problem ? text : '', name, contacts, problem };
+  const length = new TextEncoder().encode(text).length;
+  const problem = name && !contacts.length ? 'noContact' : length > MAX_OWNER_BYTES ? 'long' : null;
+  return { text: contacts.length && !problem ? text : '', length, name, contacts, problem };
 }

@@ -614,22 +614,23 @@ test('the profile is linked with its text or copied', () => {
 });
 
 test('the contact of the operator', () => {
-  const clear = {
-    'me@example.org': 'me@example.org', 'https://t.me/somebody/': 't.me/somebody', 't.me/+aB3': 't.me/+aB3', 'https://example.org': 'example.org',
-    'discord.gg/abc': 'discord.gg/abc', 'https://matrix.to/#/@me:example.org': 'matrix.to/#/@me:example.org', 'signal.me/#eu/x_y': 'signal.me/#eu/x_y',
-    'Discord:some.body': 'Discord: some.body', 'Signal: me.12': 'Signal: me.12',
-  };
-  for (const [written, contact] of Object.entries(clear)) assert.equal(readContact(written), contact);
-  for (const unclear of ['@somebody', 'somebody', 'some.body', 'me@example', 'https://', 'Discord:', '602 000 000']) assert.equal(readContact(unclear), null, unclear);
+  const clear = [
+    ['email', ' me@example.org ', 'me@example.org'], ['discord', '@some.body', 'Discord: some.body'],
+    ['telegram', '@somebody', 't.me/somebody'], ['telegram', 'https://t.me/somebody/', 't.me/somebody'],
+    ['signal', 'some.12', 'Signal: some.12'], ['signal', 'https://signal.me/#eu/x_y', 'signal.me/#eu/x_y'],
+    ['matrix', '@me:example.org', 'Matrix: @me:example.org'], ['web', 'https://example.org/', 'example.org'], ['other', 'XMPP:me@example.org', 'XMPP: me@example.org'],
+  ];
+  for (const [service, written, contact] of clear) assert.equal(readContact(service, written), contact);
+  const wrong = [['email', 'me@example'], ['discord', 'a b'], ['telegram', 'https://example.org/me'], ['signal', 'me'], ['matrix', 'me'], ['web', 'me'], ['other', 'me'], ['other', 'a: b|c'], ['email', '']];
+  for (const [service, written] of wrong) assert.equal(readContact(service, written), null, `${service} ${written}`);
 
-  const parts = ['name', 'contact'];
-  const info = filled => ownerInfo(parts, filled);
-  assert.equal(info({ name: 'OK1ABC', contact: 'https://t.me/somebody, me@example.org' }).text, 'OK1ABC|t.me/somebody|me@example.org');
-  assert.equal(ownerInfo(['contact', 'name'], { name: 'A | B', contact: 'me@example.org' }).text, 'me@example.org|A B');
-  assert.deepEqual([info({}), info({ name: 'Me' }), info({ contact: 'me@example.org, @me' })].map(({ text, problem }) => [text, problem]), [['', null], ['', 'noContact'], ['', 'unclear']]);
-  const contact = '@example.org'.padStart(MAX_OWNER_BYTES - 3, 'x');
-  assert.ok(info({ name: 'ab', contact }).text);
-  assert.equal(info({ name: 'áb', contact }).problem, 'long'); // two bytes in UTF-8
+  const info = (filled, parts = ['name', 'contact']) => ownerInfo(parts, filled);
+  assert.equal(info({ name: 'OK1ABC', contacts: ['t.me/somebody', 'me@example.org'] }).text, 'OK1ABC|t.me/somebody|me@example.org');
+  assert.equal(info({ name: 'A | B', contacts: ['me@example.org'] }, ['contact', 'name']).text, 'me@example.org|A B');
+  assert.deepEqual([info({}), info({ name: 'Me' })].map(({ text, problem }) => [text, problem]), [['', null], ['', 'noContact']]);
+  const contacts = ['@example.org'.padStart(MAX_OWNER_BYTES - 3, 'x')];
+  assert.equal(info({ name: 'ab', contacts }).length, MAX_OWNER_BYTES);
+  assert.deepEqual([info({ name: 'ab', contacts }).problem, info({ name: 'áb', contacts }).problem], [null, 'long']); // two bytes in UTF-8
 });
 
 test('communities', () => {

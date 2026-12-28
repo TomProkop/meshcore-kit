@@ -142,13 +142,53 @@
     "title": "Contact of the operator",
     "why": "Anybody can read it from the repeater, for example when interference has to be solved, so only what can be public belongs here. The generator does not store it.",
     "name": "Nickname or callsign",
-    "contact": "Contact",
-    "example": "name@example.org",
-    "forms": "One is enough, more are separated by a comma. An e‑mail, a link such as `t.me/name` or a service and a name such as `Discord: name`.",
-    "unclear": "It is not clear which service it is.",
+    "add": "Add a contact",
+    "remove": "Remove {contact}",
+    "service": "Service",
+    "confirm": "Add",
+    "result": "The command will have",
+    "invalid": "This is not valid yet.",
+    "length": "{length} of {max} bytes used.",
     "noContact": "The command needs a contact too.",
-    "long": "This is longer than 119 bytes, the repeater would cut it.",
+    "long": "This does not fit in 119 bytes, the repeater would cut it.",
     "left": "The contact is not complete, the commands will be without it."
+  },
+  "services": {
+    "email": {
+      "name": "E-mail",
+      "label": "Address",
+      "example": "name@example.org"
+    },
+    "discord": {
+      "name": "Discord",
+      "label": "User name",
+      "example": "name"
+    },
+    "telegram": {
+      "name": "Telegram",
+      "label": "User name",
+      "example": "name"
+    },
+    "signal": {
+      "name": "Signal",
+      "label": "User name or link",
+      "example": "name.12"
+    },
+    "matrix": {
+      "name": "Matrix",
+      "label": "User name",
+      "example": "@name:example.org"
+    },
+    "web": {
+      "name": "Website",
+      "label": "Address",
+      "example": "example.org/contact"
+    },
+    "other": {
+      "name": "Other",
+      "label": "Service and name",
+      "example": "XMPP: name@example.org"
+    }
   },
   "profile": {
     "title": "Page on {site}",

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { About } from './components/About.jsx';
+import { AddContact } from './components/AddContact.jsx';
 import { Button, CopyButton } from './components/Button.jsx';
 import { ChosenName } from './components/ChosenName.jsx';
 import { Embed } from './components/Embed.jsx';
@@ -128,7 +129,7 @@ export function App() {
           {step === 2 && (
             <Profile
               place={place} chosen={chosen} isRepeater={kind === 'repeater'} isExact={isExact} onExact={setExact}
-              contact={contact} onContact={setContact} filled={current.filled} onFill={filled => change({ filled })}
+              contact={contact} onContact={setContact} onAddContact={() => navigation.open('contact')} filled={current.filled} onFill={filled => change({ filled })}
             />
           )}
           {step === 3 && <Setup place={place} chosen={chosen} isExact={isExact} owner={owner?.text} />}
@@ -155,6 +156,7 @@ export function App() {
         </main>
         {shownWindow === 'settings' && <Settings settings={{ ...settings, setCountry: changeCountry }} onClose={closeWindow} />}
         {(shownWindow === 'about' || shownWindow === 'add') && <About isAdding={shownWindow === 'add'} onClose={closeWindow} />}
+        {shownWindow === 'contact' && step === 2 && <AddContact parts={place.rules.owner} filled={contact} onFill={setContact} onClose={closeWindow} />}
         {shownWindow === 'embed' && <Embed country={country} onClose={closeWindow} />}
       </OpenWindow>
     </Texts>
