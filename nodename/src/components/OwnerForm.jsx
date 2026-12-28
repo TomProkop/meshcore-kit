@@ -8,7 +8,7 @@ export function OwnerForm({ parts, owner, filled, onFill }) {
   const t = useTexts();
   return (
     <section>
-      <h2>{t('owner.title')}</h2>
+      <h2>{t('owner.title')} <small>{t('optional')}</small></h2>
       <p>{t('owner.why')}</p>
       {parts.map(part => (
         <Field

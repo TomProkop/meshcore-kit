@@ -10,7 +10,7 @@ export function PageForm({ profile, known, filled, onFill }) {
   const t = useTexts();
   const { text, url, isPrefilled } = profileText(profile, known, filled);
   return (
-    <Disclosure title={t('profile.title', profile)}>
+    <Disclosure title={<span>{t('profile.title', profile)} <small>{t('optional')}</small></span>}>
       <p><Text>{t.pick(profile.text).replaceAll('{page}', known.page)}</Text></p>
       <p>
         <Text>{t('profile.account', profile)}</Text>

@@ -21,6 +21,7 @@
     "taken": "The name is in use"
   },
   "continue": "Continue",
+  "optional": "optional",
   "step": {
     "place": "Place",
     "name": "Name",
@@ -139,7 +140,7 @@
   },
   "owner": {
     "title": "Contact of the operator",
-    "why": "Anybody can read the contact from the repeater, for example when interference has to be solved. Only what can be public belongs there. The generator does not store it.",
+    "why": "One contact is enough. Anybody can read it from the repeater, for example when interference has to be solved, so only what can be public belongs here. The generator does not store it.",
     "name": "Nickname or callsign",
     "email": "E-mail",
     "telegram": "Telegram",
@@ -158,7 +159,7 @@
     "visit": "Open",
     "paste": "The copied details are pasted by hand.",
     "example": "Example of a page",
-    "optional": "Everything is optional, empty fields are left out.",
+    "optional": "What is not filled in is left out.",
     "fields": {
       "where": {
         "label": "Place"

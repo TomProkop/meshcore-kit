@@ -21,6 +21,7 @@
     "taken": "Jméno už se používá"
   },
   "continue": "Pokračovat",
+  "optional": "nepovinné",
   "step": {
     "place": "Místo",
     "name": "Jméno",
@@ -139,7 +140,7 @@
   },
   "owner": {
     "title": "Kontakt na správce",
-    "why": "Kontakt si z repeateru přečte kdokoli, například když je potřeba řešit rušení. Vyplňuje se jen to, co může být veřejné. Generátor ho neukládá.",
+    "why": "Stačí vyplnit jeden kontakt. Z repeateru si ho přečte kdokoli, například když je potřeba řešit rušení, proto sem patří jen to, co může být veřejné. Generátor ho neukládá.",
     "name": "Přezdívka nebo volací znak",
     "email": "E-mail",
     "telegram": "Telegram",
@@ -158,7 +159,7 @@
     "visit": "Otevřít",
     "paste": "Zkopírované údaje se vkládají ručně.",
     "example": "Příklad stránky",
-    "optional": "Vše je nepovinné, prázdná pole se vynechají.",
+    "optional": "Nevyplněné údaje se vynechají.",
     "fields": {
       "where": {
         "label": "Místo"

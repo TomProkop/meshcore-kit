@@ -17,6 +17,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0 }
 .icon .solid { fill: currentColor; stroke: none }
 .note, small { color: var(--quiet); font-size: .875rem }
 .note { margin: .5rem 0 0 }
+h2 small, summary small { margin-left: .25rem; font-weight: 400 }
 .note a { white-space: nowrap }
 .line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .problem { margin: .375rem 0 0; color: #a8341f; font-size: .875rem }
