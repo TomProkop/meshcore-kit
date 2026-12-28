@@ -31,10 +31,10 @@ export function App() {
   const current = changes.place === place ? changes : UNCHANGED;
   const change = more => setChanges({ ...current, ...more, place });
 
-  const { edit, room, areaCode, shown } = current;
+  const { edit, room, roomTown, areaCode, shown } = current;
   const chosen = useMemo(
-    () => place && !place.rules.example ? chooseName(place, { kind, isExact, room, edit, areaCode, shown }, t) : null,
-    [place, kind, isExact, room, edit, areaCode, shown, t],
+    () => place && !place.rules.example ? chooseName(place, { kind, isExact, room, roomTown, edit, areaCode, shown }, t) : null,
+    [place, kind, isExact, room, roomTown, edit, areaCode, shown, t],
   );
   const choose = ({ place, suffix }) => change({ edit: { place, suffix } });
 
@@ -81,7 +81,7 @@ export function App() {
             <NameForm
               place={place} chosen={chosen} guides={guides}
               kind={kind} onKind={setKind}
-              room={room} onRoom={room => change({ room })}
+              room={room} onRoom={room => change({ room })} onRoomTown={roomTown => change({ roomTown })}
               areaCode={areaCode} onAreaCode={areaCode => change({ areaCode })}
               onChange={choose} onMore={() => change({ shown: shown + 20 })}
             />
@@ -89,7 +89,7 @@ export function App() {
           {step === 2 && <Setup place={place} name={chosen.name} page={chosen.page} regions={chosen.regions} isExact={isExact} onExact={setExact} />}
           {step < 2 && (
             <BottomBar copy={step === 1 ? chosen.name : null} onContinue={last > step ? () => goTo(step + 1) : null}>
-              {step === 0 ? <Status search={search} /> : <ChosenName chosen={chosen} />}
+              {step === 0 ? <Status search={search} /> : <ChosenName chosen={chosen} analyzer={place.rules.analyzer} />}
             </BottomBar>
           )}
         </main>

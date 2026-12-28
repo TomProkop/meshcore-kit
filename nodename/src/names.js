@@ -12,8 +12,9 @@ export function placesToCheck(place) {
 }
 
 // What somebody has done about the name: "edit" is the chosen or typed one, "room"
-// the own name of a room, then a typed code of the area and the number of offered names.
-export const UNCHANGED = { edit: null, room: '', areaCode: '', shown: 6 };
+// the own name of a room and "roomTown" if the town is in front of it, by the rules of
+// the country until somebody decides. Then a typed code of the area and the number of offered names.
+export const UNCHANGED = { edit: null, room: '', roomTown: null, areaCode: '', shown: 6 };
 
 // The town and what is around it, outside settlements only the latter.
 export function whereIs({ address, area }) {
@@ -22,23 +23,27 @@ export function whereIs({ address, area }) {
   return [...new Set([town, around, address.country].filter(Boolean))];
 }
 
-export function chooseName(place, { kind, isExact, room, edit, areaCode, shown }, t) {
+export function chooseName(place, { kind, isExact, room, roomTown, edit, areaCode, shown }, t) {
   const { address, rules, landmarks, missing } = place;
   const typedArea = levels(areaCode);
   const area = place.area ?? (typedArea ? { code: typedArea } : null);
   // People pick a room by what it is about, so the places around are only for repeaters.
   const isRoom = kind === 'room';
-  const names = rules.example || isRoom ? [] : suggest({ ...place, area }, isExact);
-  const picked = isRoom ? { place: room, suffix: '' } : edit;
+  const suggested = rules.example ? [] : suggest({ ...place, area }, isExact);
+  const names = isRoom ? [] : suggested;
+  const inTown = suggested.find(n => n.suffix);
+  const hasTown = Boolean(isRoom && inTown && (roomTown ?? rules.roomTown));
+  const picked = !isRoom ? edit : hasTown ? { place: inTown.place, suffix: room } : { place: room, suffix: '' };
   // Editing starts with the town alone, no suggestion is taken for somebody.
-  const typed = picked ?? { place: names.find(n => n.suffix)?.place ?? '', suffix: '' };
+  const typed = picked ?? { place: inTown?.place ?? '', suffix: '' };
   const [first, suffix] = [typed.place, typed.suffix].map(text => respell(text, rules.letters));
   const short = label({ place: first, suffix });
-  const isNamed = Boolean(picked && slug(first)) && !rules.example;
-  const name = isNamed ? nodeName({ country: address.country_code, area: area?.code, place: first, suffix }) : '';
+  const isNamed = Boolean(picked && slug(hasTown ? suffix : first)) && !rules.example;
+  const join = (place, suffix) => nodeName({ country: address.country_code, area: area?.code, place, suffix });
+  const name = isNamed ? join(first, suffix) : '';
 
   const kindOf = type => t(`origin.${type}`) ?? '';
-  const whole = names.find(n => label(n) === short) ?? { town: first, detail: suffix };
+  const whole = names.find(n => label(n) === short) ?? { town: hasTown ? inTown.town : first, detail: suffix };
   // The station has often only the name of the town.
   const detail = whole.detail && whole.detail === whole.town ? `${kindOf(whole.from?.type)} ${whole.detail}`.trim() : whole.detail;
   const hill = landmarks.find(l => l.below > BELOW_SUMMIT && !names.some(({ from }) => from === l));
@@ -49,7 +54,10 @@ export function chooseName(place, { kind, isExact, room, edit, areaCode, shown }
     page: pageName(name, address.country_code, area?.code),
     area,
     typed,
-    meaning: [address.country, area?.name, whole.town, detail].filter(Boolean).join(' · '),
+    room: { town: isRoom && inTown ? inTown.town : '', hasTown },
+    // Without a name what is before it, so that it is clear how much is left.
+    length: isNamed ? name.length : (slug(first) ? join(first, 'X') : join('X')).length - 1,
+    meaning: [area?.name, whole.town, detail].filter(Boolean).join(' · '),
     isCut: isNamed && !name.endsWith(short),
     choices: names.slice(0, shown).map(n => ({ ...describe(n, kindOf, t), label: label(n), isChosen: isNamed && label(n) === short, place: n.place, suffix: n.suffix })),
     more: Math.max(names.length - shown, 0),

@@ -2,6 +2,7 @@
   "lang": "en",
   "area": "iso",
   "town": true,
+  "roomTown": true,
   "townLength": 10,
   "townCut": 8,
   "townDrop": ["Greater", "City of", "Town of", "Township of", "Village of", "Borough of"],

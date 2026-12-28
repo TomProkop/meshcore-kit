@@ -62,9 +62,12 @@
   },
   "result": {
     "unchosen": "Jméno zatím není zvoleno",
-    "check": "Ověřit, zda není obsazené",
-    "cut": "Jméno bylo zkráceno, vhodnější je zadat kratší.",
+    "check": "Je volné?",
+    "checkHelp": "Ověřit v analyzeru, zda jméno už někdo nemá",
+    "cut": "Celé se nevejde, vhodnější je zadat kratší.",
+    "cutTown": "Celé se nevejde, vhodnější je zadat kratší nebo vynechat obec.",
     "room": "Jméno místnosti",
+    "roomTown": "Uvést ve jméně: {town}",
     "example": "V této zemi se používá jiný formát, například `{example}`. [Popis formátu]({source})",
     "unnamed": "V okolí není v mapě žádný název zapsaný latinkou. Jméno lze zadat ručně.",
     "noArea": "Kód této oblasti zatím nikdo nezapsal, jméno je proto bez něj. Pokud ho okolní repeatery používají, lze ho doplnit v ruční úpravě."
@@ -103,7 +106,7 @@
     "area": "Kód oblasti, pokud ho okolní repeatery používají",
     "place": "Obec, čtvrť nebo známé místo",
     "suffix": "Místo v obci",
-    "length": "{length} z {max} znaků."
+    "left": "Zbývá: {left} z {max} znaků"
   },
   "commands": {
     "title": "Příkazy pro nastavení",

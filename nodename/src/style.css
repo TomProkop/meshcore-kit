@@ -60,10 +60,10 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0 }
 .field { margin: 0 0 1rem }
 label, legend, .label { display: block; padding: 0; font-size: .875rem; font-weight: 500 }
 .field > label, .field > legend, .search label { margin-bottom: .25rem }
-input:not([type=radio]), select { width: 100%; min-width: 0; min-height: 2.75rem; margin: 0; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: var(--round); background: #fff; color: inherit; font: inherit }
-input:not([type=radio]):focus-visible { outline-offset: 0 }
+input:not([type=radio], [type=checkbox]), select { width: 100%; min-width: 0; min-height: 2.75rem; margin: 0; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: var(--round); background: #fff; color: inherit; font: inherit }
+input:not([type=radio], [type=checkbox]):focus-visible { outline-offset: 0 }
 input::placeholder { color: #6b7585 }
-input[type=radio] { flex: none; width: 1.125rem; height: 1.125rem; margin: 0 }
+input:is([type=radio], [type=checkbox]) { flex: none; width: 1.125rem; height: 1.125rem; margin: 0 }
 .select { position: relative }
 .select select { padding-right: 2.25rem; appearance: none; text-overflow: ellipsis }
 .select .icon { position: absolute; top: calc(50% - .5rem); right: .625rem; color: var(--quiet); pointer-events: none }
@@ -76,6 +76,17 @@ input[type=radio] { flex: none; width: 1.125rem; height: 1.125rem; margin: 0 }
 .switch label:has(:checked) { z-index: 1; border-color: var(--accent); background: #e9f0f9; color: var(--accent-dark) }
 .switch label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px }
 .switch + .note, .field:has(.switch) { margin-bottom: 0 }
+
+/* How much of the name is left */
+.length { --state: #2f8a57; margin-bottom: .75rem }
+.length[data-state=low] { --state: #c77f00 }
+.length[data-state=over] { --state: #c4442e }
+.field:has(+ .length) { margin-bottom: .625rem }
+.cells { display: flex; gap: 2px }
+.cells span { flex: 1; height: .5rem; border-radius: 1px; background: var(--line) }
+.cells .used { background: var(--state) }
+.length .note { margin-top: .375rem }
+.length[data-state=over] .note { color: #a8341f }
 
 /* Disclosure */
 .disclosure { border-top: 1px solid var(--line) }
@@ -165,10 +176,14 @@ progress { display: block; width: 100%; height: 4px; margin-top: .375rem }
 
 /* Result */
 .result { padding: 1rem 0 }
-.check { min-height: 1.5em }
 .choices, .room { margin-top: 1.25rem }
 .name { container-type: inline-size }
 .name output { display: block; font-size: min(1.375rem, 100cqi / 14); font-weight: 600; line-height: 1.3; white-space: nowrap } /* 23 characters fit in */
+.under { display: flex; gap: .5rem; align-items: center }
+.under .line { flex: 1 }
+.check { position: relative; display: flex; flex: none; gap: .25rem; align-items: center; padding: 0 .5rem; border-radius: 1rem; background: #e9f0f9; color: var(--accent-dark); font-size: .8125rem; font-weight: 600; line-height: 1.25rem; text-decoration: none }
+.check .icon { width: .75rem; height: .75rem; stroke-width: 1.75 }
+.check::after { position: absolute; inset: -.75rem -.5rem -.625rem; content: '' } /* large enough for a finger */
 .name output, .commands code { -webkit-user-select: all; user-select: all }
 .choices legend { margin-bottom: .375rem }
 .choices label { display: grid; grid-template-columns: auto 1fr auto; column-gap: .75rem; align-items: center; padding: .5rem; border-top: 1px solid var(--line); font-size: 1rem; font-weight: 400; line-height: 1.35; cursor: pointer }
@@ -188,6 +203,7 @@ progress { display: block; width: 100%; height: 4px; margin-top: .375rem }
 }
 
 @media (hover: hover) {
+  .check:hover { background: #d8e5f5 }
   .button:enabled:hover, .choices label:hover, .window .close:hover { background: var(--shade) }
   .button.main:enabled:hover { background: var(--accent-dark) }
   .bar button:hover { background: #ffffff14; color: #fff }

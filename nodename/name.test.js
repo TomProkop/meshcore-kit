@@ -565,7 +565,7 @@ test('countries', () => {
   for (const file of files) {
     assert.match(file, /^[a-z]{2}\.json$/);
     const {
-      status, checked, source, center, lang, example, area, areas = {}, town, townLength, townCut, townDrop = [], townShort = {}, towns = {}, replace = {}, replaceIfLong = {}, localLanguage, sides, words = {}, overrides = {},
+      status, checked, source, center, lang, example, area, areas = {}, town, roomTown, townLength, townCut, townDrop = [], townShort = {}, towns = {}, replace = {}, replaceIfLong = {}, localLanguage, sides, words = {}, overrides = {},
       analyzer, guides = {}, regions = [], steps = [], ...rest
     } = read(path.parse(file).name);
     assert.deepEqual(rest, {}, file);
@@ -573,7 +573,7 @@ test('countries', () => {
     assert.match(status, /^(agreed|common|proposed)$/, file);
     assert.match(checked, /^\d{4}-\d\d-\d\d$/, file);
     assert.match(area ?? 'iso', /^(iso|municipality|postcode)$/, file);
-    assert.match(String(town), /^(undefined|true|false)$/, file);
+    for (const flag of [town, roomTown]) assert.match(String(flag), /^(undefined|true|false)$/, file);
     assert.ok((townCut ?? 8) <= (townLength ?? 10), file);
     for (const more of Object.values(overrides)) assert.ok(Object.keys(more).every(key => key in cz || ['towns', 'localLanguage'].includes(key)), file);
     for (const code of Object.values({ ...towns, ...townShort })) assert.ok(slug(code) === code && code.length <= 10, `${file}: ${code}`);

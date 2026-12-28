@@ -47,7 +47,7 @@ The generator puts the hill first if the node stands on it, `CZ-PLZ-Plzen-Homolk
 
 | Node | Name | |
 |---|---|---|
-| room server | `CZ-PHA-Hackerspace` | name of the room after the area, as in [Austria](https://meshcore.at/en/) |
+| room server | `CZ-VYS-Zdar-Hackerspace` | name of the room after the town. A room for the whole area can be without the town, `CZ-VYS-Hackerspace`, in [Austria](https://meshcore.at/en/) they all are. |
 | observer | `CZ-JMK-Brno-Omega-OBS` | like a repeater, `OBS` is optional |
 | forwarder | `CZ-JMK-NadrzVranov-CZ`, `CZ-JMK-NadrzVranov-EU` | the network of each side at the end, a proposal based on `Border-CZ` and `Border-SK` in [ZephCore](https://github.com/recrof/ZephCore/blob/forwarder/docs/FORWARDER.md) |
 | companion | `OK1ABC`, `Alice` | nickname or callsign, no place |

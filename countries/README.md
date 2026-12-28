@@ -24,6 +24,7 @@ These four are required, the rest is optional.
 | `areas` | what OpenStreetMap calls the area and the code that goes into the name. The key can be an ISO code (`CZ-64`), a name (`Bezirk Gänserndorf`) or a postcode (`1040`). The first match wins. |
 | `area` | what to use when nothing in `areas` matches: `iso` for the letters of ISO 3166-2, `postcode`, or `municipality` if `areas` lists municipalities. Only their names and ISO codes count then, not a village or a province of the same name. Without a code the name is without the area until somebody types it in. |
 | `town` | `false` leaves the town out, for countries where the area is a municipality or a postcode. It stays if the code of the area is not known. |
+| `roomTown` | `false` leaves the town out of names of room servers unless somebody adds it, [at.json](at.json) |
 | `townLength`, `townCut` | a town up to `townLength` letters is written whole, a longer one is cut to `townCut` by rule 3 in [naming.md](../naming.md) |
 | `townShort` | words to shorten in names of towns, `Wiener` to `Wr` |
 | `townDrop` | words that an official name of a town starts with and people leave out, `Grad` in Grad Zagreb |

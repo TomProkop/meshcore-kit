@@ -26,6 +26,15 @@ export function Select({ label, options, onChange, ...rest }) {
   );
 }
 
+export function Checkbox({ label, onChange, ...rest }) {
+  return (
+    <label className="option">
+      <input type="checkbox" onChange={event => onChange(event.target.checked)} {...rest} />
+      {label}
+    </label>
+  );
+}
+
 // A few options side by side.
 export function Switch({ label, options, value, onChange }) {
   const id = useId();

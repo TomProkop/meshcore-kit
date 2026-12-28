@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTexts } from '../texts.js';
 import { Button, CopyButton } from './Button.jsx';
+import { Icon } from './Icon.jsx';
 
 const STEPS = ['place', 'name', 'commands'];
 
@@ -44,13 +45,20 @@ export function BottomBar({ copy, onContinue, children }) {
   );
 }
 
-export function ChosenName({ chosen }) {
+export function ChosenName({ chosen, analyzer }) {
   const t = useTexts();
   if (!chosen.name) return <p className="title">{t('result.unchosen')}</p>;
   return (
     <div className="name">
       <output>{chosen.name}</output>
-      <p className="note line">{chosen.meaning}</p>
+      <div className="under">
+        <p className="note line">{chosen.meaning}</p>
+        {analyzer && (
+          <a className="check" href={`${analyzer}/#/nodes?search=${encodeURIComponent(chosen.name)}`} target="_blank" rel="noopener" title={t('result.checkHelp')}>
+            {t('result.check')}<Icon name="external" />
+          </a>
+        )}
+      </div>
     </div>
   );
 }

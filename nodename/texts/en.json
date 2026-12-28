@@ -62,9 +62,12 @@
   },
   "result": {
     "unchosen": "No name chosen yet",
-    "check": "Check whether it is taken",
-    "cut": "The name was cut, it is better to enter a shorter one.",
+    "check": "Is it free?",
+    "checkHelp": "Check in the analyzer whether somebody has the name",
+    "cut": "It does not fit, a shorter one is better.",
+    "cutTown": "It does not fit, a shorter one is better or one without the town.",
     "room": "Name of the room",
+    "roomTown": "Include in the name: {town}",
     "example": "This country uses a different format, for example `{example}`. [Description]({source})",
     "unnamed": "The map has no name in Latin letters around here. It can be entered by hand.",
     "noArea": "Nobody has listed the code of this area yet, so the name is without it. If nearby repeaters use one, it can be added in the manual edit."
@@ -103,7 +106,7 @@
     "area": "Area code, if nearby repeaters use one",
     "place": "Town, quarter or known place",
     "suffix": "Place in the town",
-    "length": "{length} of {max} characters."
+    "left": "Left: {left} of {max} characters"
   },
   "commands": {
     "title": "Setup commands",

@@ -2,23 +2,14 @@ import { MAX_BYTES } from '../../name.js';
 import { useTexts } from '../texts.js';
 import { Button } from './Button.jsx';
 import { Disclosure } from './Disclosure.jsx';
-import { Field, Switch } from './Field.jsx';
+import { Checkbox, Field, Switch } from './Field.jsx';
 import { Link } from './Text.jsx';
 
 // Everything that changes the name. A repeater is named after a place, a room has its own name.
-export function NameForm({ place, chosen, guides, kind, onKind, room, onRoom, onChange, onMore, areaCode, onAreaCode }) {
+export function NameForm({ place, chosen, guides, kind, onKind, room, onRoom, onRoomTown, onChange, onMore, areaCode, onAreaCode }) {
   const t = useTexts();
   const { name, typed, choices } = chosen;
-  const { analyzer } = place.rules;
   const areaField = !place.area && <Field label={t('edit.area')} value={areaCode} onChange={onAreaCode} maxLength={8} />;
-  const limits = (
-    <>
-      {name && <p className="note">{t('edit.length', { length: name.length, max: MAX_BYTES })}</p>}
-      {chosen.isCut && <p role="alert">{t('result.cut')}</p>}
-    </>
-  );
-  // The line is there also without a name, so that choosing moves nothing.
-  const check = analyzer && <p className="note check">{name && <Link href={`${analyzer}/#/nodes?search=${encodeURIComponent(name)}`}>{t('result.check')}</Link>}</p>;
   return (
     <section className="result">
       <Switch
@@ -32,8 +23,8 @@ export function NameForm({ place, chosen, guides, kind, onKind, room, onRoom, on
         <div className="room">
           {areaField}
           <Field label={t('result.room')} value={room} onChange={onRoom} placeholder="Hackerspace" />
-          {limits}
-          {check}
+          <Length chosen={chosen} />
+          {chosen.room.town && <Checkbox label={t('result.roomTown', { town: chosen.room.town })} checked={chosen.room.hasTown} onChange={onRoomTown} />}
         </div>
       ) : (
         <>
@@ -41,16 +32,29 @@ export function NameForm({ place, chosen, guides, kind, onKind, room, onRoom, on
           {chosen.more > 0 && <Button className="more" onClick={onMore}>{t('choices.more', { count: chosen.more })}</Button>}
           {chosen.notes.length > 0 && <p className="note">{chosen.notes.join(' ')}</p>}
           {!chosen.area && (name || choices.length > 0) && <p className="note">{t('result.noArea')}</p>}
-          {check}
           <Disclosure title={t('edit.title')} isNeeded={!choices.length}>
             {areaField}
             <Field label={t('edit.place')} value={typed.place} onChange={place => onChange({ ...typed, place })} />
             <Field label={t('edit.suffix')} value={typed.suffix} onChange={suffix => onChange({ ...typed, suffix })} maxLength={16} />
-            {limits}
+            <Length chosen={chosen} />
           </Disclosure>
         </>
       )}
     </section>
+  );
+}
+
+// One cell for each character that fits in the name.
+function Length({ chosen: { length, isCut, room } }) {
+  const t = useTexts();
+  const left = MAX_BYTES - length;
+  return (
+    <div className="length" data-state={isCut ? 'over' : left <= 3 ? 'low' : 'fits'}>
+      <div className="cells" aria-hidden="true">
+        {Array.from({ length: MAX_BYTES }, (_, i) => <span key={i} className={isCut || i < length ? 'used' : ''} />)}
+      </div>
+      <p className="note" aria-live="polite">{isCut ? t(room.hasTown ? 'result.cutTown' : 'result.cut') : t('edit.left', { left, max: MAX_BYTES })}</p>
+    </div>
   );
 }
 
