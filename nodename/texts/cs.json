@@ -140,14 +140,14 @@
   },
   "owner": {
     "title": "Kontakt na správce",
-    "why": "Stačí vyplnit jeden kontakt. Z repeateru si ho přečte kdokoli, například když je potřeba řešit rušení, proto sem patří jen to, co může být veřejné. Generátor ho neukládá.",
+    "why": "Přečte si ho z repeateru kdokoli, například když je potřeba řešit rušení, proto sem patří jen to, co může být veřejné. Generátor ho neukládá.",
     "name": "Přezdívka nebo volací znak",
-    "email": "E-mail",
-    "telegram": "Telegram",
-    "discord": "Discord",
-    "wrong": "Tento tvar není platný.",
-    "noContact": "Pro vytvoření příkazu je potřeba alespoň jeden kontakt.",
-    "long": "Kontakt je delší než 119 bajtů, repeater by ho zkrátil.",
+    "contact": "Kontakt",
+    "example": "jmeno@example.org",
+    "forms": "Stačí jeden, více se odděluje čárkou. E‑mail, odkaz jako `t.me/jmeno` nebo služba a jméno jako `Discord: jmeno`.",
+    "unclear": "Není poznat, o jakou službu jde.",
+    "noContact": "Do příkazu je potřeba i kontakt.",
+    "long": "Údaje jsou delší než 119 bajtů, repeater by je zkrátil.",
     "left": "Kontakt není úplný, v příkazech zatím nebude."
   },
   "profile": {

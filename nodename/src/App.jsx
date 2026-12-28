@@ -148,7 +148,7 @@ export function App() {
             </BottomBar>
           )}
           {step === 2 && (
-            <BottomBar info={<p>{t(owner?.wrong.length || owner?.problem ? 'owner.left' : 'profile.optional')}</p>}>
+            <BottomBar info={<p>{t(owner?.problem ? 'owner.left' : 'profile.optional')}</p>}>
               <Button isMain {...goOn}>{t('continue')}</Button>
             </BottomBar>
           )}

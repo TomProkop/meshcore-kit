@@ -140,14 +140,14 @@
   },
   "owner": {
     "title": "Contact of the operator",
-    "why": "One contact is enough. Anybody can read it from the repeater, for example when interference has to be solved, so only what can be public belongs here. The generator does not store it.",
+    "why": "Anybody can read it from the repeater, for example when interference has to be solved, so only what can be public belongs here. The generator does not store it.",
     "name": "Nickname or callsign",
-    "email": "E-mail",
-    "telegram": "Telegram",
-    "discord": "Discord",
-    "wrong": "This is not valid.",
-    "noContact": "The command needs at least one contact.",
-    "long": "The contact is longer than 119 bytes, the repeater would cut it.",
+    "contact": "Contact",
+    "example": "name@example.org",
+    "forms": "One is enough, more are separated by a comma. An e‑mail, a link such as `t.me/name` or a service and a name such as `Discord: name`.",
+    "unclear": "It is not clear which service it is.",
+    "noContact": "The command needs a contact too.",
+    "long": "This is longer than 119 bytes, the repeater would cut it.",
     "left": "The contact is not complete, the commands will be without it."
   },
   "profile": {

@@ -13,7 +13,7 @@ export function Profile({ place, chosen, isRepeater, isExact, onExact, contact, 
   return (
     <div className="setup">
       <Position isExact={isExact} onExact={onExact} />
-      {isRepeater && <OwnerForm parts={rules.owner} owner={owner} filled={contact} onFill={onContact} />}
+      {isRepeater && <OwnerForm owner={owner} filled={contact} onFill={onContact} />}
       {isRepeater && rules.profile && !chosen.keepsName && (
         <PageForm profile={rules.profile} known={knownValues(chosen, isExact ? point : shifted, owner)} filled={filled} onFill={onFill} />
       )}

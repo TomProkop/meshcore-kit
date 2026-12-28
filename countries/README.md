@@ -39,7 +39,7 @@ These four are required, the rest is optional.
 | `analyzer` | a CoreScope analyzer to check whether a name is taken. If it has `https://mesh.prokopus.com` in `corsAllowedOrigins`, the page shows it with the nearest repeaters, otherwise there is a link. |
 | `guides` | links for `repeater`, a `glossary` and a `flasher` that can also configure the node |
 | `regions` | each item becomes a `region put` command, `{area}` is the code from `areas` |
-| `owner` | parts of the operator's contact in their order, out of `name`, `email`, `discord` and `telegram`, see [owner-info.md](../owner-info.md) |
+| `owner` | order of `name` and `contact` in [the contact of the operator](../owner-info.md), the default is this one |
 | `steps` | further steps for the country, texts by language |
 | `profile` | where the community keeps details of each repeater, on its wiki or elsewhere. `site` is its name shown on the page, `text` says what it is good for, `account` how to get an account, `example` an optional example. `fields` are those of `where`, `status`, `device`, `antenna`, `power`, `firmware` and `coverage` it has a use for, `template` is the text made from them and `url` the page. With `{text}` in `url` the link opens an editor with the text, without it the text is copied by hand. `{name}`, `{page}`, `{where}`, `{area}`, `{position}`, `{admin}`, `{contact}`, `{regions}` and `{date}` are known. `{page}` is the name without the country and area, in lower case and without hyphens. A part of the template with an empty value is left out. |
 

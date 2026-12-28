@@ -60,7 +60,6 @@
     "CZ-72": "ZLK",
     "CZ-80": "MSK"
   },
-  "owner": ["name", "telegram", "email"],
   "profile": {
     "site": "meshcore.cz",
     "text": {
