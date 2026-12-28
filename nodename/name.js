@@ -181,7 +181,7 @@ function findTown(address, area, landmarks, rules) {
   const { suburb, quarter, borough, neighbourhood } = address;
   const whole = townOf(address);
   const home = withoutKind(whole, rules);
-  const here = { address, landmarks, rules, home };
+  const here = { landmarks, rules, home };
   const settlements = landmarks.filter(l => l.type === 'settlement');
   here.near = settlements.filter(l => l.distance <= IN_VILLAGE);
   // The village goes before the hamlet if the node is in the middle of it.
@@ -626,4 +626,4 @@ function readPosition(text) {
   return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
 }
 
-export { MAX_BYTES, BELOW_SUMMIT, UNSURE, applyRules, languageOf, getArea, findArea, isoArea, joinAddress, suggestNames, respell, slug, levels, label, nameHead, nodeName, pageName, parsePosition };
+export { MAX_BYTES, BELOW_SUMMIT, UNSURE, applyRules, languageOf, getArea, findArea, isoArea, joinAddress, suggestNames, respell, slug, levels, label, nameHead, nodeName, pageName, parsePosition, townOf };

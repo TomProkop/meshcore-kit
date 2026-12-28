@@ -192,7 +192,7 @@ function readLandmarks({ elements: found }, position, kinds = []) {
       international: Boolean(tags.iata),
       own: Boolean(tags.wikidata) && !['square', 'station', 'airport'].includes(type),
     };
-  }).sort((a, b) => a.distance - b.distance);
+  }).sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0)); // areas around have none
 }
 
 async function heightAt({ lat, lon }) {

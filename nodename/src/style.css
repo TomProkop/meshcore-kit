@@ -1,4 +1,4 @@
-/* Sizes of text: 1.375rem the name, 1.125rem titles, 1rem text and fields, .875rem labels, buttons and notes. */
+/* Sizes of text: 1.375rem the name, 1.125rem titles, 1rem text and fields, .875rem labels, buttons and notes, .8125rem code and parts of the name, .75rem the map. */
 :root {
   color-scheme: light; font: 16px/1.5 system-ui, sans-serif; accent-color: var(--accent);
   --text: #1a2230; --quiet: #586273; --line: #d3d8e0; --edge: #8a94a4; --shade: #f3f5f8;
@@ -58,7 +58,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0 }
 
 /* Field, a phone zooms in on one with a text under 16 px */
 .field { margin: 0 0 1rem }
-label, legend, .label { display: block; padding: 0; font-size: .875rem; font-weight: 500 }
+label, legend { display: block; padding: 0; font-size: .875rem; font-weight: 500 }
 .field > label, .field > legend, .search label { margin-bottom: .25rem }
 input:not([type=radio], [type=checkbox]), select { width: 100%; min-width: 0; min-height: 2.75rem; margin: 0; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: var(--round); background: #fff; color: inherit; font: inherit }
 input:not([type=radio], [type=checkbox]):focus-visible { outline-offset: 0 }
@@ -75,7 +75,7 @@ input:is([type=radio], [type=checkbox]) { flex: none; width: 1.125rem; height: 1
 .switch input { position: absolute; opacity: 0 }
 .switch label:has(:checked) { z-index: 1; border-color: var(--accent); background: #e9f0f9; color: var(--accent-dark) }
 .switch label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px }
-.switch + .note, .field:has(.switch) { margin-bottom: 0 }
+.field:has(.switch) { margin-bottom: 0 }
 
 /* How much of the name is left */
 .length { --state: #2f8a57; margin-bottom: .75rem }
@@ -91,9 +91,6 @@ input:is([type=radio], [type=checkbox]) { flex: none; width: 1.125rem; height: 1
 /* Disclosure */
 .disclosure { border-top: 1px solid var(--line) }
 .result .disclosure { margin-top: 1.25rem }
-.setup { padding: 1.25rem 0 1.5rem }
-.setup h2 { margin: 0 0 .75rem; font-size: 1.125rem; font-weight: 600 }
-.setup section { margin-bottom: 1.5rem }
 .disclosure:last-child { border-bottom: 1px solid var(--line) }
 .disclosure summary { display: flex; align-items: center; justify-content: space-between; min-height: 3rem; font-weight: 500; list-style: none; cursor: pointer }
 .disclosure summary::-webkit-details-marker { display: none }
@@ -138,11 +135,12 @@ input:is([type=radio], [type=checkbox]) { flex: none; width: 1.125rem; height: 1
 .path b { padding: .125rem .5rem; border-radius: 1rem; background: #9a4be0; color: #fff; font-size: .75rem }
 .path code { color: var(--accent); font-weight: 600 }
 
-/* Search and map */
 /* The page scrolls inside. Telegram and Safari have their buttons over the page and what is outside the window shows under them. */
 #root { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden auto }
 #root:has(dialog[open]) { overflow: hidden }
 main { display: flex; flex: 1; flex-direction: column; padding: 0 1rem }
+
+/* Search and map */
 .place > p:first-child { margin: 1rem 0 }
 .search { display: grid; grid-template-columns: 1fr auto; column-gap: .5rem; margin: 1rem 0 }
 .search label { grid-column: 1 / 3 }
@@ -161,8 +159,7 @@ main { display: flex; flex: 1; flex-direction: column; padding: 0 1rem }
 .pin circle { fill: #fff }
 /* A point that names come from, a diamond with its name on the first free side */
 .spot b { position: absolute; inset: 3px; border: 2px solid #fff; background: var(--accent); box-shadow: 0 0 0 1.5px var(--bar); rotate: 45deg }
-.spot span { position: absolute; width: max-content; max-width: 9rem; padding: 0 .25rem; border: 1px solid var(--bar); border-radius: 3px; background: #fff; color: var(--text); font-weight: 600; line-height: 1.25; opacity: 0; pointer-events: none }
-.spot span { top: 50%; left: calc(100% + 3px); translate: 0 -50% }
+.spot span { position: absolute; top: 50%; left: calc(100% + 3px); translate: 0 -50%; width: max-content; max-width: 9rem; padding: 0 .25rem; border: 1px solid var(--bar); border-radius: 3px; background: #fff; color: var(--text); font-weight: 600; line-height: 1.25; opacity: 0; pointer-events: none }
 .spot[data-side=left] span { right: calc(100% + 3px); left: auto }
 .spot[data-side=below] span { top: calc(100% + 3px); left: 50%; translate: -50% }
 .spot[data-side=above] span { top: auto; bottom: calc(100% + 3px); left: 50%; translate: -50% }
@@ -201,6 +198,9 @@ progress { display: block; width: 100%; height: 4px; margin-top: .375rem }
 .choices label:has(:checked) code { font-weight: 600 }
 .choices small { display: block; overflow-wrap: anywhere }
 .more { width: 100%; margin-top: .75rem }
+.setup { padding: 1.25rem 0 1.5rem }
+.setup h2 { margin: 0 0 .75rem; font-size: 1.125rem; font-weight: 600 }
+.setup section { margin-bottom: 1.5rem }
 .commands { margin: .5rem 0 0; padding: 0; list-style: none }
 .commands li { display: flex; gap: .75rem; align-items: center; justify-content: space-between; padding: .5rem 0; border-top: 1px solid var(--line); line-height: 1.35 }
 .commands li:last-child { border-bottom: 1px solid var(--line) }

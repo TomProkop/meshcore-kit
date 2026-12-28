@@ -24,7 +24,7 @@ export function About({ isAdding, onClose }) {
           ))}
         </dl>
       </Section>
-      <Section name="data" />
+      <Section name="data"><p><Text>{t('privacy')}</Text></p></Section>
     </Modal>
   );
 }

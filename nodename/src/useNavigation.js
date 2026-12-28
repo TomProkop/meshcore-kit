@@ -39,7 +39,7 @@ export function useNavigation(query) {
       setCurrent(read());
     },
     // "From" is 0 if another place was found since the last step.
-    goTo: (next, from = step) => {
+    goTo: (next, from) => {
       if (next < from) return history.go(next - from);
       history.replaceState({ ...history.state, step: from }, '');
       for (let i = from + 1; i <= next; i++) history.pushState({ step: i }, '');

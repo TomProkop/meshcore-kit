@@ -71,7 +71,7 @@ export async function explore(point, { signal, onStep, onCountry }) {
   const found = await inTime(nearby, 15);
   signal.throwIfAborted();
   const landmarks = found ?? [];
-  const place = { point, shifted: shift(point), address, rules, landmarks, area: findArea(address, rules, landmarks), namesakes: {} };
+  const place = { point, shifted: shift(point), address, rules, landmarks, area: areaOf(address, rules, landmarks), namesakes: {} };
 
   onStep('unique');
   const namesakes = place.area?.name ? await inTime(findNamesakes(placesToCheck(place), place.area.name, point), 8) : {};
@@ -80,7 +80,7 @@ export async function explore(point, { signal, onStep, onCountry }) {
 }
 
 // Nominatim does not say which municipality a village in Belgium or Croatia belongs to.
-function findArea(address, rules, landmarks) {
+function areaOf(address, rules, landmarks) {
   const [municipality, district] = ['municipality', 'district'].map(type => landmarks.find(l => l.type === type)?.name);
   if (rules.area !== 'municipality' && district) return getArea({ ...address, district }, rules);
   return getArea(address, rules) ?? (municipality ? getArea({ ...address, municipality }, rules) : null);

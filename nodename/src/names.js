@@ -1,9 +1,7 @@
 // The names offered for a place and the one that is chosen.
-import { BELOW_SUMMIT, UNSURE, label, levels, nameHead, nodeName, pageName, respell, slug, suggestNames } from '../name.js';
+import { BELOW_SUMMIT, UNSURE, label, levels, nameHead, nodeName, pageName, respell, slug, suggestNames, townOf } from '../name.js';
 
-// Whoever shifts the position does not want the street in the name either.
-const suggest = ({ address, area, landmarks, rules, namesakes }, isExact = true) =>
-  suggestNames(isExact ? address : { ...address, road: undefined }, area, landmarks, { ...rules, namesakes });
+const suggest = ({ address, area, landmarks, rules, namesakes }) => suggestNames(address, area, landmarks, { ...rules, namesakes });
 
 // The municipality and the hill can have the same name as another one.
 export function placesToCheck(place) {
@@ -18,18 +16,17 @@ export const UNCHANGED = { edit: null, room: '', roomTown: null, areaCode: '', s
 
 // The town and what is around it, outside settlements only the latter.
 export function whereIs({ address, area }) {
-  const town = address.city ?? address.town ?? address.township ?? address.village ?? address.municipality ?? address.hamlet;
   const around = area?.name ?? address.state ?? address.region ?? address.county;
-  return [...new Set([town, around, address.country].filter(Boolean))];
+  return [...new Set([townOf(address), around, address.country].filter(Boolean))];
 }
 
-export function chooseName(place, { kind, isExact, room, roomTown, edit, areaCode, shown }, t) {
+export function chooseName(place, { kind, room, roomTown, edit, areaCode, shown }, t) {
   const { address, rules, landmarks, missing } = place;
   const typedArea = levels(areaCode);
   const area = place.area ?? (typedArea ? { code: typedArea } : null);
   // People pick a room by what it is about, so the places around are only for repeaters.
   const isRoom = kind === 'room';
-  const suggested = rules.example ? [] : suggest({ ...place, area }, isExact);
+  const suggested = suggest({ ...place, area });
   const names = isRoom ? [] : suggested;
   const inTown = suggested.find(n => n.suffix);
   const hasTown = Boolean(isRoom && inTown && (roomTown ?? rules.roomTown));
@@ -38,7 +35,7 @@ export function chooseName(place, { kind, isExact, room, roomTown, edit, areaCod
   const typed = picked ?? { place: inTown?.place ?? '', suffix: '' };
   const [first, suffix] = [typed.place, typed.suffix].map(text => respell(text, rules.letters));
   const short = label({ place: first, suffix });
-  const isNamed = Boolean(picked && slug(hasTown ? suffix : first)) && !rules.example;
+  const isNamed = Boolean(picked && slug(hasTown ? suffix : first));
   const join = (place, suffix) => nodeName({ country: address.country_code, area: area?.code, place, suffix });
   const name = isNamed ? join(first, suffix) : '';
 

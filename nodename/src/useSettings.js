@@ -32,12 +32,18 @@ function start() {
   };
 }
 
+// Until it is chosen, the language follows the country.
+function langOf({ country, chosenLang }) {
+  const { lang } = rulesOf(country);
+  return chosenLang ?? (isLanguage(lang) ? lang : 'en');
+}
+
 // The country and the language, from the address, the last visit or a guess.
 export function useSettings() {
-  const [{ country, chosenLang, position, isNew, isLinked }, set] = useState(start);
+  const [settings, set] = useState(start);
+  const { country, position, isNew, isLinked } = settings;
+  const lang = langOf(settings);
   const change = changes => set(settings => ({ ...settings, ...changes, isLinked: true }));
-  const countryLang = rulesOf(country).lang;
-  const lang = chosenLang ?? (isLanguage(countryLang) ? countryLang : 'en'); // until chosen it follows the country
 
   useEffect(() => {
     const t = textsIn(lang);
@@ -55,7 +61,7 @@ export function useSettings() {
     isNew,
     setCountry: country => change({ country: isKnown(country) ? country : '' }),
     // A click behind the border changes the rules, but not the language of the page.
-    enterCountry: country => change({ country: isKnown(country) ? country : '', chosenLang: lang }),
+    enterCountry: country => set(settings => ({ ...settings, country: isKnown(country) ? country : '', chosenLang: langOf(settings), isLinked: true })),
     setLang: chosenLang => change({ chosenLang }),
     confirm: () => {
       save({ country, lang });

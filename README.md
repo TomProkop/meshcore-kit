@@ -12,24 +12,7 @@ Notes: [routing between countries](transit) with collected data, [the Czech comm
 
 A link can open the map at a position, `https://mesh.prokopus.com/nodename/?country=cz&lat=48.896&lon=16.064`. Without `country` it is the one where the position is, `lang` is the language of the page.
 
-With `embed=1` a tool can show the page in a frame and get the chosen name and the position of the pin back.
-
-```html
-<iframe allow="geolocation"
-  src="https://mesh.prokopus.com/nodename/?embed=1&country=cz&lang=cs"
-  style="width: 100%; max-width: 26rem;
-         height: 40rem; border: 1px solid #ccc"></iframe>
-<script>
-addEventListener('message', ({ origin, data }) => {
-  if (origin !== 'https://mesh.prokopus.com') return;
-  if (data?.type !== 'nodename') return;
-  // fill in the fields of the tool here
-  console.log(data.name, data.lat, data.lon);
-});
-</script>
-```
-
-The message is `{ type: 'nodename', name: 'CZ-JMK-Unanov-Vodojem', kind: 'repeater', lat: 48.896, lon: 16.064 }`. With `kind=repeater` or `kind=room` in the address people cannot choose the other one. A site that does not allow frames can open the same address by `window.open`, without `noopener`, the window closes itself after sending.
+With `embed=1` a tool can show the page in a frame or a window and get the chosen name with the position back. The code, the parameters and the message are in the [guide on the page](https://mesh.prokopus.com/nodename/?lang=en#embed).
 
 [name.js](nodename/name.js) and [landmarks.js](nodename/landmarks.js) are JavaScript modules without dependencies or keys, they run in a browser. This makes names for a position:
 

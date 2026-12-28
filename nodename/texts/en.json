@@ -175,7 +175,7 @@
     "data": {
       "title": "Sources of data",
       "text": [
-        "Names come from OpenStreetMap, heights from [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/). The position is sent to Nominatim and Overpass, near hills also to Terrain Tiles."
+        "Names come from OpenStreetMap, heights from [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)."
       ]
     }
   }

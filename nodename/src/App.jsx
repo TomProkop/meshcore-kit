@@ -36,8 +36,8 @@ export function App() {
 
   const { edit, room, roomTown, areaCode, shown } = current;
   const chosen = useMemo(
-    () => place && !place.rules.example ? chooseName(place, { kind, isExact, room, roomTown, edit, areaCode, shown }, t) : null,
-    [place, kind, isExact, room, roomTown, edit, areaCode, shown, t],
+    () => place && !place.rules.example ? chooseName(place, { kind, room, roomTown, edit, areaCode, shown }, t) : null,
+    [place, kind, room, roomTown, edit, areaCode, shown, t],
   );
   const choose = ({ place, suffix }) => change({ edit: { place, suffix } });
 
@@ -58,9 +58,12 @@ export function App() {
   const step = steppedPlace === place ? Math.min(navigation.step, last) : 0;
   const goTo = next => {
     setSteppedPlace(place);
-    // The history can be further than the screen, when the name was cleared.
-    navigation.goTo(next, steppedPlace === place ? navigation.step : 0);
+    navigation.goTo(next, step);
   };
+  // The forward button does not get further than the steps that are ready.
+  useEffect(() => {
+    if (steppedPlace === place && navigation.step > last) navigation.goTo(last, navigation.step);
+  }, [navigation.step, last]);
 
   return (
     <Texts value={t}>

@@ -175,7 +175,7 @@
     "data": {
       "title": "Zdroje dat",
       "text": [
-        "Názvy jsou z OpenStreetMap, výšky z [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/). Zadaná poloha se odesílá službám Nominatim a Overpass, u kopců i Terrain Tiles."
+        "Názvy jsou z OpenStreetMap, výšky z [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)."
       ]
     }
   }
