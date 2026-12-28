@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { About } from './components/About.jsx';
 import { Button } from './components/Button.jsx';
 import { Embed } from './components/Embed.jsx';
@@ -46,7 +46,16 @@ export function App() {
   const freeName = chosen && !chosen.isTaken ? chosen.name : ''; // two nodes with one name cannot be told apart
   const choose = ({ place, suffix }) => change({ edit: { place, suffix } });
 
-  const addNumber = ({ place, suffix }) => kind === 'room' ? change({ room: suffix || place }) : choose({ place, suffix });
+  // The field with the last part of the name
+  const nameEnd = useRef(null);
+  function editName() {
+    const field = nameEnd.current;
+    const details = field.closest('details');
+    if (details) details.open = true;
+    field.scrollIntoView({ block: 'center' });
+    field.focus({ preventScroll: true });
+    field.setSelectionRange(field.value.length, field.value.length);
+  }
 
   const navigation = useNavigation(settings.query);
   const shownWindow = navigation.opened ?? (settings.isNew ? 'settings' : null);
@@ -96,7 +105,7 @@ export function App() {
           </Map>
           {step === 1 && (
             <NameForm
-              place={place} chosen={chosen} nearest={nearest} guides={guides}
+              place={place} chosen={chosen} nameEnd={nameEnd} nearest={nearest} guides={guides}
               kind={kind} onKind={givenKind ? null : setKind}
               room={room} onRoom={room => change({ room })} onRoomTown={roomTown => change({ roomTown })}
               areaCode={areaCode} onAreaCode={areaCode => change({ areaCode })}
@@ -110,7 +119,7 @@ export function App() {
               onUse={isEmbedded ? () => sendName(freeName, kind, place.point) : null}
               onContinue={last > step ? () => goTo(step + 1) : null}
             >
-              {step === 0 ? <Status search={search} /> : <ChosenName chosen={chosen} analyzer={analyzer} onNumber={addNumber} />}
+              {step === 0 ? <Status search={search} /> : <ChosenName chosen={chosen} analyzer={analyzer} onEdit={editName} />}
             </BottomBar>
           )}
         </main>

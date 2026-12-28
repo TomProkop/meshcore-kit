@@ -70,7 +70,7 @@
     "check": "Je volné?",
     "free": "Volné",
     "taken": "Už se používá",
-    "addNumber": "Přidat na konec {number}",
+    "edit": "Upravit",
     "checkHelp": "Ověřit v analyzeru, zda jméno už někdo nemá",
     "cut": "Celé se nevejde, vhodnější je zadat kratší.",
     "cutTown": "Celé se nevejde, vhodnější je zadat kratší nebo vynechat obec.",

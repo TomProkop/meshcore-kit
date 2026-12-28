@@ -7,7 +7,7 @@ import { Link } from './Text.jsx';
 
 // Everything that changes the name. A repeater is named after a place, a room has its own name.
 // Without "onKind" somebody else has decided which one it is.
-export function NameForm({ place, chosen, nearest, guides, kind, onKind, room, onRoom, onRoomTown, onNearest, onChange, onMore, areaCode, onAreaCode }) {
+export function NameForm({ place, chosen, nameEnd, nearest, guides, kind, onKind, room, onRoom, onRoomTown, onNearest, onChange, onMore, areaCode, onAreaCode }) {
   const t = useTexts();
   const { name, typed, choices } = chosen;
   const areaField = !place.area && <Field label={t('edit.area')} value={areaCode} onChange={onAreaCode} maxLength={8} />;
@@ -27,7 +27,7 @@ export function NameForm({ place, chosen, nearest, guides, kind, onKind, room, o
       {kind === 'room' ? (
         <div className="room">
           {areaField}
-          <Field label={t('result.room')} value={room} onChange={onRoom} placeholder="Hackerspace" />
+          <Field ref={nameEnd} label={t('result.room')} value={room} onChange={onRoom} placeholder="Hackerspace" />
           <Length chosen={chosen} />
           {chosen.room.town && <Checkbox label={t('result.roomTown', { town: chosen.room.town })} checked={chosen.room.hasTown} onChange={onRoomTown} />}
         </div>
@@ -40,7 +40,7 @@ export function NameForm({ place, chosen, nearest, guides, kind, onKind, room, o
           <Disclosure title={t('edit.title')} isNeeded={!choices.length}>
             {areaField}
             <Field label={t('edit.place')} value={typed.place} onChange={place => onChange({ ...typed, place })} />
-            <Field label={t('edit.suffix')} value={typed.suffix} onChange={suffix => onChange({ ...typed, suffix })} maxLength={16} />
+            <Field ref={nameEnd} label={t('edit.suffix')} value={typed.suffix} onChange={suffix => onChange({ ...typed, suffix })} maxLength={16} />
             <Length chosen={chosen} />
           </Disclosure>
           {nearest.length > 0 && <Disclosure isNeeded title={t('nearest.title')}><Nearest repeaters={nearest} onShow={onNearest} /></Disclosure>}

@@ -70,7 +70,7 @@
     "check": "Is it free?",
     "free": "Free",
     "taken": "In use",
-    "addNumber": "Add {number} at the end",
+    "edit": "Edit",
     "checkHelp": "Check in the analyzer whether somebody has the name",
     "cut": "It does not fit, a shorter one is better.",
     "cutTown": "It does not fit, a shorter one is better or one without the town.",

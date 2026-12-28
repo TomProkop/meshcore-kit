@@ -51,7 +51,7 @@ export function BottomBar({ copy, onUse, onContinue, children }) {
   );
 }
 
-export function ChosenName({ chosen: { name, parts, isTaken, numbered }, analyzer, onNumber }) {
+export function ChosenName({ chosen: { name, parts, isTaken }, analyzer, onEdit }) {
   const t = useTexts();
   return (
     <div className="name">
@@ -67,7 +67,7 @@ export function ChosenName({ chosen: { name, parts, isTaken, numbered }, analyze
             </a>
           </li>
         )}
-        {numbered && <li><Button onClick={() => onNumber(numbered)}>{t('result.addNumber', { number: numbered.number })}</Button></li>}
+        {isTaken && <li><Button onClick={onEdit}>{t('result.edit')}</Button></li>}
       </ul>
     </div>
   );
