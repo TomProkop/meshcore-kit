@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import { useTexts } from '../texts.js';
 import { Button, CopyButton } from './Button.jsx';
 import { Icon } from './Icon.jsx';
@@ -47,18 +47,21 @@ export function BottomBar({ copy, onContinue, children }) {
 
 export function ChosenName({ chosen, analyzer }) {
   const t = useTexts();
-  if (!chosen.name) return <p className="title">{t('result.unchosen')}</p>;
   return (
     <div className="name">
-      <output>{chosen.name}</output>
-      <div className="under">
-        <p className="note line">{chosen.meaning}</p>
-        {analyzer && (
-          <a className="check" href={`${analyzer}/#/nodes?search=${encodeURIComponent(chosen.name)}`} target="_blank" rel="noopener" title={t('result.checkHelp')}>
-            {t('result.check')}<Icon name="external" />
-          </a>
+      {chosen.name
+        ? <output>{chosen.parts.map(({ type, text }, i) => <Fragment key={i}>{i > 0 && '-'}<span data-part={type}>{text}</span></Fragment>)}</output>
+        : <p className="title">{t('result.unchosen')}</p>}
+      <ul className="parts">
+        {chosen.parts.map(({ type, text, meaning }, i) => <li key={i} data-part={type}>{meaning || text}</li>)}
+        {chosen.name && analyzer && (
+          <li>
+            <a className="check" href={`${analyzer}/#/nodes?search=${encodeURIComponent(chosen.name)}`} target="_blank" rel="noopener" title={t('result.checkHelp')}>
+              {t('result.check')}<Icon name="external" />
+            </a>
+          </li>
         )}
-      </div>
+      </ul>
     </div>
   );
 }

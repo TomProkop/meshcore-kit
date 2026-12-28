@@ -1,5 +1,5 @@
 // The names offered for a place and the one that is chosen.
-import { BELOW_SUMMIT, UNSURE, label, levels, nodeName, pageName, respell, slug, suggestNames } from '../name.js';
+import { BELOW_SUMMIT, UNSURE, label, levels, nameHead, nodeName, pageName, respell, slug, suggestNames } from '../name.js';
 
 // Whoever shifts the position does not want the street in the name either.
 const suggest = ({ address, area, landmarks, rules, namesakes }, isExact = true) =>
@@ -57,7 +57,7 @@ export function chooseName(place, { kind, isExact, room, roomTown, edit, areaCod
     room: { town: isRoom && inTown ? inTown.town : '', hasTown },
     // Without a name what is before it, so that it is clear how much is left.
     length: isNamed ? name.length : (slug(first) ? join(first, 'X') : join('X')).length - 1,
-    meaning: [area?.name, whole.town, detail].filter(Boolean).join(' · '),
+    parts: isNamed ? partsOf(name, { country: address.country, code: address.country_code, area, town: whole.town, detail, isTown: !isRoom && !whole.from?.name }) : [],
     isCut: isNamed && !name.endsWith(short),
     choices: names.slice(0, shown).map(n => ({ ...describe(n, kindOf, t), label: label(n), isChosen: isNamed && label(n) === short, place: n.place, suffix: n.suffix })),
     more: Math.max(names.length - shown, 0),
@@ -68,6 +68,18 @@ export function chooseName(place, { kind, isExact, room, roomTown, edit, areaCod
     // Room servers do not relay unless told to, so regions are for repeaters.
     regions: !isRoom && area ? (rules.regions ?? []).map(region => region.replace('{area}', area.code.toLowerCase())) : [],
   };
+}
+
+// What the name consists of and what each part stands for, "VYS" for Kraj Vysočina.
+function partsOf(name, { country, code, area, town, detail, isTown }) {
+  const head = nameHead(code, area?.code);
+  const [first, ...rest] = name.slice(head.length).split('-');
+  return [
+    { type: 'country', text: code.toUpperCase(), meaning: country },
+    { type: 'area', text: head.slice(code.length + 1, -1), meaning: area?.name },
+    { type: rest.length || isTown ? 'town' : 'place', text: first, meaning: town },
+    { type: 'place', text: rest.join('-'), meaning: detail },
+  ].filter(part => part.text);
 }
 
 // "Harusův kopec, 741 m n. m." or "Nedvědice, obec"

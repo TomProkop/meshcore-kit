@@ -179,8 +179,15 @@ progress { display: block; width: 100%; height: 4px; margin-top: .375rem }
 .choices, .room { margin-top: 1.25rem }
 .name { container-type: inline-size }
 .name output { display: block; font-size: min(1.375rem, 100cqi / 14); font-weight: 600; line-height: 1.3; white-space: nowrap } /* 23 characters fit in */
-.under { display: flex; gap: .5rem; align-items: center }
-.under .line { flex: 1 }
+/* Parts of the name and what they stand for have the same colour, like bytes of a packet in the analyzer. */
+[data-part] { --part: #7a4fb5 }
+[data-part=area] { --part: #1d5fae }
+[data-part=town] { --part: #2f8a57 }
+[data-part=place] { --part: #c2620c }
+.name output span { border-bottom: 3px solid var(--part); background: color-mix(in srgb, var(--part) 12%, #fff) }
+.parts { display: flex; flex-wrap: wrap; gap: .125rem .75rem; align-items: center; align-content: start; min-height: 2.625rem; margin: .375rem 0 0; padding: 0; font-size: .8125rem; line-height: 1.25rem; list-style: none } /* two lines, the buttons stay in place */
+.parts [data-part]::before { display: inline-block; width: .625rem; height: .625rem; margin-right: .375rem; border-radius: 2px; background: var(--part); content: '' }
+.parts li:not([data-part]) { margin-left: auto }
 .check { position: relative; display: flex; flex: none; gap: .25rem; align-items: center; padding: 0 .5rem; border-radius: 1rem; background: #e9f0f9; color: var(--accent-dark); font-size: .8125rem; font-weight: 600; line-height: 1.25rem; text-decoration: none }
 .check .icon { width: .75rem; height: .75rem; stroke-width: 1.75 }
 .check::after { position: absolute; inset: -.75rem -.5rem -.625rem; content: '' } /* large enough for a finger */

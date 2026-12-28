@@ -626,4 +626,4 @@ function readPosition(text) {
   return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : null;
 }
 
-export { MAX_BYTES, BELOW_SUMMIT, UNSURE, applyRules, languageOf, getArea, findArea, isoArea, joinAddress, suggestNames, respell, slug, levels, label, nodeName, pageName, parsePosition };
+export { MAX_BYTES, BELOW_SUMMIT, UNSURE, applyRules, languageOf, getArea, findArea, isoArea, joinAddress, suggestNames, respell, slug, levels, label, nameHead, nodeName, pageName, parsePosition };
