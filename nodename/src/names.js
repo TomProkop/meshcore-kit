@@ -1,5 +1,6 @@
 // The names offered for a place and the one that is chosen.
 import { BELOW_SUMMIT, UNSURE, label, levels, nameHead, nodeName, pageName, respell, slug, suggestNames, townOf } from '../name.js';
+import { hasNode } from './nodes.js';
 
 const suggest = ({ address, area, landmarks, rules, namesakes }) => suggestNames(address, area, landmarks, { ...rules, namesakes });
 
@@ -20,7 +21,8 @@ export function whereIs({ address, area }) {
   return [...new Set([townOf(address), around, address.country].filter(Boolean))];
 }
 
-export function chooseName(place, { kind, room, roomTown, edit, areaCode, shown }, t) {
+// "Nodes" are those in the network, null if nobody has told.
+export function chooseName(place, { kind, room, roomTown, edit, areaCode, shown }, nodes, t) {
   const { address, rules, landmarks, missing } = place;
   const typedArea = levels(areaCode);
   const area = place.area ?? (typedArea ? { code: typedArea } : null);
@@ -39,6 +41,8 @@ export function chooseName(place, { kind, room, roomTown, edit, areaCode, shown 
   const join = (place, suffix) => nodeName({ country: address.country_code, area: area?.code, place, suffix });
   const name = isNamed ? join(first, suffix) : '';
 
+  const isTaken = name => Boolean(nodes && hasNode(nodes, name));
+
   const kindOf = type => t(`origin.${type}`) ?? '';
   const whole = names.find(n => label(n) === short) ?? { town: hasTown ? inTown.town : first, detail: suffix };
   // The station has often only the name of the town.
@@ -47,6 +51,7 @@ export function chooseName(place, { kind, room, roomTown, edit, areaCode, shown 
 
   return {
     name,
+    isTaken: nodes && isNamed ? isTaken(name) : null,
     label: isNamed ? short : '',
     page: pageName(name, address.country_code, area?.code),
     area,
@@ -56,9 +61,10 @@ export function chooseName(place, { kind, room, roomTown, edit, areaCode, shown 
     length: isNamed ? name.length : (slug(first) ? join(first, 'X') : join('X')).length - 1,
     parts: isNamed ? partsOf(name, { country: address.country, code: address.country_code, area, town: whole.town, detail, isTown: !isRoom && !whole.from?.name }) : [],
     isCut: isNamed && !name.endsWith(short),
-    choices: names.slice(0, shown).map(n => ({ ...describe(n, kindOf, t), label: label(n), isChosen: isNamed && label(n) === short, place: n.place, suffix: n.suffix })),
+    choices: names.slice(0, shown).map(n => ({ ...describe({ ...n, isTaken: isTaken(join(n.place, n.suffix)) }, kindOf, t), label: label(n), isChosen: isNamed && label(n) === short, place: n.place, suffix: n.suffix })),
     more: Math.max(names.length - shown, 0),
     notes: isRoom ? [] : [
+      isNamed && isTaken(name) && t('choices.second'),
       hill && t('choices.higher', { name: hill.name, height: hill.below }),
       missing ? t(`choices.${missing}`) : names[0]?.cost > UNSURE && t('choices.unsure'),
     ].filter(Boolean),
@@ -80,7 +86,7 @@ function partsOf(name, { country, code, area, town, detail, isTown }) {
 }
 
 // "Harusův kopec, 741 m n. m." or "Nedvědice, obec"
-function describe({ from, detail, town, namesakes }, kindOf, t) {
+function describe({ from, detail, town, namesakes, isTaken }, kindOf, t) {
   const { type, elevation, distance, lat, lon } = from;
   const own = from.name ?? detail ?? town;
   // "U Červené lišky (U Srpů)" and "Moravský Krumlov (Pošta)", so that it is clear what the name comes from.
@@ -93,6 +99,7 @@ function describe({ from, detail, town, namesakes }, kindOf, t) {
       kind,
       type === 'peak' && elevation && t('choices.height', { height: elevation }),
       namesakes && t('choices.repeats', { count: namesakes }),
+      isTaken && t('choices.taken'),
     ].filter(Boolean).join(', '),
     distance: distance ? `${distance} m` : distance === 0 ? t('choices.here') : '',
     at: lat ? { lat, lon } : null,

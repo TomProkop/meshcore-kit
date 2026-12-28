@@ -276,4 +276,4 @@ async function findNamesakes(places, area, position) {
   return found && countNamesakes(found, places);
 }
 
-export { RADIUS, KINDS, isLatin, readLandmarks, countNamesakes, findLandmarks, findNamesakes };
+export { RADIUS, KINDS, isLatin, metresBetween, readLandmarks, countNamesakes, findLandmarks, findNamesakes };

@@ -7,7 +7,7 @@ import { Link } from './Text.jsx';
 
 // Everything that changes the name. A repeater is named after a place, a room has its own name.
 // Without "onKind" somebody else has decided which one it is.
-export function NameForm({ place, chosen, guides, kind, onKind, room, onRoom, onRoomTown, onChange, onMore, areaCode, onAreaCode }) {
+export function NameForm({ place, chosen, nearest, guides, kind, onKind, room, onRoom, onRoomTown, onChange, onMore, areaCode, onAreaCode }) {
   const t = useTexts();
   const { name, typed, choices } = chosen;
   const areaField = !place.area && <Field label={t('edit.area')} value={areaCode} onChange={onAreaCode} maxLength={8} />;
@@ -43,6 +43,7 @@ export function NameForm({ place, chosen, guides, kind, onKind, room, onRoom, on
             <Field label={t('edit.suffix')} value={typed.suffix} onChange={suffix => onChange({ ...typed, suffix })} maxLength={16} />
             <Length chosen={chosen} />
           </Disclosure>
+          {nearest.length > 0 && <Disclosure title={t('nearest')}><Nearest repeaters={nearest} /></Disclosure>}
         </>
       )}
     </section>
@@ -60,6 +61,16 @@ function Length({ chosen: { length, isCut, room } }) {
       </div>
       <p className="note" aria-live="polite">{isCut ? t(room.hasTown ? 'result.cutTown' : 'result.cut') : t('edit.left', { left, max: MAX_BYTES })}</p>
     </div>
+  );
+}
+
+function Nearest({ repeaters }) {
+  const { lang } = useTexts();
+  const inKm = distance => (distance / 1000).toLocaleString(lang, { maximumFractionDigits: distance < 10000 ? 1 : 0 });
+  return (
+    <ul className="nearest">
+      {repeaters.map(({ key, name, distance }) => <li key={key}><span>{name}</span><small>{inKm(distance)} km</small></li>)}
+    </ul>
   );
 }
 

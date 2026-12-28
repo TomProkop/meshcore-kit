@@ -13,6 +13,7 @@ import { OpenWindow, Text } from './components/Text.jsx';
 import { rulesOf } from './countries.js';
 import { givenKind, isEmbedded, sendName } from './embed.js';
 import { UNCHANGED, chooseName } from './names.js';
+import { nearestRepeaters, useNodes } from './nodes.js';
 import { Texts, textsIn } from './texts.js';
 import { useNavigation } from './useNavigation.js';
 import { useSearch } from './useSearch.js';
@@ -34,10 +35,13 @@ export function App() {
   const current = changes.place === place ? changes : UNCHANGED;
   const change = more => setChanges({ ...current, ...more, place });
 
+  const analyzer = place?.rules.analyzer;
+  const nodes = useNodes(analyzer);
+  const nearest = useMemo(() => nodes && place ? nearestRepeaters(nodes, place.point) : [], [nodes, place]);
   const { edit, room, roomTown, areaCode, shown } = current;
   const chosen = useMemo(
-    () => place && !place.rules.example ? chooseName(place, { kind, room, roomTown, edit, areaCode, shown }, t) : null,
-    [place, kind, room, roomTown, edit, areaCode, shown, t],
+    () => place && !place.rules.example ? chooseName(place, { kind, room, roomTown, edit, areaCode, shown }, nodes, t) : null,
+    [place, kind, room, roomTown, edit, areaCode, shown, nodes, t],
   );
   const choose = ({ place, suffix }) => change({ edit: { place, suffix } });
 
@@ -85,7 +89,7 @@ export function App() {
           </Map>
           {step === 1 && (
             <NameForm
-              place={place} chosen={chosen} guides={guides}
+              place={place} chosen={chosen} nearest={nearest} guides={guides}
               kind={kind} onKind={givenKind ? null : setKind}
               room={room} onRoom={room => change({ room })} onRoomTown={roomTown => change({ roomTown })}
               areaCode={areaCode} onAreaCode={areaCode => change({ areaCode })}
@@ -99,7 +103,7 @@ export function App() {
               onUse={isEmbedded ? () => sendName(chosen.name, kind, place.point) : null}
               onContinue={last > step ? () => goTo(step + 1) : null}
             >
-              {step === 0 ? <Status search={search} /> : <ChosenName chosen={chosen} analyzer={place.rules.analyzer} />}
+              {step === 0 ? <Status search={search} /> : <ChosenName chosen={chosen} analyzer={analyzer} />}
             </BottomBar>
           )}
         </main>

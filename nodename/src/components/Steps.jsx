@@ -53,6 +53,7 @@ export function BottomBar({ copy, onUse, onContinue, children }) {
 
 export function ChosenName({ chosen, analyzer }) {
   const t = useTexts();
+  const { isTaken } = chosen;
   return (
     <div className="name">
       {chosen.name
@@ -62,8 +63,8 @@ export function ChosenName({ chosen, analyzer }) {
         {chosen.parts.map(({ type, text, meaning }, i) => <li key={i} data-part={type}>{meaning || text}</li>)}
         {chosen.name && analyzer && (
           <li>
-            <a className="check" href={`${analyzer}/#/nodes?search=${encodeURIComponent(chosen.name)}`} target="_blank" rel="noopener" title={t('result.checkHelp')}>
-              {t('result.check')}<Icon name="external" />
+            <a className="check" data-state={isTaken === null ? undefined : isTaken ? 'taken' : 'free'} href={`${analyzer}/#/nodes?search=${encodeURIComponent(chosen.name)}`} target="_blank" rel="noopener" title={t('result.checkHelp')}>
+              {t(isTaken === null ? 'result.check' : isTaken ? 'result.taken' : 'result.free')}<Icon name="external" />
             </a>
           </li>
         )}

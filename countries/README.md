@@ -36,7 +36,7 @@ These four are required, the rest is optional.
 | `example` | a name in a format this tool cannot make |
 | `lang` | language of the page, one of [nodename/texts](../nodename/texts) |
 | `localLanguage` | language of the words, if it is not the main one of the country. [ch.json](ch.json) has it in `overrides` for the French and Italian cantons. |
-| `analyzer` | a CoreScope analyzer to check whether a name is taken |
+| `analyzer` | a CoreScope analyzer to check whether a name is taken. If it has `https://mesh.prokopus.com` in `corsAllowedOrigins`, the page shows it with the nearest repeaters, otherwise there is a link. |
 | `guides` | links for `repeater`, a `glossary` and a `flasher` that can also configure the node |
 | `regions` | each item becomes a `region put` command, `{area}` is the code from `areas` |
 | `steps` | further steps for the country, texts by language. `{page}` is the name without the country and area, in lower case and without hyphens. |
