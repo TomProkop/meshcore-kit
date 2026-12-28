@@ -160,8 +160,8 @@ function sortNames(address, area, landmarks, rules) {
   const spots = vary(here, whole, [...all.filter(n => !n.from.far), ...quarters, ...cutOnes, ...sideNames(here)]);
 
   const asLast = name => ({ ...name, cost: Infinity });
-  // Of two villages with the same name "NovaVes-Kolin" is the one in the district
-  // of Kolín. Streets are among the last ones, only locals know them.
+  // Of two villages with the same name "NovaVes-Melnik" is the one in the district
+  // of Mělník. Streets are among the last ones, only locals know them.
   return unique([
     ...whole,
     ...spots.filter(n => isInside(n.from)),
