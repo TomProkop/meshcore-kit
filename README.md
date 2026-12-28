@@ -10,19 +10,32 @@ Notes: [routing between countries](transit) with collected data, [the Czech comm
 
 ## In other tools
 
-[name.js](nodename/name.js) and [landmarks.js](nodename/landmarks.js) are JavaScript modules without dependencies or keys, they run in a browser. `defaults` and `country` are files from [countries](countries), `words` is the file of `languageOf(country, address)` from [countries/words](countries/words) or `{}` if it has none, `border` and `detail` are addresses from Nominatim with `accept-language=und` and `zoom` 10 and 17, with `en` where the country does not use Latin letters.
+[name.js](nodename/name.js) and [landmarks.js](nodename/landmarks.js) are JavaScript modules without dependencies or keys, they run in a browser. This makes names for a position:
 
 ```js
-import { applyRules, getArea, joinAddress, nodeName, suggestNames } from 'https://mesh.prokopus.com/nodename/name.js';
+import { applyRules, getArea, joinAddress, languageOf, nodeName, suggestNames } from 'https://mesh.prokopus.com/nodename/name.js';
 import { findLandmarks } from 'https://mesh.prokopus.com/nodename/landmarks.js';
 
-const address = joinAddress(border, detail);
+const [lat, lon] = [48.896, 16.064];
+const load = async file => (await fetch(`https://mesh.prokopus.com/countries/${file}.json`)).json();
+const ask = async zoom => (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=und&zoom=${zoom}&lat=${lat}&lon=${lon}`)).json();
+
+const border = await ask(10);
+await new Promise(done => setTimeout(done, 1000)); // Nominatim allows one request per second
+const detail = await ask(17);
+const address = joinAddress(border.address, detail.address);
+
+const [defaults, country] = [await load('default'), await load(address.country_code)];
+const words = await load(`words/${languageOf(country, address)}`);
 const rules = applyRules(applyRules(defaults, words), country, address);
+
 const area = getArea(address, rules); // null if nobody has listed the code
 const landmarks = await findLandmarks({ lat, lon }, Object.keys(defaults.words)); // null if Overpass is unavailable
-const [best] = suggestNames(address, area, landmarks ?? [], rules);
-nodeName({ country: 'CZ', area: area?.code, ...best }); // CZ-PHA-Chodov-Tvrz
+const names = suggestNames(address, area, landmarks ?? [], rules)
+  .map(name => nodeName({ country: address.country_code, area: area?.code, ...name })); // the best one is first, CZ-JMK-Unanov-Vodojem
 ```
+
+The rules are in [countries](countries), without a file for the country or the language use `{}`. The page does a little more in [search.js](nodename/src/search.js), it asks in English where the country does not use Latin letters and finds municipalities and hills of the same name.
 
 The page is in React. `npm install` and `npm run dev` start it, `npm test` runs the tests. Texts are in [nodename/texts](nodename/texts), one file for each language.
 
