@@ -12,8 +12,9 @@ export function placesToCheck(place) {
 
 // What somebody has done about the name: "edit" is the chosen or typed one, "room"
 // the own name of a room and "roomTown" if the town is in front of it, by the rules of
-// the country until somebody decides. Then a typed code of the area and the number of offered names.
-export const UNCHANGED = { edit: null, room: '', roomTown: null, areaCode: '', shown: 6 };
+// the country until somebody decides. A node with "keepsName" has a name already. Then a
+// typed code of the area and the number of offered names.
+export const UNCHANGED = { edit: null, keepsName: false, room: '', roomTown: null, areaCode: '', shown: 6 };
 
 // The town and what is around it, outside settlements only the latter.
 export function whereIs({ address, area }) {
@@ -21,8 +22,8 @@ export function whereIs({ address, area }) {
   return [...new Set([townOf(address), around, address.country].filter(Boolean))];
 }
 
-// "Nodes" are those in the network, null if nobody has told.
-export function chooseName(place, { kind, room, roomTown, edit, areaCode, shown }, nodes, t) {
+// "Nodes" are those in the network, undefined before they are loaded and null if nobody has told.
+export function chooseName(place, { kind, room, roomTown, edit, keepsName, areaCode, shown }, nodes, t) {
   const { address, rules, landmarks, missing } = place;
   const typedArea = levels(areaCode);
   const area = place.area ?? (typedArea ? { code: typedArea } : null);
@@ -32,7 +33,7 @@ export function chooseName(place, { kind, room, roomTown, edit, areaCode, shown 
   const names = isRoom ? [] : suggested;
   const inTown = suggested.find(n => n.suffix);
   const hasTown = Boolean(isRoom && inTown && (roomTown ?? rules.roomTown));
-  const picked = !isRoom ? edit : hasTown ? { place: inTown.place, suffix: room } : { place: room, suffix: '' };
+  const picked = !isRoom ? !keepsName && edit || null : hasTown ? { place: inTown.place, suffix: room } : { place: room, suffix: '' };
   // Editing starts with the town alone, no suggestion is taken for somebody.
   const typed = picked ?? { place: inTown?.place ?? '', suffix: '' };
   const [first, suffix] = [typed.place, typed.suffix].map(text => respell(text, rules.letters));
@@ -51,7 +52,10 @@ export function chooseName(place, { kind, room, roomTown, edit, areaCode, shown 
 
   return {
     name,
-    isTaken: nodes && isNamed ? isTaken(name) : null,
+    use: nodes === undefined ? 'checking' : !nodes ? 'unknown' : isTaken(name) ? 'taken' : 'free',
+    keepsName: !isRoom && keepsName,
+    head: nameHead(address.country_code, area?.code),
+    where: [whole.town, whole.detail !== whole.town && whole.detail].filter(Boolean).join(', '),
     label: isNamed ? short : '',
     page: pageName(name, address.country_code, area?.code),
     area,
@@ -106,7 +110,7 @@ function describe({ from, detail, town, namesakes }, kindOf, t) {
 
 export function commandsFor(name, { lat, lon }, regions, t) {
   return [
-    { command: `set name ${name}`, help: t('commands.name') },
+    ...name ? [{ command: `set name ${name}`, help: t('commands.name') }] : [],
     { command: `set lat ${lat.toFixed(4)}`, help: t('commands.lat') },
     { command: `set lon ${lon.toFixed(4)}`, help: t('commands.lon') },
     ...regions.map(region => ({ command: `region put ${region}`, help: t('commands.region', { region: region.split(' ')[0] }) })),

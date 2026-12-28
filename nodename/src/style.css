@@ -1,7 +1,7 @@
-/* Sizes of text: 1.375rem the name, 1.125rem titles, 1rem text and fields, .875rem labels, buttons and notes, .8125rem code and parts of the name, .75rem the map. */
+/* Sizes of text: 1.375rem the name, 1.125rem titles, 1rem text, fields and buttons, .875rem labels, notes and the header, .8125rem code and parts of the name, .75rem the map. */
 :root {
-  color-scheme: light; font: 16px/1.5 system-ui, sans-serif; accent-color: var(--accent);
-  --text: #1a2230; --quiet: #586273; --line: #d3d8e0; --edge: #8a94a4; --shade: #f3f5f8;
+  color-scheme: light; font: 100%/1.5 system-ui, sans-serif; accent-color: var(--accent);
+  --text: #1a2230; --quiet: #586273; --line: #d3d8e0; --edge: #7b8698; --shade: #f3f5f8; --press: #e6ebf3;
   --accent: #1d5fae; --accent-dark: #174d8e; --bar: #13192a; /* the colour of the logo */
   --round: 4px;
 }
@@ -18,43 +18,46 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0 }
 .note, small { color: var(--quiet); font-size: .875rem }
 .note { margin: .5rem 0 0 }
 .note a { white-space: nowrap }
+.line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.unseen { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%) } /* only for a screen reader */
 [role=alert] { margin: 1rem 0; padding: .5rem .75rem; border-left: 3px solid #c4442e; background: var(--shade); font-size: .875rem }
 
 /* Header */
 .bar { position: relative; z-index: 1001; display: flex; flex: none; gap: .5rem; align-items: center; height: 3rem; padding: 0 1rem; background: var(--bar); color: #fff; white-space: nowrap }
 .bar img { width: 2rem }
-.bar h1 { flex: 1; margin: 0; font-size: 1rem; font-weight: 600 }
+.bar h1 { flex: 1; min-width: 0; margin: 0; font-size: 1rem; font-weight: 600 }
 .bar nav { display: flex; gap: .25rem; margin-right: -.5rem }
-.bar button { display: flex; gap: .5rem; align-items: center; min-height: 2.5rem; padding: 0 .5rem; border: 0; border-radius: var(--round); background: none; color: #e4e9f2; font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer }
-.bar button:focus-visible { outline-color: #fff; outline-offset: -2px }
+.bar .button { color: #e4e9f2 }
+.bar .button:focus-visible { outline-color: #fff; outline-offset: -2px }
 .bar .quiet { color: #a9b4c8 }
-.only-wide { display: none !important }
 
 /* Steps, the bar at the bottom stays on the screen */
 .steps { position: sticky; z-index: 1001; top: 0; display: flex; margin: 0 -1rem; padding: 0; border-bottom: 1px solid var(--line); background: #fff; list-style: none }
-.steps li { flex: 1 }
-.steps button { display: flex; gap: .375rem; align-items: center; justify-content: center; width: 100%; min-height: 2.75rem; padding: 0; border: solid transparent; border-width: 2px 0; background: none; color: var(--accent); font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer }
+.steps li { flex: 1; min-width: 0 }
+.steps button { display: flex; flex-wrap: wrap; gap: 0 .375rem; align-items: center; justify-content: center; width: 100%; min-height: 2.75rem; padding: 0; border: solid transparent; border-width: 2px 0; background: none; color: var(--accent); font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer }
 .steps button:focus-visible { outline-offset: -2px }
 .steps [aria-current] { border-bottom-color: var(--accent); color: var(--text) }
 .steps :disabled { color: var(--quiet); cursor: default }
 .steps span { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border: 1px solid currentColor; border-radius: 50%; font-size: .75rem }
 .steps [aria-current] span { border-color: var(--accent); background: var(--accent); color: #fff }
-.bottom { position: sticky; z-index: 1001; bottom: 0; display: flex; flex-direction: column; gap: .625rem; margin: auto -1rem 0; padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--edge); background: #e6ebf3; box-shadow: 0 -4px 14px #13192a2e }
-.info { display: flex; flex-direction: column; justify-content: center; min-height: 3.125rem } /* two lines, the buttons stay in place */
+.bottom { position: sticky; z-index: 1001; bottom: 0; display: flex; flex-direction: column; gap: .625rem; margin: auto -1rem 0; padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); border-top: 2px solid var(--bar); background: #fff; box-shadow: 0 -6px 18px #13192a33 }
+.info { display: flex; flex-direction: column; justify-content: center; min-height: 3.125rem } /* two lines */
 .bottom p, .bottom .loading { margin: 0 }
 .bottom [role=alert] { padding-block: .25rem }
-.title { font-size: 1.125rem; font-weight: 600 }
-.line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.buttons { display: flex; gap: .5rem }
+.bottom .title { font-size: 1.125rem; font-weight: 600 }
+.buttons { display: flex; flex-wrap: wrap; gap: .5rem }
 @media (max-width: 24rem) {
   .info > .note { font-size: .8125rem; line-height: 1.25 } /* three lines in the height of two */
 }
-.buttons .button { flex: 1; font-size: 1rem }
+.buttons .button { flex: 1; min-width: min-content }
 
 /* Button */
-.button { display: inline-flex; gap: .5rem; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: var(--round); background: #fff; color: inherit; font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer }
-.button.main { width: 100%; border-color: var(--accent); background: var(--accent); color: #fff; font-size: 1rem }
-.button:disabled, .button.main:disabled { border-color: var(--line); background: var(--shade); color: var(--quiet); cursor: default }
+.button { display: inline-flex; flex: none; gap: .5rem; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: var(--round); background: #fff; color: inherit; font: inherit; font-weight: 500; cursor: pointer }
+.button.main { border-color: var(--accent); background: var(--accent); color: #fff }
+.button.plain { padding: 0 .5rem; border-color: transparent; background: none; font-size: .875rem }
+.button:disabled { border-color: var(--line); background: var(--shade); color: var(--quiet); cursor: default }
+.button.wide, .content > .button.main { width: 100% }
+.button.wide { margin-top: .75rem }
 
 /* Field, a phone zooms in on one with a text under 16 px */
 .field { margin: 0 0 1rem }
@@ -69,7 +72,7 @@ input:is([type=radio], [type=checkbox]) { flex: none; width: 1.125rem; height: 1
 .select .icon { position: absolute; top: calc(50% - .5rem); right: .625rem; color: var(--quiet); pointer-events: none }
 .option { display: flex; gap: .625rem; align-items: center; min-height: 2.75rem; font-size: 1rem; font-weight: 400 }
 .switch { display: flex }
-.switch label { position: relative; flex: 1; margin-left: -1px; padding: .6875rem .25rem; border: 1px solid var(--edge); line-height: 1.25rem; text-align: center; cursor: pointer }
+.switch label { position: relative; font-size: 1rem; flex: 1; margin-left: -1px; padding: .6875rem .25rem; border: 1px solid var(--edge); line-height: 1.25rem; text-align: center; cursor: pointer }
 .switch label:first-child { margin: 0; border-radius: var(--round) 0 0 var(--round) }
 .switch label:last-child { border-radius: 0 var(--round) var(--round) 0 }
 .switch input { position: absolute; opacity: 0 }
@@ -91,7 +94,9 @@ input:is([type=radio], [type=checkbox]) { flex: none; width: 1.125rem; height: 1
 /* Disclosure */
 .disclosure { border-top: 1px solid var(--line) }
 .result .disclosure { margin-top: 1.25rem }
-.disclosure:last-child { border-bottom: 1px solid var(--line) }
+.disclosure:last-child, .disclosure:has(+ .bottom) { border-bottom: 1px solid var(--line) }
+.result:has(+ .disclosure) { padding-bottom: 0 }
+.result + .disclosure { margin: -1px 0 1rem }
 .disclosure summary { display: flex; align-items: center; justify-content: space-between; min-height: 3rem; font-weight: 500; list-style: none; cursor: pointer }
 .disclosure summary::-webkit-details-marker { display: none }
 .disclosure summary .icon { color: var(--quiet) }
@@ -108,7 +113,7 @@ input:is([type=radio], [type=checkbox]) { flex: none; width: 1.125rem; height: 1
 .window { display: flex; flex: 1; flex-direction: column; min-width: 0 }
 .window header { display: flex; align-items: center; justify-content: space-between; padding: .5rem .5rem .5rem 1rem; border-bottom: 1px solid var(--line) }
 .window h2 { margin: 0; font-size: 1.125rem; font-weight: 600 }
-.window .close { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: var(--round); background: none; color: var(--quiet); cursor: pointer }
+.window header .button { color: var(--quiet) }
 .window > .content { overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1rem calc(1.25rem + env(safe-area-inset-bottom)) }
 .window > .content > :first-child, .window section:first-child h3 { margin-top: 0 }
 .window > .content > .note { margin-bottom: 1rem }
@@ -120,11 +125,11 @@ input:is([type=radio], [type=checkbox]) { flex: none; width: 1.125rem; height: 1
 .window dl div { padding: .625rem 0; border-top: 1px solid var(--line) }
 .window dt { font-weight: 500 }
 .window dd { margin: 0 }
-.code { overflow-x: auto; margin: .75rem 0 .5rem; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: var(--round); background: var(--shade); line-height: 1.4 }
+.code { white-space: pre-wrap; overflow-wrap: anywhere; margin: .75rem 0 .5rem; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: var(--round); background: var(--shade); line-height: 1.4 }
 .code code { font-size: .8125rem }
 .links { margin: 0; padding: 0; list-style: none }
 .links li + li { border-top: 1px solid var(--line) }
-.links a { display: flex; gap: 1rem; align-items: center; justify-content: space-between; min-height: 2.75rem; color: inherit; font-size: .875rem; text-decoration: none }
+.links a { display: flex; gap: 1rem; align-items: center; justify-content: space-between; min-height: 2.75rem; color: inherit; text-decoration: none }
 .links .icon { color: var(--quiet) }
 .path { width: 100%; margin-top: .75rem; border-collapse: collapse; border-bottom: 1px solid var(--line); background: var(--shade); font-size: .875rem }
 .path th, .path td { padding: .5rem; border-top: 1px solid var(--line); text-align: left; vertical-align: top }
@@ -146,13 +151,13 @@ main { display: flex; flex: 1; flex-direction: column; padding: 0 1rem }
 .search label { grid-column: 1 / 3 }
 .map { position: relative; flex: 1; min-height: 13rem; margin: 0 -1rem; border-top: 1px solid var(--line) }
 .canvas { position: absolute; inset: 0 }
-.preview { flex: none; height: clamp(8rem, 25dvh, 14rem); min-height: 0; border-bottom: 1px solid var(--line) }
+.preview { flex: none; overflow: hidden; height: clamp(6rem, 20dvh, 12rem); min-height: 0; border-bottom: 1px solid var(--line) }
 .preview .leaflet-top { display: none }
-.preview .enlarge { position: absolute; z-index: 1000; top: .5rem; right: .5rem; min-height: 2.5rem }
-.preview .enlarge::after { position: absolute; inset: -.5rem -.5rem -5.5rem -100vw; content: '' } /* the whole preview is the button */
+.preview .enlarge { position: absolute; z-index: 1000; top: .5rem; right: .5rem }
+.preview .enlarge::after { position: absolute; inset: -.5rem -.5rem -100vh -100vw; content: '' } /* the whole preview is the button */
 .leaflet-container { font: .75rem/1.5 system-ui, sans-serif }
 .leaflet-touch .leaflet-bar, .leaflet-bar, .map .button { border: 1px solid var(--edge); border-radius: var(--round); background-clip: border-box; box-shadow: 0 1px 4px #13192a33 }
-.leaflet-touch .leaflet-bar a { width: 2.25rem; height: 2.25rem; color: var(--text); font: 400 1.375rem/2.125rem system-ui, sans-serif }
+.leaflet-touch .leaflet-bar a { width: 2.75rem; height: 2.75rem; color: var(--text); font: 400 1.375rem/2.625rem system-ui, sans-serif }
 .leaflet-tooltip { padding: 0 .375rem; border: 1px solid var(--edge); border-radius: 3px; background: #fff; box-shadow: none; font-weight: 500; color: var(--text) }
 .leaflet-tooltip::before { display: none }
 .pin path { fill: var(--bar); stroke: #fff; stroke-width: 1.5 }
@@ -167,13 +172,17 @@ main { display: flex; flex: 1; flex-direction: column; padding: 0 1rem }
 .spot[data-side$=-left] span { right: 100%; left: auto; translate: none }
 .spot[data-side^=above-] span { top: auto; bottom: 100% }
 .spot[data-side^=below-] span { top: 100% }
-.spot[data-side] span, .spot:hover span, .spot:focus-visible span { opacity: 1 }
+.spot[data-side] span, .spot:hover span { opacity: 1 }
 .spot.repeater b { inset: 0; border: 0; background: none; box-shadow: none; rotate: none }
 .repeater svg { display: block; fill: #fff }
 .repeater circle { fill: #667b89 }
 .spot.repeater span { border-color: #667b89; color: #475a66; font-weight: 500 }
 .spot.chosen b { inset: 1px; background: var(--bar); box-shadow: 0 0 0 2px var(--accent) }
 .spot.chosen span { border-color: var(--accent); background: var(--accent); color: #fff }
+.map .button { font-size: 1rem }
+.legend { position: absolute; z-index: 1000; bottom: 0; left: 0; margin: 0; padding: .125rem .5rem; background: #ffffffd9; font-size: .75rem; list-style: none; pointer-events: none }
+.legend li { display: flex; gap: .375rem; align-items: center }
+.legend .spot { position: relative; width: 1rem; height: 1rem }
 .loading { margin: 1rem 0; font-size: .875rem }
 progress { display: block; width: 100%; height: 4px; margin-top: .375rem }
 
@@ -188,49 +197,55 @@ progress { display: block; width: 100%; height: 4px; margin-top: .375rem }
 [data-part=town] { --part: #2f8a57 }
 [data-part=place] { --part: #c2620c }
 .name output span { border-bottom: 3px solid var(--part); background: color-mix(in srgb, var(--part) 12%, #fff) }
-.parts { display: flex; flex-wrap: wrap; gap: .125rem .75rem; align-items: center; align-content: start; min-height: 2.625rem; margin: .375rem 0 0; padding: 0; font-size: .8125rem; line-height: 1.25rem; list-style: none } /* two lines, the buttons stay in place */
-.parts [data-part]::before { display: inline-block; width: .625rem; height: .625rem; margin-right: .375rem; border-radius: 2px; background: var(--part); content: '' }
-.parts li:not([data-part]):last-child { margin-left: auto }
-.parts .button { min-height: 2.25rem; padding: 0 .625rem }
-.badge { display: inline-block; padding: 0 .5rem; border-radius: 1rem; background: #e9f0f9; color: var(--accent-dark); font-size: .8125rem; font-weight: 600; line-height: 1.25rem; white-space: nowrap }
-.badge[data-state=free] { background: #e6f3ea; color: #1d6a3d }
-.badge[data-state=taken] { background: #fdeedd; color: #8f4400 }
-.bottom .badge { box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent) }
-.check { position: relative; display: flex; flex: none; gap: .25rem; align-items: center; text-decoration: none }
-.check .icon { width: .75rem; height: .75rem; stroke-width: 1.75 }
-.check::after { position: absolute; inset: -.75rem -.5rem -.625rem; content: '' } /* large enough for a finger */
+.name .about { display: flex; gap: .75rem; align-items: center; justify-content: space-between; min-height: 2.75rem; margin-top: .25rem }
+.parts { display: flex; flex-wrap: wrap; gap: .125rem .75rem; margin: 0; padding: 0; font-size: .8125rem; line-height: 1.25rem; list-style: none }
+.parts li::before { display: inline-block; width: .625rem; height: .625rem; margin-right: .375rem; border-radius: 2px; background: var(--part); content: '' }
+.use { flex: none; font-size: .875rem; font-weight: 500 }
+.use[data-use=checking] { color: var(--quiet) }
+.use[data-use=free] { --accent: #1d6a3d }
+.use[data-use=taken] { --accent: #8f4400 }
+.use a { display: flex; gap: .25rem; align-items: center; min-height: 2.75rem }
+.use .icon { width: .75rem; height: .75rem; stroke-width: 1.75 }
+.badge { display: inline-block; padding: 0 .5rem; border-radius: 1rem; background: #fdeedd; color: #8f4400; font-size: .8125rem; font-weight: 600; line-height: 1.25rem; white-space: nowrap }
 .name output, .commands code { -webkit-user-select: all; user-select: all }
 .choices legend { margin-bottom: .375rem }
 .choices label { display: grid; grid-template-columns: auto 1fr auto; column-gap: .75rem; align-items: center; padding: .5rem; border-top: 1px solid var(--line); font-size: 1rem; font-weight: 400; line-height: 1.35; cursor: pointer }
 .choices label:last-child { border-bottom: 1px solid var(--line) }
 .choices label:has(:checked) { background: var(--shade) }
 .choices label:has(:checked) code { font-weight: 600 }
-.choices small { display: block; overflow-wrap: anywhere }
+.choices label small { display: block; overflow-wrap: anywhere }
 .nearest { margin: 0; padding: 0; list-style: none }
 .nearest li { display: flex; gap: .75rem; align-items: baseline; justify-content: space-between; padding: .375rem 0; overflow-wrap: anywhere }
 .nearest li + li { border-top: 1px solid var(--line) }
 .nearest small { flex: none }
-.more { width: 100%; margin-top: .75rem }
 .setup { padding: 1.25rem 0 1.5rem }
 .setup h2 { margin: 0 0 .75rem; font-size: 1.125rem; font-weight: 600 }
-.setup section { margin-bottom: 1.5rem }
+.setup .note { margin-bottom: 1.25rem }
 .commands { margin: .5rem 0 0; padding: 0; list-style: none }
 .commands li { display: flex; gap: .75rem; align-items: center; justify-content: space-between; padding: .5rem 0; border-top: 1px solid var(--line); line-height: 1.35 }
 .commands li:last-child { border-bottom: 1px solid var(--line) }
-.commands code { display: block; font-size: .8125rem; overflow-wrap: anywhere } /* the longest one on a line of a phone */
-.inline { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0; padding: 0; list-style: none }
+.commands code { display: block; font-size: .875rem; overflow-wrap: anywhere }
+.inline { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: .75rem 0 0; padding: 0; list-style: none }
+
+@media (max-width: 47.99rem) {
+  .only-wide { display: none }
+}
 
 @media (max-width: 24rem) {
   .bar img, .path tr > :nth-child(2) { display: none }
 }
 
 @media (hover: hover) {
-  .check:hover { text-decoration: underline }
-  .button:enabled:hover, .choices label:hover, .window .close:hover { background: var(--shade) }
+  .button:enabled:hover, .choices label:hover, .switch label:not(:has(:checked)):hover, .steps button:enabled:hover, .disclosure summary:hover { background: var(--shade) }
   .button.main:enabled:hover { background: var(--accent-dark) }
-  .bar button:hover { background: #ffffff14; color: #fff }
+  .bar .button:enabled:hover { background: #ffffff14; color: #fff }
   .links a:hover { color: var(--accent) }
 }
+
+
+.button:enabled:active { background: var(--press) }
+.button.main:enabled:active { background: var(--bar) }
+.bar .button:enabled:active { background: #ffffff29 }
 
 /* A small phone needs the place for the map. */
 @media (max-height: 40rem) {
@@ -238,21 +253,28 @@ progress { display: block; width: 100%; height: 4px; margin-top: .375rem }
   .search { margin: .5rem 0 }
   .map:not(.preview) { min-height: 11rem }
   .preview .enlarge span { position: absolute; opacity: 0 } /* only the icon, the points need the place */
+  .preview { height: 5rem }
+  .parts, .result > .note:first-of-type { display: none } /* the names go first */
+  .name .about { min-height: 0; margin: 0 }
+  .result { padding-top: .5rem }
+  .choices, .room { margin-top: .75rem }
   .bottom { gap: .5rem; padding-block: .5rem calc(.5rem + env(safe-area-inset-bottom)) }
 }
 
-/* A phone on its side */
+/* A phone on its side, the map is next to the names */
 @media (max-height: 26rem) {
+  .legend, .result > .field legend { display: none }
   .map:not(.preview) { min-height: 6.5rem }
-  .preview { height: 5rem }
-  .bottom { flex-direction: row; align-items: flex-end }
+  .bottom { flex-direction: row; align-items: center }
   .bottom > * { flex: 1; min-width: 0 }
+  main:has(.preview) { display: grid; grid-template: auto auto 1fr auto / 14rem 1fr; column-gap: 1rem }
+  main:has(.preview) > * { grid-column: 2 }
+  main:has(.preview) > :is(.steps, .bottom) { grid-column: 1 / 3 }
+  .preview { position: sticky; top: 2.75rem; grid-area: 2 / 1 / 4 / 2 !important; height: calc(100dvh - 8.5rem); margin-right: 0 }
 }
 
 /* From a tablet up the same in the middle of the window. */
 @media (min-width: 48rem) {
-  .bar button { min-height: 2rem }
-  .only-wide { display: flex !important }
   main { width: 48rem; margin: 0 auto; border: solid var(--line); border-width: 0 1px }
   .modal { width: 26rem; max-height: calc(100% - 4rem); margin: auto; border-radius: 8px; box-shadow: 0 12px 40px #13192a4d }
   .modal.wide { width: 42rem }

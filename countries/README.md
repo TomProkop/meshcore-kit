@@ -39,7 +39,7 @@ These four are required, the rest is optional.
 | `analyzer` | a CoreScope analyzer to check whether a name is taken. If it has `https://mesh.prokopus.com` in `corsAllowedOrigins`, the page shows it with the nearest repeaters, otherwise there is a link. |
 | `guides` | links for `repeater`, a `glossary` and a `flasher` that can also configure the node |
 | `regions` | each item becomes a `region put` command, `{area}` is the code from `areas` |
-| `steps` | further steps for the country, texts by language. `{page}` is the name without the country and area, in lower case and without hyphens. |
+| `steps` | further steps for the country, texts by language, a list makes paragraphs. With `kind` only for a `repeater` or a `room`, `isOpen` shows the step expanded. `template` is a text to copy, by lines. `{name}`, `{where}`, `{regions}` and `{date}` are filled in, `{page}` is the name without the country and area, in lower case and without hyphens. |
 
 [cz.json](cz.json) uses most of the keys. OpenStreetMap data for a place: `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=und&lat=48.34&lon=16.72`.
 

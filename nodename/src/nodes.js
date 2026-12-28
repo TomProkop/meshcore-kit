@@ -8,13 +8,14 @@ const lists = new Map();
 // "corsAllowedOrigins", without the list there is only a link to it.
 async function load(analyzer) {
   try {
-    const answer = await fetch(`${analyzer}/api/nodes?limit=5000`, { signal: AbortSignal.timeout(15000) });
+    const answer = await fetch(`${analyzer}/api/nodes?limit=5000`, { signal: AbortSignal.timeout(8000) });
     return answer.ok ? (await answer.json()).nodes : null;
   } catch {
     return null;
   }
 }
 
+// Undefined while they are loading, null if there are none to be had.
 export function useNodes(analyzer) {
   const [found, setFound] = useState({});
   useEffect(() => {
@@ -22,10 +23,11 @@ export function useNodes(analyzer) {
     if (!lists.has(analyzer)) lists.set(analyzer, load(analyzer));
     lists.get(analyzer).then(nodes => {
       if (!nodes) lists.delete(analyzer); // another try with the next place
-      setFound({ analyzer, nodes });
+      setFound({ analyzer, nodes: nodes ?? null });
     });
   }, [analyzer]);
-  return found.analyzer === analyzer ? found.nodes ?? null : null;
+  if (!analyzer) return null;
+  return found.analyzer === analyzer ? found.nodes : undefined;
 }
 
 const plain = name => (name ?? '').trim().toLowerCase();

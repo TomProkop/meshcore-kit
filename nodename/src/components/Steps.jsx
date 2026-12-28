@@ -1,8 +1,7 @@
-import { Fragment, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { isEmbedded } from '../embed.js';
 import { useTexts } from '../texts.js';
 import { Button, CopyButton } from './Button.jsx';
-import { Icon } from './Icon.jsx';
 
 const STEPS = isEmbedded ? ['place', 'name'] : ['place', 'name', 'commands'];
 
@@ -38,7 +37,7 @@ export function BottomBar({ copy, onUse, onContinue, children }) {
   const canCopy = copy !== null;
   return (
     <div className="bottom">
-      <div className="info" role="status">{children}</div>
+      <div className="info">{children}</div>
       <div className="buttons">
         {canCopy && onUse ? <Button isMain disabled={!copy} onClick={onUse}>{t('use')}</Button> : (
           <>
@@ -47,28 +46,6 @@ export function BottomBar({ copy, onUse, onContinue, children }) {
           </>
         )}
       </div>
-    </div>
-  );
-}
-
-export function ChosenName({ chosen: { name, parts, isTaken }, analyzer, onEdit }) {
-  const t = useTexts();
-  return (
-    <div className="name">
-      {name
-        ? <output>{parts.map(({ type, text }, i) => <Fragment key={i}>{i > 0 && '-'}<span data-part={type}>{text}</span></Fragment>)}</output>
-        : <p className="title">{t('result.unchosen')}</p>}
-      <ul className="parts">
-        {!isTaken && parts.map(({ type, text, meaning }, i) => <li key={i} data-part={type}>{meaning || text}</li>)}
-        {name && analyzer && (
-          <li>
-            <a className="badge check" data-state={isTaken === null ? undefined : isTaken ? 'taken' : 'free'} href={`${analyzer}/#/nodes?search=${encodeURIComponent(name)}`} target="_blank" rel="noopener" title={t('result.checkHelp')}>
-              {t(isTaken === null ? 'result.check' : isTaken ? 'result.taken' : 'result.free')}<Icon name="external" />
-            </a>
-          </li>
-        )}
-        {isTaken && <li><Button onClick={onEdit}>{t('result.edit')}</Button></li>}
-      </ul>
     </div>
   );
 }

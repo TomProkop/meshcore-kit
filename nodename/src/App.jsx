@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { About } from './components/About.jsx';
 import { Button } from './components/Button.jsx';
+import { ChosenName } from './components/ChosenName.jsx';
 import { Embed } from './components/Embed.jsx';
 import { Header } from './components/Header.jsx';
 import { Map } from './components/Map.jsx';
 import { NameForm } from './components/NameForm.jsx';
+import { Nearest } from './components/Nearest.jsx';
 import { Search, Status } from './components/Search.jsx';
 import { Settings } from './components/Settings.jsx';
 import { Setup } from './components/Setup.jsx';
-import { BottomBar, ChosenName, Steps } from './components/Steps.jsx';
+import { BottomBar, Steps } from './components/Steps.jsx';
 import { OpenWindow, Text } from './components/Text.jsx';
 import { rulesOf } from './countries.js';
 import { givenKind, isEmbedded, sendName } from './embed.js';
@@ -38,18 +40,19 @@ export function App() {
   const analyzer = place?.rules.analyzer;
   const nodes = useNodes(analyzer);
   const nearest = useMemo(() => nodes && place ? nearestRepeaters(nodes, place.point) : NONE, [nodes, place]);
-  const { edit, room, roomTown, areaCode, shown } = current;
+  const { edit, room, roomTown, keepsName, areaCode, shown } = current;
   const chosen = useMemo(
-    () => place && !place.rules.example ? chooseName(place, { kind, room, roomTown, edit, areaCode, shown }, nodes, t) : null,
-    [place, kind, room, roomTown, edit, areaCode, shown, nodes, t],
+    () => place && !place.rules.example ? chooseName(place, { kind, room, roomTown, edit, keepsName, areaCode, shown }, nodes, t) : null,
+    [place, kind, room, roomTown, edit, keepsName, areaCode, shown, nodes, t],
   );
-  const freeName = chosen && !chosen.isTaken ? chosen.name : ''; // two nodes with one name cannot be told apart
-  const choose = ({ place, suffix }) => change({ edit: { place, suffix } });
+  // Two nodes with one name cannot be told apart. Where nobody can check it, it is up to people.
+  const usableName = chosen && ['free', 'unknown'].includes(chosen.use) ? chosen.name : '';
+  const choose = ({ place, suffix }) => change({ edit: { place, suffix }, keepsName: false });
 
   // The field with the last part of the name
-  const nameEnd = useRef(null);
+  const endField = useRef(null);
   function editName() {
-    const field = nameEnd.current;
+    const field = endField.current;
     const details = field.closest('details');
     if (details) details.open = true;
     field.scrollIntoView({ block: 'center' });
@@ -70,7 +73,7 @@ export function App() {
 
   // The steps after the map belong to the place that was found when they were opened.
   const [steppedPlace, setSteppedPlace] = useState(null);
-  const last = !chosen ? 0 : freeName && !isEmbedded ? 2 : 1; // the host sets the node itself
+  const last = !chosen ? 0 : (usableName || chosen.keepsName) && !isEmbedded ? 2 : 1; // the host sets the node itself
   const step = steppedPlace === place ? Math.min(navigation.step, last) : 0;
   const goTo = next => {
     setSteppedPlace(place);
@@ -91,6 +94,7 @@ export function App() {
         {!isEmbedded && <Header country={country} onOpen={navigation.open} />}
         <main>
           <Steps step={step} last={last} onGo={goTo} />
+          {step < 2 && <h2 className="unseen">{t(step ? 'step.name' : 'step.place')}</h2>}
           <div className="place" hidden={step !== 0}>
             <p><Text>{t('summary')}</Text></p>
             <Search onFind={search.find} />
@@ -105,18 +109,19 @@ export function App() {
           </Map>
           {step === 1 && (
             <NameForm
-              place={place} chosen={chosen} nameEnd={nameEnd} nearest={nearest} guides={guides}
+              place={place} chosen={chosen} endField={endField} guides={guides}
               kind={kind} onKind={givenKind ? null : setKind}
               room={room} onRoom={room => change({ room })} onRoomTown={roomTown => change({ roomTown })}
               areaCode={areaCode} onAreaCode={areaCode => change({ areaCode })}
-              onNearest={showNearest} onChange={choose} onMore={() => change({ shown: shown + 20 })}
+              onChange={choose} onKeep={isEmbedded ? null : () => change({ keepsName: true })} onMore={() => change({ shown: shown + 20 })}
             />
           )}
-          {step === 2 && <Setup place={place} name={chosen.name} page={chosen.page} regions={chosen.regions} isExact={isExact} onExact={setExact} />}
+          {step === 1 && kind === 'repeater' && nearest.length > 0 && <Nearest repeaters={nearest} onShow={showNearest} />}
+          {step === 2 && <Setup place={place} chosen={chosen} kind={kind} isExact={isExact} onExact={setExact} />}
           {step < 2 && (
             <BottomBar
-              copy={step === 1 ? freeName : null}
-              onUse={isEmbedded ? () => sendName(freeName, kind, place.point) : null}
+              copy={step === 1 ? usableName : null}
+              onUse={isEmbedded ? () => sendName(usableName, kind, place.point) : null}
               onContinue={last > step ? () => goTo(step + 1) : null}
             >
               {step === 0 ? <Status search={search} /> : <ChosenName chosen={chosen} analyzer={analyzer} onEdit={editName} />}

@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Icon } from './Icon.jsx';
 
-// "isNeeded" opens it, but it never closes under somebody's hands.
-export function Disclosure({ title, isNeeded = false, children }) {
-  const [isOpen, setOpen] = useState(isNeeded);
-  useEffect(() => { if (isNeeded) setOpen(true); }, [isNeeded]);
+// "isOpen" opens it, but it never closes under somebody's hands.
+export function Disclosure({ title, isOpen = false, children }) {
+  const [isShown, setShown] = useState(isOpen);
+  useEffect(() => { if (isOpen) setShown(true); }, [isOpen]);
   return (
-    <details className="disclosure" open={isOpen} onToggle={event => setOpen(event.currentTarget.open)}>
+    <details className="disclosure" open={isShown} onToggle={event => setShown(event.currentTarget.open)}>
       <summary>{title}<Icon name="chevron" /></summary>
       <div className="content">{children}</div>
     </details>

@@ -2,16 +2,18 @@ import { useEffect, useState } from 'react';
 import { useTexts } from '../texts.js';
 import { Icon } from './Icon.jsx';
 
-export function Button({ icon, isMain, className = '', children, ...rest }) {
+// The main one goes on, a plain one belongs to the header or a window, all others have a border.
+export function Button({ icon, isMain, isPlain, className = '', children, ...rest }) {
+  const look = isMain ? 'main' : isPlain ? 'plain' : '';
   return (
-    <button type="button" className={`button ${isMain ? 'main' : ''} ${className}`} {...rest}>
+    <button type="button" className={`button ${look} ${className}`} {...rest}>
       {icon && <Icon name={icon} />}
       {children && <span>{children}</span>}
     </button>
   );
 }
 
-// Says for a while that the text is in the clipboard. Without children only an icon.
+// Says for a while if the text is in the clipboard. Without children it is only an icon until then.
 export function CopyButton({ text, children, ...rest }) {
   const t = useTexts();
   const [state, setState] = useState(null);
@@ -31,10 +33,9 @@ export function CopyButton({ text, children, ...rest }) {
     }
   }
 
-  const label = t(state ?? 'copy');
   return (
-    <Button icon={state === 'copied' ? 'done' : 'copy'} onClick={copy} aria-label={children ? undefined : `${label}: ${text}`} title={children ? undefined : label} {...rest}>
-      {children && (state ? label : children)}
+    <Button icon={state === 'copied' ? 'done' : 'copy'} onClick={copy} aria-label={children ? undefined : `${t(state ?? 'copy')}: ${text}`} {...rest}>
+      {state ? t(state) : children}
     </Button>
   );
 }

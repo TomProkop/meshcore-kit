@@ -20,7 +20,7 @@ export function Search({ onFind }) {
   return (
     <form className="search" onSubmit={submit}>
       <label htmlFor="search">{t('search.label')}</label>
-      <input ref={input} id="search" value={text} onChange={event => setText(event.target.value)} placeholder="49.5725, 16.0437" enterKeyHint="search" autoComplete="off" />
+      <input ref={input} id="search" value={text} onChange={event => setText(event.target.value)} placeholder={t('search.example')} enterKeyHint="search" autoComplete="off" />
       <Button type="submit">{t('search.find')}</Button>
     </form>
   );
@@ -31,12 +31,12 @@ export function Status({ search }) {
   const t = useTexts();
   const { step, error, place } = search;
   if (error) return <p role="alert">{t(`error.${error}`)}</p>;
-  if (step) return <div className="loading">{t(`loading.${step}`, { radius: RADIUS })}<progress /></div>;
+  if (step) return <div className="loading" role="status">{t(`loading.${step}`, { radius: RADIUS })}<progress /></div>;
   if (!place) return <p className="note"><Text>{t('privacy')}</Text></p>;
   if (place.rules.example) return <p><Text>{t('result.example', place.rules)}</Text></p>;
   const [where, ...around] = whereIs(place);
   return (
-    <div>
+    <div role="status">
       <p className="title line">{where}</p>
       {around.length > 0 && <p className="note line">{around.join(' · ')}</p>}
     </div>

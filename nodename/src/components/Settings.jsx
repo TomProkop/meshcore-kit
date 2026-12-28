@@ -33,6 +33,7 @@ function Rules({ country }) {
     <>
       <h3>{t('settings.rules')}</h3>
       <ul className="links">
+        <Item href="#about">{t('about.title')}</Item>
         {isKnown(country) && <Item href={`${REPOSITORY}/blob/master/countries/${country}.json`} icon="github">{t('settings.edit', { country: t.country(country) })}</Item>}
         {source && <Item href={source}>{t('settings.source', { status: t(`status.${status}`) })}</Item>}
         <Item href={`${REPOSITORY}/blob/master/naming.md`}>{t('settings.general')}</Item>

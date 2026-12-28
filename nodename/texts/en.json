@@ -11,9 +11,17 @@
   "privacy": "The position is sent to Nominatim and Overpass, near hills also to Terrain Tiles.",
   "close": "Close",
   "copy": "Copy",
+  "copyText": "Copy the text",
   "copied": "Copied",
   "notCopied": "Copying is not allowed",
   "use": "Use this name",
+  "usage": {
+    "checking": "Checking if it is free",
+    "unknown": "Is it free?",
+    "free": "Free",
+    "taken": "In use",
+    "help": "Check in the analyzer whether somebody has the name"
+  },
   "continue": "Continue",
   "step": {
     "place": "Place",
@@ -47,9 +55,17 @@
   },
   "search": {
     "label": "Place, coordinates or a click on the map",
+    "example": "Bristol or 51.4545, -2.5879",
     "find": "Find",
     "here": "My location",
     "map": "Back to the map"
+  },
+  "map": {
+    "spots": "places for the name",
+    "repeaters": "repeaters",
+    "pin": "The chosen place, it can be moved",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
   },
   "loading": {
     "here": "Finding the position of the device",
@@ -67,11 +83,8 @@
   },
   "result": {
     "unchosen": "No name chosen yet",
-    "check": "Is it free?",
-    "free": "Free",
-    "taken": "In use",
+    "kept": "The current name stays",
     "edit": "Edit",
-    "checkHelp": "Check in the analyzer whether somebody has the name",
     "cut": "It does not fit, a shorter one is better.",
     "cutTown": "It does not fit, a shorter one is better or one without the town.",
     "room": "Name of the room",
@@ -82,7 +95,10 @@
   },
   "choices": {
     "label": "Choose a name",
+    "head": "· starts with",
     "more": "Show more ({count})",
+    "keep": "Keep the current name",
+    "keepHelp": "prepares only the position and regions",
     "here": "at the position",
     "height": "{height} m a.s.l.",
     "repeats": "{count} more in the area",
@@ -118,6 +134,8 @@
   },
   "commands": {
     "title": "Setup commands",
+    "position": "Position",
+    "where": "Where to enter the commands",
     "how": "Commands are entered one by one. A node connected to a computer over USB is set up at [flasher.meshcore.io](https://flasher.meshcore.io) under Console, a remote node in the MeshCore app under Manage, Command Line.",
     "flasher": "A repeater can also be set up with the [community flasher]({url}).",
     "guide": "Repeater guide",
@@ -173,10 +191,22 @@
         "Everything is in the repository on [GitHub]({repository}) under the MIT licence and anybody can suggest changes."
       ],
       "files": [
-        ["Country or area", "A [form]({repository}/issues/new?template=country.yml), or the file of the country in [`countries`]({repository}/tree/master/countries). It contains the codes of areas, short names of towns, links to guides and regions. The keys are described in the [README]({repository}/blob/master/countries/README.md)."],
-        ["Words in names", "Church, mast or the sides of a town have a file for each language in [`countries/words`]({repository}/tree/master/countries/words)."],
-        ["Language of the page", "It is enough to translate one file in [`nodename/texts`]({repository}/tree/master/nodename/texts), it gets into the menu by itself."],
-        ["Another tool", "The generator can be [put in another page](#embed), or only [its modules]({repository}#in-other-tools) can be used."]
+        [
+          "Country or area",
+          "A [form]({repository}/issues/new?template=country.yml), or the file of the country in [`countries`]({repository}/tree/master/countries). It contains the codes of areas, short names of towns, links to guides and regions. The keys are described in the [README]({repository}/blob/master/countries/README.md)."
+        ],
+        [
+          "Words in names",
+          "Church, mast or the sides of a town have a file for each language in [`countries/words`]({repository}/tree/master/countries/words)."
+        ],
+        [
+          "Language of the page",
+          "It is enough to translate one file in [`nodename/texts`]({repository}/tree/master/nodename/texts), it gets into the menu by itself."
+        ],
+        [
+          "Another tool",
+          "The generator can be [put in another page](#embed), or only [its modules]({repository}#in-other-tools) can be used."
+        ]
       ]
     },
     "data": {

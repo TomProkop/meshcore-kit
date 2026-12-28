@@ -11,9 +11,17 @@
   "privacy": "Zadaná poloha se odesílá službám Nominatim a Overpass, u kopců i Terrain Tiles.",
   "close": "Zavřít",
   "copy": "Kopírovat",
+  "copyText": "Zkopírovat text",
   "copied": "Zkopírováno",
   "notCopied": "Kopírování není povoleno",
   "use": "Použít jméno",
+  "usage": {
+    "checking": "Ověřuje se, zda je volné",
+    "unknown": "Je volné?",
+    "free": "Volné",
+    "taken": "Už se používá",
+    "help": "Ověřit v analyzeru, zda jméno už někdo nemá"
+  },
   "continue": "Pokračovat",
   "step": {
     "place": "Místo",
@@ -47,9 +55,17 @@
   },
   "search": {
     "label": "Místo, souřadnice nebo klik do mapy",
+    "example": "Jihlava nebo 49.3961, 15.5912",
     "find": "Najít",
     "here": "Moje poloha",
     "map": "Zpět na mapu"
+  },
+  "map": {
+    "spots": "místa pro jméno",
+    "repeaters": "repeatery",
+    "pin": "Vybrané místo, lze přesunout",
+    "zoomIn": "Přiblížit",
+    "zoomOut": "Oddálit"
   },
   "loading": {
     "here": "Zjišťování polohy zařízení",
@@ -67,11 +83,8 @@
   },
   "result": {
     "unchosen": "Jméno zatím není zvoleno",
-    "check": "Je volné?",
-    "free": "Volné",
-    "taken": "Už se používá",
+    "kept": "Současné jméno zůstane",
     "edit": "Upravit",
-    "checkHelp": "Ověřit v analyzeru, zda jméno už někdo nemá",
     "cut": "Celé se nevejde, vhodnější je zadat kratší.",
     "cutTown": "Celé se nevejde, vhodnější je zadat kratší nebo vynechat obec.",
     "room": "Jméno místnosti",
@@ -82,7 +95,10 @@
   },
   "choices": {
     "label": "Výběr jména",
+    "head": "· začátek je",
     "more": "Zobrazit další ({count})",
+    "keep": "Ponechat současné jméno",
+    "keepHelp": "připraví jen polohu a regiony",
     "here": "v místě",
     "height": "{height} m n. m.",
     "repeats": "v oblasti další {count}×",
@@ -118,6 +134,8 @@
   },
   "commands": {
     "title": "Příkazy pro nastavení",
+    "position": "Poloha",
+    "where": "Kam příkazy zadat",
     "how": "Příkazy se zadávají po jednom. Zařízení připojené k počítači přes USB se nastavuje na stránce [flasher.meshcore.io](https://flasher.meshcore.io) v části Console, vzdálené zařízení v aplikaci MeshCore v části Manage, Command Line.",
     "flasher": "Repeater lze nastavit také přes [komunitní flasher]({url}).",
     "guide": "Návod na repeater",
@@ -173,10 +191,22 @@
         "Všechno je v repozitáři na [GitHubu]({repository}) pod licencí MIT a úpravy může navrhnout kdokoli."
       ],
       "files": [
-        ["Země nebo oblast", "[Formulář]({repository}/issues/new?template=country.yml), nebo soubor země v [`countries`]({repository}/tree/master/countries). Obsahuje kódy oblastí, zkrácené názvy obcí, odkazy na návody a regiony. Význam položek popisuje [README]({repository}/blob/master/countries/README.md) (anglicky)."],
-        ["Slova ve jménech", "Kostel, vysílač nebo světové strany mají pro každý jazyk soubor v [`countries/words`]({repository}/tree/master/countries/words)."],
-        ["Jazyk stránky", "Stačí přeložit jeden soubor v [`nodename/texts`]({repository}/tree/master/nodename/texts), do nabídky se přidá sám."],
-        ["Jiný nástroj", "Generátor lze [vložit do jiné stránky](#embed), nebo použít jen [jeho moduly]({repository}#in-other-tools)."]
+        [
+          "Země nebo oblast",
+          "[Formulář]({repository}/issues/new?template=country.yml), nebo soubor země v [`countries`]({repository}/tree/master/countries). Obsahuje kódy oblastí, zkrácené názvy obcí, odkazy na návody a regiony. Význam položek popisuje [README]({repository}/blob/master/countries/README.md) (anglicky)."
+        ],
+        [
+          "Slova ve jménech",
+          "Kostel, vysílač nebo světové strany mají pro každý jazyk soubor v [`countries/words`]({repository}/tree/master/countries/words)."
+        ],
+        [
+          "Jazyk stránky",
+          "Stačí přeložit jeden soubor v [`nodename/texts`]({repository}/tree/master/nodename/texts), do nabídky se přidá sám."
+        ],
+        [
+          "Jiný nástroj",
+          "Generátor lze [vložit do jiné stránky](#embed), nebo použít jen [jeho moduly]({repository}#in-other-tools)."
+        ]
       ]
     },
     "data": {

@@ -25,7 +25,7 @@ const positionOf = latlng => {
 const overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
 // Each label takes the first side that is free of other labels, points, the pin and
-// buttons. Without one it is left out and shows only on hover or focus. The label of
+// buttons. Without one it is left out and shows only on hover. The label of
 // the chosen point goes first and may cover other points.
 function arrange(map, markers) {
   const canvas = map.getContainer();
@@ -34,7 +34,7 @@ function arrange(map, markers) {
   const boxesOf = selector => [...canvas.parentNode.querySelectorAll(selector)]
     .map(element => element.getBoundingClientRect())
     .filter(({ width }) => width);
-  const taken = boxesOf('.pin, .leaflet-tooltip, .leaflet-control, .enlarge');
+  const taken = boxesOf('.pin, .leaflet-tooltip, .leaflet-control, .enlarge, .legend');
   const points = boxesOf('.spot b');
   const isFree = (box, obstacles) => box.left >= area.left && box.right <= area.right && box.top >= area.top && box.bottom <= area.bottom
     && !obstacles.some(other => overlaps(box, other));
@@ -72,7 +72,7 @@ function spotMarker(at, title, className, sign, zIndexOffset) {
   middle.innerHTML = sign;
   html.append(middle, Object.assign(document.createElement('span'), { textContent: title }));
   // A click on a point moves the pin as anywhere else, it does not choose a name.
-  return L.marker(at, { icon: L.divIcon({ className, html, iconSize: [18, 18] }), zIndexOffset, riseOnHover: true, bubblingMouseEvents: true });
+  return L.marker(at, { icon: L.divIcon({ className, html, iconSize: [18, 18] }), zIndexOffset, riseOnHover: true, bubblingMouseEvents: true, keyboard: false });
 }
 
 // "Center" is the country, "view" where to go, "point" the pin, "places" the
@@ -86,7 +86,7 @@ export function Map({ center, view, point, places, repeaters, label, isHidden, o
   const pick = useEffectEvent(onPick);
 
   useEffect(() => {
-    const map = L.map(container.current);
+    const map = L.map(container.current, { zoomControl: false });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -100,7 +100,7 @@ export function Map({ center, view, point, places, repeaters, label, isHidden, o
     corner.onAdd = () => L.DomUtil.create('div');
     corner.addTo(map);
     L.DomEvent.disableClickPropagation(corner.getContainer());
-    const pin = L.marker([0, 0], { icon: PIN, draggable: true, autoPan: true });
+    const pin = L.marker([0, 0], { icon: PIN, draggable: true, autoPan: true, keyboard: false });
     pin.on('dragend', () => pick(positionOf(pin.getLatLng())));
 
     // A click always moves the pin. The first of a double click waits, that one only zooms.
@@ -123,6 +123,13 @@ export function Map({ center, view, point, places, repeaters, label, isHidden, o
       map.remove();
     };
   }, []);
+
+  useEffect(() => {
+    if (!layers) return;
+    const zoom = L.control.zoom({ zoomInTitle: t('map.zoomIn'), zoomOutTitle: t('map.zoomOut') }).addTo(layers.map);
+    layers.pin.options.title = t('map.pin');
+    return () => { zoom.remove(); };
+  }, [layers, t]);
 
   const [lat, lon] = center ?? [49, 14];
   useEffect(() => {
@@ -225,6 +232,12 @@ export function Map({ center, view, point, places, repeaters, label, isHidden, o
     <div className={isPreview ? 'map preview' : 'map'} hidden={isHidden}>
       <div ref={container} className="canvas" inert={isPreview} />
       {isPreview && <Button icon="enlarge" className="enlarge" onClick={onEnlarge}>{t('search.map')}</Button>}
+      {!isPreview && places.length + repeaters.length > 0 && (
+        <ul className="legend">
+          {places.length > 0 && <li><i className="spot"><b /></i>{t('map.spots')}</li>}
+          {repeaters.length > 0 && <li><i className="spot repeater"><b dangerouslySetInnerHTML={{ __html: TOWER }} /></i>{t('map.repeaters')}</li>}
+        </ul>
+      )}
       {layers && createPortal(children, layers.corner)}
     </div>
   );

@@ -63,13 +63,41 @@
   "steps": [
     {
       "title": {
-        "cs": "Stránka a adresa na wiki",
-        "en": "Wiki page and address"
+        "cs": "Stránka repeateru na wiki",
+        "en": "Page of the repeater on the wiki"
       },
+      "kind": "repeater",
+      "isOpen": true,
       "text": {
-        "cs": "Komunita vede na wiki evidenci repeaterů. Stránka obsahuje jméno v síti, umístění, použitý hardware, správce a fotografie, údaje z ní přebírá komunitní mapa. Den po založení stránky začne fungovat adresa {page}.meshcore.cz, která se při přejmenování repeateru nemění. Do jména repeateru ji není potřeba uvádět, .meshcore.cz zabere 12 z 23 znaků.",
-        "en": "The community keeps a register of repeaters on its wiki. The page contains the name in the network, location, hardware, operator and photos, the community map uses the data. The address {page}.meshcore.cz starts to work the day after the page is created and stays the same when the repeater is renamed. It does not need to be in the name of the repeater, .meshcore.cz takes 12 of 23 characters."
+        "cs": [
+          "Na stránce ostatní najdou, kdo se o repeater stará, na čem běží a co pokrývá. Fotky a údaje z ní ukazuje i [mapa.meshcore.cz](https://mapa.meshcore.cz).",
+          "Druhý den po založení začne fungovat adresa `{page}.meshcore.cz`, která zůstane stejná i po přejmenování repeateru. Do jména ji není potřeba psát, `.meshcore.cz` zabere 12 z 23 znaků.",
+          "Text níže má vyplněné jméno, místo a regiony. Na nové stránce se vloží místo šablony a doplní se zbytek. Účet na wiki zakládají [správci na požádání](https://meshcore.cz/komunita:prispivani)."
+        ],
+        "en": [
+          "The page tells others who takes care of the repeater, what it runs on and what it covers. Its photos and details are also shown on [mapa.meshcore.cz](https://mapa.meshcore.cz).",
+          "The address `{page}.meshcore.cz` starts to work the day after the page is created and stays the same when the repeater is renamed. It does not need to be in the name, `.meshcore.cz` takes 12 of 23 characters.",
+          "The text below has the name, place and regions filled in. Paste it into the new page instead of the template and complete the rest. An account on the wiki is created [by its administrators on request](https://meshcore.cz/komunita:prispivani)."
+        ]
       },
+      "template": [
+        "====== {page}.meshcore.cz ======",
+        "",
+        "//Ověřeno {date} na firmwaru v1.xx, přezdívka.//",
+        "",
+        "^ Jméno v síti | ''{name}'' |",
+        "^ Místo | {where} |",
+        "^ Region | {regions} |",
+        "^ Stav | |",
+        "^ Správce | |",
+        "^ Zařízení | |",
+        "^ Anténa | |",
+        "^ Napájení | |",
+        "^ Firmware | |",
+        "",
+        "===== Co pokrývá =====",
+        ""
+      ],
       "links": [
         {
           "cs": "Založit stránku",
@@ -80,11 +108,6 @@
           "cs": "Příklad",
           "en": "Example",
           "url": "https://meshcore.cz/repeatery:pramama"
-        },
-        {
-          "cs": "Založení účtu",
-          "en": "Creating an account",
-          "url": "https://meshcore.cz/komunita:prispivani"
         }
       ]
     }
