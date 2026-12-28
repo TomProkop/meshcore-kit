@@ -63,8 +63,8 @@
   "result": {
     "unchosen": "No name chosen yet",
     "check": "Check whether it is taken",
-    "cut": "The name was cut, editing it by hand is better.",
-    "room": "Name of the room server (the place is used if empty)",
+    "cut": "The name was cut, it is better to enter a shorter one.",
+    "room": "Name of the room",
     "example": "This country uses a different format, for example `{example}`. [Description]({source})",
     "unnamed": "The map has no name in Latin letters around here. It can be entered by hand.",
     "noArea": "Nobody has listed the code of this area yet, so the name is without it. If nearby repeaters use one, it can be added in the manual edit."

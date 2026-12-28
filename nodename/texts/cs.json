@@ -36,7 +36,7 @@
   },
   "node": {
     "label": "Zařízení",
-    "repeater": "Přijímá zprávy a posílá je dál, zvětšuje dosah sítě.",
+    "repeater": "Přijímá zprávy a posílá je dál.",
     "room": "Chatovací místnost s historií zpráv.",
     "glossary": "Slovníček pojmů"
   },
@@ -61,10 +61,10 @@
     "unlocated": "Polohu zařízení se nepodařilo zjistit."
   },
   "result": {
-    "unchosen": "Jméno zatím není vybráno",
+    "unchosen": "Jméno zatím není zvoleno",
     "check": "Ověřit, zda není obsazené",
-    "cut": "Jméno bylo zkráceno, vhodnější je ruční úprava.",
-    "room": "Jméno room serveru (bez vyplnění se použije místo)",
+    "cut": "Jméno bylo zkráceno, vhodnější je zadat kratší.",
+    "room": "Jméno místnosti",
     "example": "V této zemi se používá jiný formát, například `{example}`. [Popis formátu]({source})",
     "unnamed": "V okolí není v mapě žádný název zapsaný latinkou. Jméno lze zadat ručně.",
     "noArea": "Kód této oblasti zatím nikdo nezapsal, jméno je proto bez něj. Pokud ho okolní repeatery používají, lze ho doplnit v ruční úpravě."

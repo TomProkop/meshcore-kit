@@ -26,11 +26,10 @@ export function chooseName(place, { kind, isExact, room, edit, areaCode, shown }
   const { address, rules, landmarks, missing } = place;
   const typedArea = levels(areaCode);
   const area = place.area ?? (typedArea ? { code: typedArea } : null);
-  const names = rules.example ? [] : suggest({ ...place, area }, isExact);
-
-  // People pick a room by what it is about, so its own name beats the place.
-  const own = kind === 'room' && slug(room) ? { place: room, suffix: '' } : null;
-  const picked = own ?? edit;
+  // People pick a room by what it is about, so the places around are only for repeaters.
+  const isRoom = kind === 'room';
+  const names = rules.example || isRoom ? [] : suggest({ ...place, area }, isExact);
+  const picked = isRoom ? { place: room, suffix: '' } : edit;
   // Editing starts with the town alone, no suggestion is taken for somebody.
   const typed = picked ?? { place: names.find(n => n.suffix)?.place ?? '', suffix: '' };
   const [first, suffix] = [typed.place, typed.suffix].map(text => respell(text, rules.letters));
@@ -54,12 +53,12 @@ export function chooseName(place, { kind, isExact, room, edit, areaCode, shown }
     isCut: isNamed && !name.endsWith(short),
     choices: names.slice(0, shown).map(n => ({ ...describe(n, kindOf, t), label: label(n), isChosen: isNamed && label(n) === short, place: n.place, suffix: n.suffix })),
     more: Math.max(names.length - shown, 0),
-    notes: [
+    notes: isRoom ? [] : [
       hill && t('choices.higher', { name: hill.name, height: hill.below }),
-      missing ? t(`choices.${missing}`) : !own && names[0]?.cost > UNSURE && t('choices.unsure'),
+      missing ? t(`choices.${missing}`) : names[0]?.cost > UNSURE && t('choices.unsure'),
     ].filter(Boolean),
     // Room servers do not relay unless told to, so regions are for repeaters.
-    regions: kind === 'repeater' && area ? (rules.regions ?? []).map(region => region.replace('{area}', area.code.toLowerCase())) : [],
+    regions: !isRoom && area ? (rules.regions ?? []).map(region => region.replace('{area}', area.code.toLowerCase())) : [],
   };
 }
 

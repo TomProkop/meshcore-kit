@@ -36,7 +36,7 @@ export function App() {
     () => place && !place.rules.example ? chooseName(place, { kind, isExact, room, edit, areaCode, shown }, t) : null,
     [place, kind, isExact, room, edit, areaCode, shown, t],
   );
-  const choose = ({ place, suffix }) => change({ edit: { place, suffix }, room: '' });
+  const choose = ({ place, suffix }) => change({ edit: { place, suffix } });
 
   const navigation = useNavigation(settings.query);
   const shownWindow = navigation.opened ?? (settings.isNew ? 'settings' : null);
