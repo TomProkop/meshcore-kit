@@ -5,7 +5,8 @@ import { useTexts } from '../texts.js';
 import { Button } from './Button.jsx';
 
 const CLOSE = 14; // from this zoom the places around are apart from each other
-const BLUE = '#1d5fae';
+// Where a label of a point can be, the sides go before the corners.
+const SIDES = ['right', 'left', 'below', 'above', 'above-right', 'below-right', 'above-left', 'below-left'];
 const PIN = L.divIcon({
   className: 'pin',
   html: '<svg viewBox="0 0 28 36"><path d="M14 35C10 28 2 21 2 13.5a12 12 0 0 1 24 0C26 21 18 28 14 35z"/><circle cx="14" cy="13.5" r="4.5"/></svg>',
@@ -18,19 +19,61 @@ const positionOf = latlng => {
   return { lat, lon: lng };
 };
 
-// "Center" is the country, "view" where to go, "point" the pin and "places" the
-// offered names. Children are in the corner of the map. With "onEnlarge" it is
-// only a preview that leads back to the whole map.
-export function Map({ center, view, point, places, isHidden, onPick, onChoose, onEnlarge, children }) {
+const overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+// Each label takes the first side that is free of other labels, points, the pin and
+// buttons. Without one it is left out and shows only on hover or focus. The label of
+// the chosen point goes first and may cover other points.
+function arrange(map, markers) {
+  const canvas = map.getContainer();
+  const area = canvas.getBoundingClientRect();
+  if (!area.width) return;
+  const boxesOf = selector => [...canvas.parentNode.querySelectorAll(selector)]
+    .map(element => element.getBoundingClientRect())
+    .filter(({ width }) => width);
+  const taken = boxesOf('.pin, .leaflet-tooltip, .leaflet-control, .enlarge');
+  const points = boxesOf('.spot b');
+  const isFree = (box, obstacles) => box.left >= area.left && box.right <= area.right && box.top >= area.top && box.bottom <= area.bottom
+    && !obstacles.some(other => overlaps(box, other));
+  for (const marker of markers) {
+    const element = marker.getElement();
+    const label = element.querySelector('span');
+    const obstacles = element.classList.contains('chosen') ? taken : [...taken, ...points];
+    const side = SIDES.find(side => {
+      element.dataset.side = side;
+      return isFree(label.getBoundingClientRect(), obstacles);
+    });
+    if (side) taken.push(label.getBoundingClientRect());
+    else delete element.dataset.side;
+  }
+}
+
+// So close around the pin that the nearest points are apart, but not so that the
+// streets no longer tell where it is. All points are in, unless the far ones would
+// push the near ones together. Null without points.
+function zoomFor(map, point, places, margin, closest = 17) {
+  const points = places.filter(({ at }) => at).map(({ at }) => at)
+    .sort((a, b) => map.distance(point, a) - map.distance(point, b));
+  if (!points.length) return null;
+  const fit = some => {
+    const around = some.flatMap(at => [at, { lat: 2 * point.lat - at.lat, lon: 2 * point.lon - at.lon }]);
+    return Math.max(13, Math.min(closest, map.getBoundsZoom(L.latLngBounds(around), false, L.point(margin, margin))));
+  };
+  return Math.max(fit(points), fit(points.slice(0, 4)) - 1);
+}
+
+// "Center" is the country, "view" where to go, "point" the pin, "places" the
+// offered names and "label" the chosen one. Children are in the corner of the map.
+// With "onEnlarge" it is only a preview that leads back to the whole map, the
+// chosen point is marked there.
+export function Map({ center, view, point, places, label, isHidden, onPick, onEnlarge, children }) {
   const t = useTexts();
   const container = useRef(null);
   const [layers, setLayers] = useState(null);
   const pick = useEffectEvent(onPick);
-  const choose = useEffectEvent(onChoose);
 
   useEffect(() => {
-    // The canvas also takes clicks next to a point, a finger is not accurate.
-    const map = L.map(container.current, { renderer: L.canvas({ tolerance: 8 }) });
+    const map = L.map(container.current);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -50,9 +93,11 @@ export function Map({ center, view, point, places, isHidden, onPick, onChoose, o
     });
     map.on('dblclick', () => clearTimeout(click));
 
+    const spots = L.layerGroup().addTo(map);
+    map.on('moveend', () => arrange(map, spots.getLayers()));
     const size = new ResizeObserver(() => map.invalidateSize());
     size.observe(container.current);
-    setLayers({ map, pin, corner: corner.getContainer(), places: L.layerGroup().addTo(map) });
+    setLayers({ map, pin, corner: corner.getContainer(), places: spots });
     return () => {
       clearTimeout(click);
       size.disconnect();
@@ -76,27 +121,79 @@ export function Map({ center, view, point, places, isHidden, onPick, onChoose, o
     layers.map.panInside(point, { padding: [80, 80] });
   }, [layers, point]);
 
-  // The preview has the pin in the middle, the map comes back as it was.
   const isPreview = Boolean(onEnlarge);
+
+  // The map comes closer once for each place, then it is in the hands of the user.
+  const fitted = useRef(null);
+  useEffect(() => {
+    if (!layers || isPreview || !places.length || fitted.current === point) return;
+    fitted.current = point;
+    const zoom = zoomFor(layers.map, point, places, 40);
+    const own = layers.map.getZoom(); // above 16 only the user gets, who clicked from close
+    if (zoom) layers.map.setView(point, own > 16 ? Math.max(zoom, own) : zoom);
+  }, [layers, point, places]);
+
+  // The map comes back from the preview as it was.
   useEffect(() => {
     if (!layers || !isPreview) return;
+    layers.map.invalidateSize({ animate: false }); // it has just shrunk
     const zoom = layers.map.getZoom();
-    layers.map.setView(point, zoom, { animate: false });
     return () => { layers.map.setView(point, zoom, { animate: false }); };
   }, [layers, isPreview]);
 
   useEffect(() => {
     if (!layers) return;
     layers.places.clearLayers();
-    for (const place of places.filter(({ at }) => at)) {
-      const { at, label, isChosen } = place;
-      L.circleMarker(at, { color: BLUE, radius: isChosen ? 8 : 6, weight: 2, fillColor: isChosen ? BLUE : '#fff', fillOpacity: 1, bubblingMouseEvents: false })
-        .addTo(layers.places)
-        .bindTooltip(document.createTextNode(label), { permanent: isChosen, direction: 'bottom', offset: [0, 6] })
-        .on('click', () => choose(place));
-      if (isChosen && !layers.map.getBounds().contains(at)) layers.map.fitBounds([point, at], { padding: [40, 40] });
+    const spots = new globalThis.Map(); // more names can come from one point
+    for (const { at, title, isChosen } of places.filter(({ at }) => at)) {
+      const key = `${at.lat},${at.lon}`;
+      const isMarked = isPreview && isChosen;
+      if (!spots.has(key) || isMarked) spots.set(key, { at, title, isMarked });
     }
-  }, [layers, point, places]);
+    // The chosen one goes first, so that its label finds a place.
+    for (const { at, title, isMarked } of [...spots.values()].sort((a, b) => b.isMarked - a.isMarked)) {
+      const html = document.createElement('div');
+      html.append(document.createElement('b'), Object.assign(document.createElement('span'), { textContent: title }));
+      const icon = L.divIcon({ className: isMarked ? 'spot chosen' : 'spot', html, iconSize: [18, 18] });
+      // A click on a point moves the pin as anywhere else, it does not choose a name.
+      L.marker(at, { icon, zIndexOffset: isMarked ? -500 : -1000, riseOnHover: true, bubblingMouseEvents: true }).addTo(layers.places);
+    }
+  }, [layers, places, isPreview]);
+
+  useEffect(() => {
+    if (!layers || !label) return;
+    layers.pin.bindTooltip(document.createTextNode(label), { permanent: true, direction: 'bottom', offset: [0, 4] });
+    return () => { layers.pin.unbindTooltip(); };
+  }, [layers, label]);
+
+  // The preview has the pin in the middle. It shows all the points, with a chosen one
+  // it comes close enough to tell it from the pin.
+  useEffect(() => {
+    if (!layers || !isPreview) return;
+    const { map } = layers;
+    const at = places.find(place => place.isChosen)?.at;
+    const closest = (at ? zoomFor(map, point, [{ at }], 32, 18) : zoomFor(map, point, places, 32)) ?? map.getZoom();
+    const show = zoom => map.setView(point, zoom, { animate: false });
+    show(closest);
+    if (!at) return;
+    // Further out until the chosen point is clear of the button and has its label.
+    const canvas = map.getContainer();
+    const button = canvas.parentNode.querySelector('.enlarge').getBoundingClientRect();
+    let labelled = null;
+    for (let zoom = closest; zoom >= 13; zoom--) {
+      show(zoom);
+      const spot = canvas.querySelector('.chosen[data-side] b');
+      if (!spot) continue;
+      if (!overlaps(spot.getBoundingClientRect(), button)) return;
+      labelled ??= zoom;
+    }
+    show(labelled ?? closest);
+  }, [layers, isPreview, places, label]);
+
+  // The labels of the points avoid the one of the pin, so they go after it.
+  useEffect(() => {
+    if (layers) arrange(layers.map, layers.places.getLayers());
+  }, [layers, places, label, isPreview, isHidden]);
 
   return (
     <div className={isPreview ? 'map preview' : 'map'} hidden={isHidden}>

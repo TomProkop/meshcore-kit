@@ -61,6 +61,7 @@
     "unlocated": "Polohu zařízení se nepodařilo zjistit."
   },
   "result": {
+    "unchosen": "Jméno zatím není vybráno",
     "check": "Ověřit, zda není obsazené",
     "cut": "Jméno bylo zkráceno, vhodnější je ruční úprava.",
     "room": "Jméno room serveru (bez vyplnění se použije místo)",
@@ -75,7 +76,7 @@
     "height": "{height} m n. m.",
     "repeats": "v oblasti další {count}×",
     "higher": "Kopec {name} je o {height} m výše, proto není v nabídce.",
-    "unsure": "Tento návrh je méně jistý. Pokud se tam používá jiný název, lze ho zadat v ruční úpravě.",
+    "unsure": "Návrhy jsou zde méně jisté. Pokud se tam používá jiný název, lze ho zadat v ruční úpravě.",
     "noNearby": "Místa v okolí se nepodařilo načíst.",
     "noUnique": "Jedinečnost jména v oblasti se nepodařilo ověřit."
   },

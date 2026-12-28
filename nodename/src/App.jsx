@@ -7,7 +7,7 @@ import { NameForm } from './components/NameForm.jsx';
 import { Search, Status } from './components/Search.jsx';
 import { Settings } from './components/Settings.jsx';
 import { Setup } from './components/Setup.jsx';
-import { BottomBar, Steps } from './components/Steps.jsx';
+import { BottomBar, ChosenName, Steps } from './components/Steps.jsx';
 import { OpenWindow, Text } from './components/Text.jsx';
 import { rulesOf } from './countries.js';
 import { UNCHANGED, chooseName } from './names.js';
@@ -26,21 +26,17 @@ export function App() {
 
   const [kind, setKind] = useState('repeater');
   const [isExact, setExact] = useState(true);
-  const [room, setRoom] = useState('');
   // Changes of the name belong to one place, the next one starts without them.
   const [changes, setChanges] = useState(UNCHANGED);
   const current = changes.place === place ? changes : UNCHANGED;
   const change = more => setChanges({ ...current, ...more, place });
 
-  const { edit, areaCode, shown } = current;
+  const { edit, room, areaCode, shown } = current;
   const chosen = useMemo(
     () => place && !place.rules.example ? chooseName(place, { kind, isExact, room, edit, areaCode, shown }, t) : null,
     [place, kind, isExact, room, edit, areaCode, shown, t],
   );
-  const choose = ({ place, suffix }) => {
-    setRoom('');
-    change({ edit: { place, suffix } });
-  };
+  const choose = ({ place, suffix }) => change({ edit: { place, suffix }, room: '' });
 
   const navigation = useNavigation(settings.query);
   const shownWindow = navigation.opened ?? (settings.isNew ? 'settings' : null);
@@ -59,7 +55,8 @@ export function App() {
   const step = steppedPlace === place ? Math.min(navigation.step, last) : 0;
   const goTo = next => {
     setSteppedPlace(place);
-    navigation.goTo(next, step);
+    // The history can be further than the screen, when the name was cleared.
+    navigation.goTo(next, steppedPlace === place ? navigation.step : 0);
   };
 
   return (
@@ -73,8 +70,9 @@ export function App() {
             <Search onFind={search.find} />
           </div>
           <Map
-            center={center} view={search.view} point={search.point} places={chosen?.choices ?? NONE}
-            isHidden={step === 2} onPick={search.pick} onChoose={choose}
+            center={center} view={search.view} point={search.point}
+            places={chosen?.choices ?? NONE} label={step === 1 ? chosen.label : ''}
+            isHidden={step === 2} onPick={search.pick}
             onEnlarge={step === 1 ? () => goTo(0) : null}
           >
             <Button icon="target" onClick={search.locate}>{t('search.here')}</Button>
@@ -82,16 +80,16 @@ export function App() {
           {step === 1 && (
             <NameForm
               place={place} chosen={chosen} guides={guides}
-              kind={kind} onKind={kind => { setKind(kind); change({ edit: null }); }}
-              room={room} onRoom={room => { setRoom(room); change({ edit: null }); }}
+              kind={kind} onKind={setKind}
+              room={room} onRoom={room => change({ room })}
               areaCode={areaCode} onAreaCode={areaCode => change({ areaCode })}
               onChange={choose} onMore={() => change({ shown: shown + 20 })}
             />
           )}
           {step === 2 && <Setup place={place} name={chosen.name} page={chosen.page} regions={chosen.regions} isExact={isExact} onExact={setExact} />}
           {step < 2 && (
-            <BottomBar chosen={chosen} canCopy={step === 1} onContinue={last > step ? () => goTo(step + 1) : null}>
-              {step === 0 && <Status search={search} chosen={chosen} />}
+            <BottomBar copy={step === 1 ? chosen.name : null} onContinue={last > step ? () => goTo(step + 1) : null}>
+              {step === 0 ? <Status search={search} /> : <ChosenName chosen={chosen} />}
             </BottomBar>
           )}
         </main>

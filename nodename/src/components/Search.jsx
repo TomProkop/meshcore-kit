@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { RADIUS } from '../../landmarks.js';
+import { whereIs } from '../names.js';
 import { useTexts } from '../texts.js';
 import { Button } from './Button.jsx';
 import { Text } from './Text.jsx';
@@ -25,13 +26,19 @@ export function Search({ onFind }) {
   );
 }
 
-// What the page is waiting for, or why there is no name.
-export function Status({ search, chosen }) {
+// What the page is waiting for, why it failed or what it has found.
+export function Status({ search }) {
   const t = useTexts();
   const { step, error, place } = search;
   if (error) return <p role="alert">{t(`error.${error}`)}</p>;
-  if (step) return <div className="loading" role="status">{t(`loading.${step}`, { radius: RADIUS })}<progress /></div>;
+  if (step) return <div className="loading">{t(`loading.${step}`, { radius: RADIUS })}<progress /></div>;
   if (!place) return <p className="note"><Text>{t('privacy')}</Text></p>;
-  if (!chosen) return <p><Text>{t('result.example', place.rules)}</Text></p>;
-  return !chosen.name && <p>{t('result.unnamed')}</p>;
+  if (place.rules.example) return <p><Text>{t('result.example', place.rules)}</Text></p>;
+  const [where, ...around] = whereIs(place);
+  return (
+    <div>
+      <p className="title line">{where}</p>
+      {around.length > 0 && <p className="note line">{around.join(' · ')}</p>}
+    </div>
+  );
 }

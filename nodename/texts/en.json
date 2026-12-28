@@ -61,6 +61,7 @@
     "unlocated": "The location of the device could not be determined."
   },
   "result": {
+    "unchosen": "No name chosen yet",
     "check": "Check whether it is taken",
     "cut": "The name was cut, editing it by hand is better.",
     "room": "Name of the room server (the place is used if empty)",
@@ -75,7 +76,7 @@
     "height": "{height} m a.s.l.",
     "repeats": "{count} more in the area",
     "higher": "{name} is {height} m higher, so it is not offered.",
-    "unsure": "This suggestion is less certain. If people there use another name, enter it in the manual edit.",
+    "unsure": "The suggestions here are less certain. If people there use another name, enter it in the manual edit.",
     "noNearby": "Nearby places could not be loaded.",
     "noUnique": "Could not verify that the name is unique in the area."
   },

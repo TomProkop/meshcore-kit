@@ -28,24 +28,29 @@ export function Steps({ step, last, onGo }) {
   );
 }
 
-// The name and the way forward, always at the bottom of the screen.
-export function BottomBar({ chosen, canCopy, onContinue, children }) {
+// What is known and the way forward, always at the bottom of the screen. "Copy" is
+// the name in the step where it is chosen, empty until then.
+export function BottomBar({ copy, onContinue, children }) {
   const t = useTexts();
+  const canCopy = copy !== null;
   return (
     <div className="bottom">
-      {children}
-      {chosen?.name && (
-        <div className="name">
-          <output>{chosen.name}</output>
-          {!canCopy && <p className="note">{chosen.meaning}</p>}
-        </div>
-      )}
-      {onContinue && (
-        <div className="buttons">
-          {canCopy && <CopyButton isMain text={chosen.name}>{t('copy')}</CopyButton>}
-          <Button isMain={!canCopy} onClick={onContinue}>{t('continue')}</Button>
-        </div>
-      )}
+      <div className="info" role="status">{children}</div>
+      <div className="buttons">
+        {canCopy && <CopyButton isMain text={copy} disabled={!copy}>{t('copy')}</CopyButton>}
+        <Button isMain={!canCopy} disabled={!onContinue} onClick={onContinue}>{t('continue')}</Button>
+      </div>
+    </div>
+  );
+}
+
+export function ChosenName({ chosen }) {
+  const t = useTexts();
+  if (!chosen.name) return <p className="title">{t('result.unchosen')}</p>;
+  return (
+    <div className="name">
+      <output>{chosen.name}</output>
+      <p className="note line">{chosen.meaning}</p>
     </div>
   );
 }

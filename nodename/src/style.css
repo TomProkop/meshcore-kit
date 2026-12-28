@@ -40,16 +40,22 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0 }
 .steps :disabled { color: var(--quiet); cursor: default }
 .steps span { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border: 1px solid currentColor; border-radius: 50%; font-size: .75rem }
 .steps [aria-current] span { border-color: var(--accent); background: var(--accent); color: #fff }
-.bottom { position: sticky; z-index: 1001; bottom: 0; display: flex; flex-direction: column; gap: .625rem; justify-content: center; min-height: 5rem; margin: 0 -1rem; padding: .75rem 1rem; border-top: 1px solid var(--line); background: #fff }
-.bottom:empty { display: none }
+.bottom { position: sticky; z-index: 1001; bottom: 0; display: flex; flex-direction: column; gap: .625rem; margin: auto -1rem 0; padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: #fff }
+.info { display: flex; flex-direction: column; justify-content: center; min-height: 3.125rem } /* two lines, the buttons stay in place */
 .bottom p, .bottom .loading { margin: 0 }
-.name .note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.bottom [role=alert] { padding-block: .25rem }
+.title { font-size: 1.125rem; font-weight: 600 }
+.line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .buttons { display: flex; gap: .5rem }
+@media (max-width: 24rem) {
+  .info > .note { font-size: .8125rem; line-height: 1.25 } /* three lines in the height of two */
+}
 .buttons .button { flex: 1; font-size: 1rem }
 
 /* Button */
 .button { display: inline-flex; gap: .5rem; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid var(--edge); border-radius: var(--round); background: #fff; color: inherit; font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer }
 .button.main { width: 100%; border-color: var(--accent); background: var(--accent); color: #fff; font-size: 1rem }
+.button:disabled, .button.main:disabled { border-color: var(--line); background: var(--shade); color: var(--quiet); cursor: default }
 
 /* Field, a phone zooms in on one with a text under 16 px */
 .field { margin: 0 0 1rem }
@@ -128,7 +134,7 @@ main { display: flex; flex: 1; flex-direction: column; padding: 0 1rem }
 .search label { grid-column: 1 / 3 }
 .map { position: relative; flex: 1; min-height: 13rem; margin: 0 -1rem; border-top: 1px solid var(--line) }
 .canvas { position: absolute; inset: 0 }
-.preview { flex: none; height: 8rem; min-height: 0; border-bottom: 1px solid var(--line) }
+.preview { flex: none; height: clamp(8rem, 25dvh, 14rem); min-height: 0; border-bottom: 1px solid var(--line) }
 .preview .leaflet-top { display: none }
 .preview .enlarge { position: absolute; z-index: 1000; top: .5rem; right: .5rem; min-height: 2.5rem }
 .preview .enlarge::after { position: absolute; inset: -.5rem -.5rem -5.5rem -100vw; content: '' } /* the whole preview is the button */
@@ -139,11 +145,26 @@ main { display: flex; flex: 1; flex-direction: column; padding: 0 1rem }
 .leaflet-tooltip::before { display: none }
 .pin path { fill: var(--bar); stroke: #fff; stroke-width: 1.5 }
 .pin circle { fill: #fff }
+/* A point that names come from, a diamond with its name on the first free side */
+.spot b { position: absolute; inset: 3px; border: 2px solid #fff; background: var(--accent); box-shadow: 0 0 0 1.5px var(--bar); rotate: 45deg }
+.spot span { position: absolute; width: max-content; max-width: 9rem; padding: 0 .25rem; border: 1px solid var(--bar); border-radius: 3px; background: #fff; color: var(--text); font-weight: 600; line-height: 1.25; opacity: 0; pointer-events: none }
+.spot span { top: 50%; left: calc(100% + 3px); translate: 0 -50% }
+.spot[data-side=left] span { right: calc(100% + 3px); left: auto }
+.spot[data-side=below] span { top: calc(100% + 3px); left: 50%; translate: -50% }
+.spot[data-side=above] span { top: auto; bottom: calc(100% + 3px); left: 50%; translate: -50% }
+.spot[data-side$=-right] span { left: 100%; translate: none }
+.spot[data-side$=-left] span { right: 100%; left: auto; translate: none }
+.spot[data-side^=above-] span { top: auto; bottom: 100% }
+.spot[data-side^=below-] span { top: 100% }
+.spot[data-side] span, .spot:hover span, .spot:focus-visible span { opacity: 1 }
+.spot.chosen b { inset: 1px; background: var(--bar); box-shadow: 0 0 0 2px var(--accent) }
+.spot.chosen span { border-color: var(--accent); background: var(--accent); color: #fff }
 .loading { margin: 1rem 0; font-size: .875rem }
 progress { display: block; width: 100%; height: 4px; margin-top: .375rem }
 
 /* Result */
 .result { padding: 1rem 0 }
+.check { min-height: 1.5em }
 .result > .field { margin-top: 1.25rem }
 .name { container-type: inline-size }
 .name output { display: block; font-size: min(1.375rem, 100cqi / 14); font-weight: 600; line-height: 1.3; white-space: nowrap } /* 23 characters fit in */
@@ -166,22 +187,25 @@ progress { display: block; width: 100%; height: 4px; margin-top: .375rem }
 }
 
 @media (hover: hover) {
-  .button:hover, .choices label:hover, .window .close:hover { background: var(--shade) }
-  .button.main:hover { background: var(--accent-dark) }
+  .button:enabled:hover, .choices label:hover, .window .close:hover { background: var(--shade) }
+  .button.main:enabled:hover { background: var(--accent-dark) }
   .bar button:hover { background: #ffffff14; color: #fff }
   .links a:hover { color: var(--accent) }
 }
 
-/* A small phone needs the place for the map once there is a name. */
+/* A small phone needs the place for the map. */
 @media (max-height: 40rem) {
-  main:has(.bottom .name) .place > p { display: none }
+  .place > p:first-child { margin: .5rem 0; font-size: .875rem }
+  .search { margin: .5rem 0 }
+  .map { min-height: 11rem }
+  .bottom { gap: .5rem; padding-block: .5rem calc(.5rem + env(safe-area-inset-bottom)) }
 }
 
 /* A phone on its side */
 @media (max-height: 26rem) {
-  .map { min-height: 8rem }
-  .bottom { flex-direction: row; align-items: center; min-height: 0; padding: .5rem 1rem }
-  .bottom > * { flex: 1 }
+  .map { min-height: 6.5rem }
+  .bottom { flex-direction: row; align-items: flex-end }
+  .bottom > * { flex: 1; min-width: 0 }
 }
 
 /* From a tablet up the same in the middle of the window. */
