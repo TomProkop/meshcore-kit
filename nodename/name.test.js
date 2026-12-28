@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { applyRules, languageOf, getArea, findArea, isoArea, joinAddress, suggestNames, slug, label, nodeName, pageName, parsePosition } from './name.js';
 import { MAX_OWNER_BYTES, OWNER_PARTS, ownerInfo } from './owner.js';
-import { knownValues, profileText } from './src/profile.js';
+import { PROFILE_FIELDS, knownValues, profileText } from './src/profile.js';
 import { KINDS, isLatin, readLandmarks, countNamesakes } from './landmarks.js';
 
 const zdar = {
@@ -592,8 +592,8 @@ test('countries', () => {
     for (const each of [profile, ...Object.values(overrides).map(more => more.profile)].filter(Boolean)) {
       const { site, text, account, example, fields, template, url, ...more } = each;
       assert.deepEqual(more, {}, file);
-      assert.ok(site && text.cs && text.en && fields.every(field => field.id && field.cs && field.en), file);
-      const known = ['name', 'page', 'where', 'area', 'position', 'admin', 'contact', 'regions', 'date', ...fields.map(field => field.id)];
+      assert.ok(site && text.cs && text.en && fields.every(field => PROFILE_FIELDS.includes(field)), file);
+      const known = ['name', 'page', 'where', 'area', 'position', 'admin', 'contact', 'regions', 'date', ...fields];
       for (const [, key] of [text.cs, text.en, url.replace('{text}', ''), ...template].join().matchAll(/\{(\w+)\}/g)) assert.ok(known.includes(key), `${file}: ${key}`);
       for (const link of [account, example ?? url, url]) assert.match(link, /^https:\/\//, file);
     }

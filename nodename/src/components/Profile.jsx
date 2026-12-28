@@ -1,0 +1,40 @@
+import { useId } from 'react';
+import { ownerInfo } from '../../owner.js';
+import { knownValues } from '../profile.js';
+import { useTexts } from '../texts.js';
+import { OwnerForm } from './OwnerForm.jsx';
+import { PageForm } from './PageForm.jsx';
+
+// Everything that is filled in before the commands: the position for all nodes, for a repeater
+// also the contact of the operator and the page about it, if the community has them.
+export function Profile({ place, chosen, isRepeater, isExact, onExact, contact, onContact, filled, onFill }) {
+  const { point, shifted, rules } = place;
+  const owner = ownerInfo(rules.owner, contact);
+  return (
+    <div className="setup">
+      <Position isExact={isExact} onExact={onExact} />
+      {isRepeater && <OwnerForm parts={rules.owner} owner={owner} filled={contact} onFill={onContact} />}
+      {isRepeater && rules.profile && !chosen.keepsName && (
+        <PageForm profile={rules.profile} known={knownValues(chosen, isExact ? point : shifted, owner)} filled={filled} onFill={onFill} />
+      )}
+    </div>
+  );
+}
+
+function Position({ isExact, onExact }) {
+  const t = useTexts();
+  const id = useId();
+  return (
+    <section>
+      <h2 id={id}>{t('position.title')}</h2>
+      <fieldset aria-labelledby={id}>
+        {['exact', 'shifted'].map(option => (
+          <label key={option} className="option">
+            <input type="radio" name="exact" checked={isExact === (option === 'exact')} onChange={() => onExact(option === 'exact')} />
+            {t(`position.${option}`)}
+          </label>
+        ))}
+      </fieldset>
+    </section>
+  );
+}

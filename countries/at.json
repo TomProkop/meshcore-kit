@@ -17,20 +17,14 @@
           "en": "The list of repeaters of CarinthiaMesh tells others who takes care of the repeater, what it runs on and what it covers. The details can be added to its table on the page, or sent to the Telegram group for somebody else to add."
         },
         "account": "https://wiki.carinthiamesh.com/mitmachen",
-        "fields": [
-          { "id": "area", "cs": "Okres", "en": "District" },
-          { "id": "position", "cs": "Poloha", "en": "Position" },
-          { "id": "admin", "cs": "Správce", "en": "Operator" },
-          { "id": "hardware", "cs": "Hardware", "en": "Hardware", "example": "Heltec V3" },
-          { "id": "note", "cs": "Co pokrývá, poznámka", "en": "Coverage, remarks" }
-        ],
+        "fields": ["device", "coverage"],
         "template": [
           "Name: {name}",
           "Bezirk: {area}",
           "Position: {position}",
           "Betreiber: {admin}",
-          "Hardware: {hardware}",
-          "Anmerkung: {note}"
+          "Hardware: {device}",
+          "Anmerkung: {coverage}"
         ],
         "url": "https://wiki.carinthiamesh.com/repeater#repeater-im-carinthiamesh"
       }

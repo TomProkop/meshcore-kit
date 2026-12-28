@@ -24,8 +24,8 @@
   "step": {
     "place": "Místo",
     "name": "Jméno",
-    "commands": "Příkazy",
-    "profile": "Profil"
+    "profile": "Profil",
+    "commands": "Příkazy"
   },
   "settings": {
     "title": "Nastavení",
@@ -132,15 +132,69 @@
     "suffix": "Místo v obci",
     "left": "Zbývá: {left} z {max} znaků"
   },
+  "position": {
+    "title": "Poloha",
+    "exact": "Zveřejnit přesnou polohu",
+    "shifted": "Zveřejnit polohu posunutou asi o 200 m"
+  },
+  "owner": {
+    "title": "Kontakt na správce",
+    "why": "Kontakt si z repeateru přečte kdokoli, například když je potřeba řešit rušení. Vyplňuje se jen to, co může být veřejné. Generátor ho neukládá.",
+    "name": "Přezdívka nebo volací znak",
+    "email": "E-mail",
+    "telegram": "Telegram",
+    "discord": "Discord",
+    "wrong": "Tento tvar není platný.",
+    "noContact": "Pro vytvoření příkazu je potřeba alespoň jeden kontakt.",
+    "long": "Kontakt je delší než 119 bajtů, repeater by ho zkrátil.",
+    "left": "Kontakt není úplný, v příkazech zatím nebude."
+  },
+  "profile": {
+    "title": "Stránka na {site}",
+    "account": "K úpravě stránek na {site} je potřeba účet. [Jak ho získat]({account}).",
+    "open": "Otevřít v editoru",
+    "saved": "Stránka vznikne až uložením na {site}. Pokud už existuje, její text se nahradí.",
+    "copy": "Kopírovat",
+    "visit": "Otevřít",
+    "paste": "Zkopírované údaje se vkládají ručně.",
+    "example": "Příklad stránky",
+    "optional": "Vše je nepovinné, prázdná pole se vynechají.",
+    "fields": {
+      "where": {
+        "label": "Místo"
+      },
+      "status": {
+        "label": "Stav",
+        "example": "v provozu"
+      },
+      "device": {
+        "label": "Zařízení",
+        "example": "Heltec V3"
+      },
+      "antenna": {
+        "label": "Anténa a výkon",
+        "example": "5 dBi, 22 dBm"
+      },
+      "power": {
+        "label": "Napájení",
+        "example": "solár a 4× 18650"
+      },
+      "firmware": {
+        "label": "Firmware",
+        "example": "v1.19.0"
+      },
+      "coverage": {
+        "label": "Co pokrývá",
+        "example": "obce a směry"
+      }
+    }
+  },
   "commands": {
     "title": "Příkazy pro nastavení",
-    "position": "Poloha",
     "where": "Kam příkazy zadat",
     "how": "Příkazy se zadávají po jednom. Zařízení připojené k počítači přes USB se nastavuje na stránce [flasher.meshcore.io](https://flasher.meshcore.io) v části Console, vzdálené zařízení v aplikaci MeshCore v části Manage, Command Line.",
     "flasher": "Repeater lze nastavit také přes [komunitní flasher]({url}).",
     "guide": "Návod na repeater",
-    "exact": "Zveřejnit přesnou polohu",
-    "shifted": "Zveřejnit polohu posunutou asi o 200 m",
     "name": "jméno",
     "lat": "zeměpisná šířka",
     "lon": "zeměpisná délka",
@@ -148,17 +202,6 @@
     "save": "uloží regiony",
     "regions": "Regiony určují, které zprávy repeater přepošle dál. Firmware starší než 1.15 vyžaduje pro každý region také příkaz `region allowf` s názvem regionu.",
     "owner": "kontakt na správce"
-  },
-  "owner": {
-    "title": "Kontakt na správce",
-    "why": "Kontakt si z repeateru přečte kdokoli, například když je potřeba řešit rušení. Vyplňuje se jen to, co může být veřejné. Tato stránka ho nikam neposílá.",
-    "name": "Přezdívka nebo volací znak",
-    "email": "E-mail",
-    "telegram": "Telegram",
-    "discord": "Discord",
-    "wrong": "Tento tvar není platný.",
-    "noContact": "Pro vytvoření příkazu je potřeba alespoň jeden kontakt.",
-    "long": "Kontakt je delší než 119 bajtů, repeater by ho zkrátil."
   },
   "embed": {
     "title": "Vložení do jiné stránky",
@@ -227,17 +270,5 @@
         "Názvy jsou z OpenStreetMap, výšky z [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)."
       ]
     }
-  },
-  "profile": {
-    "next": "Zbývá profil repeateru na {site}.",
-    "title": "Profil repeateru na {site}",
-    "account": "K úpravě stránek na {site} je potřeba účet. [Jak ho získat]({account}).",
-    "fields": "Prázdná pole se vynechají, vše lze později upravit.",
-    "open": "Otevřít v editoru",
-    "saved": "Stránka vznikne až uložením na {site}. Pokud už existuje, její text se nahradí.",
-    "copy": "Kopírovat",
-    "visit": "Otevřít",
-    "paste": "Zkopírované údaje se vkládají ručně.",
-    "example": "Příklad stránky"
   }
 }

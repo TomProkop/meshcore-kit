@@ -7,7 +7,7 @@ import { Header } from './components/Header.jsx';
 import { Map } from './components/Map.jsx';
 import { NameForm } from './components/NameForm.jsx';
 import { Nearest } from './components/Nearest.jsx';
-import { ProfileForm } from './components/ProfileForm.jsx';
+import { Profile } from './components/Profile.jsx';
 import { Search, Status } from './components/Search.jsx';
 import { Settings } from './components/Settings.jsx';
 import { Setup } from './components/Setup.jsx';
@@ -18,7 +18,6 @@ import { givenKind, isEmbedded, sendName } from './embed.js';
 import { ownerInfo } from '../owner.js';
 import { UNCHANGED, chooseName } from './names.js';
 import { nearestRepeaters, useNodes } from './nodes.js';
-import { knownValues } from './profile.js';
 import { Texts, textsIn } from './texts.js';
 import { useNavigation } from './useNavigation.js';
 import { useSearch } from './useSearch.js';
@@ -75,12 +74,12 @@ export function App() {
     settings.setCountry(code);
   }
 
-  const owner = ownerInfo(place?.rules.owner ?? [], contact);
+  // Nobody can ask a room for the contact.
+  const owner = kind === 'repeater' && place ? ownerInfo(place.rules.owner, contact) : null;
 
   // The steps after the map belong to the place that was found when they were opened.
   const [steppedPlace, setSteppedPlace] = useState(null);
-  const profile = kind === 'repeater' && !chosen?.keepsName ? place?.rules.profile : null;
-  const steps = ['place', 'name', !isEmbedded && 'commands', !isEmbedded && profile && 'profile'].filter(Boolean); // a host sets the node itself
+  const steps = isEmbedded ? ['place', 'name'] : ['place', 'name', 'profile', 'commands']; // a host sets the node itself
   const last = !chosen ? 0 : usableName || chosen.keepsName ? steps.length - 1 : 1;
   const step = steppedPlace === place ? Math.min(navigation.step, last) : 0;
   const goTo = next => {
@@ -127,17 +126,12 @@ export function App() {
           )}
           {step === 1 && kind === 'repeater' && !isEmbedded && nearest.length > 0 && <Nearest repeaters={nearest} onShow={showNearest} />}
           {step === 2 && (
-            <Setup
-              place={place} chosen={chosen} isExact={isExact} onExact={setExact}
-              owner={kind === 'repeater' ? owner : null} contact={contact} onContact={setContact}
+            <Profile
+              place={place} chosen={chosen} isRepeater={kind === 'repeater'} isExact={isExact} onExact={setExact}
+              contact={contact} onContact={setContact} filled={current.filled} onFill={filled => change({ filled })}
             />
           )}
-          {step === 3 && (
-            <ProfileForm
-              profile={profile} known={knownValues(chosen, isExact ? place.point : place.shifted, owner)}
-              filled={current.filled} onFill={filled => change({ filled })}
-            />
-          )}
+          {step === 3 && <Setup place={place} chosen={chosen} isExact={isExact} owner={owner?.text} />}
           {step === 0 && (
             <BottomBar info={<Status search={search} />}>
               <Button isMain {...goOn}>{t('continue')}</Button>
@@ -153,8 +147,8 @@ export function App() {
               )}
             </BottomBar>
           )}
-          {step === 2 && profile && (
-            <BottomBar info={<p>{t('profile.next', profile)}</p>}>
+          {step === 2 && (
+            <BottomBar info={<p>{t(owner?.wrong.length || owner?.problem ? 'owner.left' : 'profile.optional')}</p>}>
               <Button isMain {...goOn}>{t('continue')}</Button>
             </BottomBar>
           )}

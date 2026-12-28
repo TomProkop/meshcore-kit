@@ -1,5 +1,4 @@
 import { useTexts } from '../texts.js';
-import { Disclosure } from './Disclosure.jsx';
 import { Field } from './Field.jsx';
 
 const EXAMPLES = { email: 'name@example.org', telegram: 't.me/name', discord: 'name' };
@@ -8,7 +7,8 @@ const EXAMPLES = { email: 'name@example.org', telegram: 't.me/name', discord: 'n
 export function OwnerForm({ parts, owner, filled, onFill }) {
   const t = useTexts();
   return (
-    <Disclosure title={t('owner.title')}>
+    <section>
+      <h2>{t('owner.title')}</h2>
       <p>{t('owner.why')}</p>
       {parts.map(part => (
         <Field
@@ -18,6 +18,6 @@ export function OwnerForm({ parts, owner, filled, onFill }) {
         />
       ))}
       {owner.problem && <p className="problem" role="status">{t(`owner.${owner.problem}`)}</p>}
-    </Disclosure>
+    </section>
   );
 }

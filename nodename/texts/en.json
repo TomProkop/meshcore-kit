@@ -24,8 +24,8 @@
   "step": {
     "place": "Place",
     "name": "Name",
-    "commands": "Commands",
-    "profile": "Profile"
+    "profile": "Profile",
+    "commands": "Commands"
   },
   "settings": {
     "title": "Settings",
@@ -132,15 +132,69 @@
     "suffix": "Place in the town",
     "left": "Left: {left} of {max} characters"
   },
+  "position": {
+    "title": "Position",
+    "exact": "Publish the exact position",
+    "shifted": "Publish a position moved by about 200 m"
+  },
+  "owner": {
+    "title": "Contact of the operator",
+    "why": "Anybody can read the contact from the repeater, for example when interference has to be solved. Only what can be public belongs there. The generator does not store it.",
+    "name": "Nickname or callsign",
+    "email": "E-mail",
+    "telegram": "Telegram",
+    "discord": "Discord",
+    "wrong": "This is not valid.",
+    "noContact": "The command needs at least one contact.",
+    "long": "The contact is longer than 119 bytes, the repeater would cut it.",
+    "left": "The contact is not complete, the commands will be without it."
+  },
+  "profile": {
+    "title": "Page on {site}",
+    "account": "Editing pages on {site} needs an account. [How to get one]({account}).",
+    "open": "Open in the editor",
+    "saved": "The page is created when it is saved on {site}. If it exists, its text will be replaced.",
+    "copy": "Copy",
+    "visit": "Open",
+    "paste": "The copied details are pasted by hand.",
+    "example": "Example of a page",
+    "optional": "Everything is optional, empty fields are left out.",
+    "fields": {
+      "where": {
+        "label": "Place"
+      },
+      "status": {
+        "label": "Status",
+        "example": "in operation"
+      },
+      "device": {
+        "label": "Device",
+        "example": "Heltec V3"
+      },
+      "antenna": {
+        "label": "Antenna and power",
+        "example": "5 dBi, 22 dBm"
+      },
+      "power": {
+        "label": "Power supply",
+        "example": "solar and 4× 18650"
+      },
+      "firmware": {
+        "label": "Firmware",
+        "example": "v1.19.0"
+      },
+      "coverage": {
+        "label": "Coverage",
+        "example": "towns and directions"
+      }
+    }
+  },
   "commands": {
     "title": "Setup commands",
-    "position": "Position",
     "where": "Where to enter the commands",
     "how": "Commands are entered one by one. A node connected to a computer over USB is set up at [flasher.meshcore.io](https://flasher.meshcore.io) under Console, a remote node in the MeshCore app under Manage, Command Line.",
     "flasher": "A repeater can also be set up with the [community flasher]({url}).",
     "guide": "Repeater guide",
-    "exact": "Publish the exact position",
-    "shifted": "Publish a position moved by about 200 m",
     "name": "name",
     "lat": "latitude",
     "lon": "longitude",
@@ -148,17 +202,6 @@
     "save": "saves the regions",
     "regions": "Regions determine which messages the repeater relays. Firmware older than 1.15 also needs `region allowf` with the name of each region.",
     "owner": "contact of the operator"
-  },
-  "owner": {
-    "title": "Contact of the operator",
-    "why": "Anybody can read the contact from the repeater, for example when interference has to be solved. Only what can be public belongs there. This page does not send it anywhere.",
-    "name": "Nickname or callsign",
-    "email": "E-mail",
-    "telegram": "Telegram",
-    "discord": "Discord",
-    "wrong": "This is not valid.",
-    "noContact": "The command needs at least one contact.",
-    "long": "The contact is longer than 119 bytes, the repeater would cut it."
   },
   "embed": {
     "title": "Use in another page",
@@ -227,17 +270,5 @@
         "Names come from OpenStreetMap, heights from [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)."
       ]
     }
-  },
-  "profile": {
-    "next": "The profile of the repeater on {site} is left.",
-    "title": "Profile of the repeater on {site}",
-    "account": "Editing pages on {site} needs an account. [How to get one]({account}).",
-    "fields": "Empty fields are left out, everything can be changed later.",
-    "open": "Open in the editor",
-    "saved": "The page is created when it is saved on {site}. If it exists, its text will be replaced.",
-    "copy": "Copy",
-    "visit": "Open",
-    "paste": "The copied details are pasted by hand.",
-    "example": "Example of a page"
   }
 }

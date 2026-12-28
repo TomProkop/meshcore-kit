@@ -69,17 +69,7 @@
     },
     "account": "https://meshcore.cz/komunita:prispivani",
     "example": "https://meshcore.cz/repeatery:pramama",
-    "fields": [
-      { "id": "where", "cs": "Místo", "en": "Place" },
-      { "id": "admin", "cs": "Správce", "en": "Operator", "example": "přezdívka" },
-      { "id": "contact", "cs": "Kontakt", "en": "Contact", "example": "t.me/prezdivka" },
-      { "id": "status", "cs": "Stav", "en": "Status", "example": "v provozu" },
-      { "id": "device", "cs": "Zařízení", "en": "Device", "example": "Heltec V3" },
-      { "id": "antenna", "cs": "Anténa a výkon", "en": "Antenna and power", "example": "5 dBi, 22 dBm" },
-      { "id": "power", "cs": "Napájení", "en": "Power supply", "example": "solár a 4× 18650" },
-      { "id": "firmware", "cs": "Firmware", "en": "Firmware", "example": "v1.19.0" },
-      { "id": "coverage", "cs": "Co pokrývá", "en": "Coverage", "example": "obce a směry" }
-    ],
+    "fields": ["where", "status", "device", "antenna", "power", "firmware", "coverage"],
     "template": [
       "====== {page}.meshcore.cz ======\n",
       "//Ověřeno {date} na firmwaru {firmware}, {admin}.//\n",
