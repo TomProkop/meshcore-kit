@@ -87,6 +87,7 @@ export function Map({ center, view, point, places, repeaters, label, isHidden, o
 
   useEffect(() => {
     const map = L.map(container.current, { zoomControl: false });
+    map.attributionControl.setPrefix(false); // only the source of the map, that one is required
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
