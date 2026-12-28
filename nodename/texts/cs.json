@@ -232,9 +232,10 @@
   },
   "commands": {
     "title": "Příkazy pro nastavení",
+    "intro": "Zadávají se do zařízení po jednom, shora dolů. Kde to jde udělat, je popsané pod nimi.",
     "where": "Kam příkazy zadat",
-    "how": "Příkazy se zadávají po jednom. Zařízení připojené k počítači přes USB se nastavuje na stránce [flasher.meshcore.io](https://flasher.meshcore.io) v části Console, vzdálené zařízení v aplikaci MeshCore v části Manage, Command Line.",
-    "flasher": "Repeater lze nastavit také přes [komunitní flasher]({url}).",
+    "how": "Zařízení připojené k počítači přes USB se nastavuje na stránce [flasher.meshcore.io](https://flasher.meshcore.io) v části Console, vzdálené zařízení v aplikaci MeshCore v části Manage, Command Line.",
+    "flasher": "Repeater připojený přes USB lze nastavit i bez příkazů, přes [komunitní flasher]({url}).",
     "guide": "Návod na repeater",
     "name": "jméno",
     "lat": "zeměpisná šířka",
@@ -252,8 +253,8 @@
     "param": {
       "country": "Kód země, například `cz`.",
       "lang": "Jazyk stránky, například `cs`.",
-      "position": "Místo, na kterém se otevře mapa.",
-      "embed": "Stránka bez záhlaví a příkazů, s tlačítkem Použít jméno.",
+      "position": "Místo, na kterém se otevře mapa. Vložená stránka po jeho načtení přejde rovnou na výběr jména.",
+      "embed": "Jen výběr místa a jména s tlačítkem Použít jméno, bez záhlaví, profilu a příkazů.",
       "kind": "`repeater` nebo `room`. Ve vložené stránce pak nelze zvolit druhý typ zařízení."
     },
     "message": "Zpráva",

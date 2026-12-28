@@ -87,6 +87,16 @@ export function App() {
     setSteppedPlace(place);
     navigation.goTo(next, step);
   };
+  // A tool that knows the place gets the names at once, the map is one step back.
+  const keepsFocus = useRef(false); // it is in the tool
+  const skipsMap = useRef(isEmbedded && Boolean(settings.position));
+  useEffect(() => {
+    if (!skipsMap.current || !place) return;
+    skipsMap.current = false;
+    if (last === 0) return;
+    keepsFocus.current = true;
+    goTo(1);
+  }, [place]);
   const goOn = { disabled: last <= step, onClick: () => goTo(step + 1) };
   const showNearest = () => {
     search.show(place.point, 1.1 * nearest.at(-1).distance);
@@ -102,7 +112,7 @@ export function App() {
       <OpenWindow value={navigation.open}>
         {!isEmbedded && <Header country={country} onOpen={navigation.open} />}
         <main>
-          <Steps names={steps} step={step} last={last} onGo={goTo} />
+          <Steps names={steps} step={step} last={last} keepsFocus={keepsFocus} onGo={goTo} />
           {step < 2 && <h2 className="unseen">{t(step ? 'step.name' : 'step.place')}</h2>}
           <div className="place" hidden={step !== 0}>
             <p><Text>{t('summary')}</Text></p>
@@ -142,8 +152,8 @@ export function App() {
             <BottomBar info={<ChosenName chosen={chosen} analyzer={analyzer} onEdit={editName} />}>
               {isEmbedded ? <Button isMain disabled={!usableName} onClick={() => sendName(usableName, kind, place.point)}>{t('use')}</Button> : (
                 <>
-                  <CopyButton isMain text={usableName} disabled={!usableName}>{t('copy')}</CopyButton>
-                  <Button {...goOn}>{t('continue')}</Button>
+                  <CopyButton text={usableName} disabled={!usableName}>{t('copy')}</CopyButton>
+                  <Button isMain {...goOn}>{t('continue')}</Button>
                 </>
               )}
             </BottomBar>

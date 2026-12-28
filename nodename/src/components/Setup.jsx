@@ -14,6 +14,7 @@ export function Setup({ place, chosen, isExact, owner }) {
   return (
     <div className="setup">
       <h2>{t('commands.title')}</h2>
+      <p>{t('commands.intro')}</p>
       <ul className="commands">
         {commandsFor(name, isExact ? point : shifted, owner, regions, t).map(({ command, help }) => (
           <li key={command}>

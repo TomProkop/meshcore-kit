@@ -232,9 +232,10 @@
   },
   "commands": {
     "title": "Setup commands",
+    "intro": "They are entered into the device one by one, from the top. Where to do it is described below them.",
     "where": "Where to enter the commands",
-    "how": "Commands are entered one by one. A node connected to a computer over USB is set up at [flasher.meshcore.io](https://flasher.meshcore.io) under Console, a remote node in the MeshCore app under Manage, Command Line.",
-    "flasher": "A repeater can also be set up with the [community flasher]({url}).",
+    "how": "A node connected to a computer over USB is set up at [flasher.meshcore.io](https://flasher.meshcore.io) under Console, a remote node in the MeshCore app under Manage, Command Line.",
+    "flasher": "A repeater connected by USB can also be set up without commands, in the [flasher of the community]({url}).",
     "guide": "Repeater guide",
     "name": "name",
     "lat": "latitude",
@@ -252,8 +253,8 @@
     "param": {
       "country": "Code of the country, for example `cz`.",
       "lang": "Language of the page, for example `cs`.",
-      "position": "The place where the map opens.",
-      "embed": "The page without the header and the commands, with the button Use this name.",
+      "position": "The place where the map opens. An embedded page then goes straight to the names.",
+      "embed": "Only the choice of the place and the name with the Use this name button, without the header, the profile and the commands.",
       "kind": "`repeater` or `room`. The embedded page then does not offer the other type of node."
     },
     "message": "Message",

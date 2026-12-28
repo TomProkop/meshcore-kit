@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { useTexts } from '../texts.js';
 
-// One step is on the screen, "last" is how far one can go.
-export function Steps({ names, step, last, onGo }) {
+// One step is on the screen, "last" is how far one can go. "KeepsFocus" is a ref for a change
+// that nobody asked for, the focus then stays where it is.
+export function Steps({ names, step, last, keepsFocus, onGo }) {
   const t = useTexts();
   const current = useRef(null);
   const shown = useRef(step);
@@ -10,7 +11,8 @@ export function Steps({ names, step, last, onGo }) {
     if (shown.current === step) return;
     shown.current = step;
     document.querySelector('#root').scrollTo(0, 0);
-    current.current.focus({ preventScroll: true });
+    if (!keepsFocus.current) current.current.focus({ preventScroll: true });
+    keepsFocus.current = false;
   }, [step]);
   return (
     <ol className="steps">
