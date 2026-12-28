@@ -145,8 +145,8 @@
     "why": {
       "title": "Proč nástroj existuje",
       "text": [
-        "Na Slovensku, v Maďarsku, Rakousku a Slovinsku začíná kódem země více než 90 % repeaterů, v Česku 4 %. Ze jména `Repeater 2` nikdo nepozná, kde zařízení je. Cílem je společný tvar jmen, kterému porozumí i lidé v sousední zemi.",
-        "V aplikaci je u zprávy vidět, přes které repeatery prošla. Příklad skutečné cesty se jmény z generátoru, z Beskyd do Šumperka, 179 km:"
+        "Na Slovensku, v Maďarsku, Rakousku a Slovinsku začíná kódem země více než 90 % repeaterů, v Česku 3 %. Ze jména `Repeater 2` nikdo nepozná, kde zařízení je. Cílem je společný tvar jmen, kterému porozumí i lidé v sousední zemi.",
+        "V aplikaci je u zprávy vidět, přes které repeatery prošla, pokud je aplikace zná. Příklad skutečné cesty se jmény z generátoru, z Beskyd do Šumperka, 179 km:"
       ],
       "time": "Čas",
       "type": "Typ",

@@ -1,7 +1,8 @@
 {
-  "status": "common",
+  "status": "proposed",
   "checked": "2026-12-26",
   "source": "https://github.com/MrBengt666/Meshcore-naming-convention-in-Sweden",
+  "example": "SE-BST-KattvkRep1-EF34",
   "center": [62, 16],
   "area": "municipality",
   "town": false,

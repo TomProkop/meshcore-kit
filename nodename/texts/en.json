@@ -145,8 +145,8 @@
     "why": {
       "title": "Why this tool exists",
       "text": [
-        "In Slovakia, Hungary, Austria and Slovenia more than 90 % of the repeaters have names that start with the country code, in Czechia 4 %. Nobody can tell where `Repeater 2` is. The aim is a common naming convention that people in the next country understand too.",
-        "In the app every message shows the repeaters it went through. An example of a real path with names from the generator, 179 km through the Czech mountains:"
+        "In Slovakia, Hungary, Austria and Slovenia more than 90 % of the repeaters have names that start with the country code, in Czechia 3 %. Nobody can tell where `Repeater 2` is. The aim is a common naming convention that people in the next country understand too.",
+        "In the app every message shows the repeaters it went through, if the app knows them. An example of a real path with names from the generator, 179 km through the Czech mountains:"
       ],
       "time": "Time",
       "type": "Type",

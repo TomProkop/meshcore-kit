@@ -1,5 +1,5 @@
 {
-  "offered": ["at", "be", "ch", "cz", "de", "dk", "fr", "hr", "hu", "it", "lt", "nl", "no", "pl", "ro", "se", "si", "sk"],
-  "own": ["pt"],
+  "offered": ["at", "be", "ch", "cz", "de", "dk", "fr", "hr", "hu", "it", "lt", "nl", "no", "pl", "ro", "si", "sk"],
+  "own": ["pt", "se"],
   "languages": ["cs", "da", "de", "en", "es", "fr", "hr", "hu", "it", "lt", "nl", "no", "pl", "ro", "sk", "sl", "sv"]
 }

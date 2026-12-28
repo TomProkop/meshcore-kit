@@ -90,7 +90,7 @@ The name does not affect routing.
 - [UN/LOCODE](https://en.wikipedia.org/wiki/UN/LOCODE) in countries that do not use it yet. The codes are not readable, Žďár is `ZNS`.
 - IATA codes of airports. Many cities do not have one.
 - `RPT`, `Repeater` and `Room`. The advert contains the node type.
-- A code of the position. The advert contains the position.
+- A code of the position. The advert can contain the position.
 - The power source, `SOL` or `Solar`. There is no common mark and it takes characters from the place.
 
 One in five Czech repeaters has the address in its name, `something.meshcore.cz`.

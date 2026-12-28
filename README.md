@@ -21,7 +21,10 @@ import { applyRules, getArea, joinAddress, languageOf, nodeName, suggestNames } 
 import { findLandmarks } from 'https://mesh.prokopus.com/nodename/landmarks.js';
 
 const [lat, lon] = [48.896, 16.064];
-const load = async file => (await fetch(`https://mesh.prokopus.com/countries/${file}.json`)).json();
+const load = async file => {
+  const answer = await fetch(`https://mesh.prokopus.com/countries/${file}.json`);
+  return answer.ok ? answer.json() : {}; // not every country and language has a file
+};
 const ask = async zoom => (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=und&zoom=${zoom}&lat=${lat}&lon=${lon}`)).json();
 
 const border = await ask(10);
@@ -39,7 +42,7 @@ const names = suggestNames(address, area, landmarks ?? [], rules)
   .map(name => nodeName({ country: address.country_code, area: area?.code, ...name })); // the best one is first, CZ-JMK-Unanov-Vodojem
 ```
 
-The rules are in [countries](countries), without a file for the country or the language use `{}`. The page does a little more in [search.js](nodename/src/search.js), it asks in English where the country does not use Latin letters and finds municipalities and hills of the same name.
+The rules are in [countries](countries). The page does a little more in [search.js](nodename/src/search.js), it asks in English where the country does not use Latin letters and finds municipalities and hills of the same name.
 
 The page is in React. `npm install` and `npm run dev` start it, `npm test` runs the tests. Texts are in [nodename/texts](nodename/texts), one file for each language.
 
