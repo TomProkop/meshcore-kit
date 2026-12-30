@@ -108,7 +108,8 @@
     "unsure": "Návrhy jsou zde méně jisté. Pokud se tam používá jiný název, lze ho zadat v ruční úpravě.",
     "noNearby": "Místa v okolí se nepodařilo načíst.",
     "noUnique": "Jedinečnost jména v oblasti se nepodařilo ověřit.",
-    "taken": "Už se používá"
+    "taken": "Už se používá",
+    "plain": "bez bližšího místa"
   },
   "origin": {
     "peak": "kopec",
@@ -280,7 +281,7 @@
       "title": "Jak jméno vzniká",
       "text": [
         "Jméno tvoří země, oblast, obec a místo. Začátek je pro všechna zařízení v obci stejný, proto `CZ-JMK-Brno-` vyhledá v seznamu ta brněnská. České kódy oblastí odpovídají [regionům MeshCore](https://meshcore.cz/reference:regiony).",
-        "Názvy pocházejí z OpenStreetMap. Přednost má kopec, na kterém zařízení stojí, potom známá místa do 600 m, část obce a nakonec ulice. Mimo obce stačí samotný kopec, přehrada nebo hrad, například `CZ-LBK-Trosky`. Dlouhé názvy obcí se zkracují, `HavlBrod` nebo `Valmez`. Místa vybírá [landmarks.js]({repository}/blob/master/nodename/landmarks.js), jméno skládá [name.js]({repository}/blob/master/nodename/name.js).",
+        "Názvy pocházejí z OpenStreetMap. Přednost má kopec, na kterém zařízení stojí, potom známá místa do 600 m, část obce a nakonec ulice. Místo lze vynechat, `CZ-JMK-Unanov`. Mimo obce stačí samotný kopec, přehrada nebo hrad, například `CZ-LBK-Trosky`. Dlouhé názvy obcí se zkracují, `HavlBrod` nebo `Valmez`. Místa vybírá [landmarks.js]({repository}/blob/master/nodename/landmarks.js), jméno skládá [name.js]({repository}/blob/master/nodename/name.js).",
         "Pravidla jsou doporučená a jméno nemá vliv na routování zpráv. [Úplná pravidla]({repository}/blob/master/naming.md) (anglicky)"
       ]
     },

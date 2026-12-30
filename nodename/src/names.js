@@ -16,6 +16,8 @@ export function placesToCheck(place) {
 // typed code of the area and the number of offered names.
 export const UNCHANGED = { edit: null, keepsName: false, room: '', roomTown: null, areaCode: '', shown: 6 };
 
+const PLAIN = ['town', 'quarter'];
+
 // The town and what is around it, outside settlements only the latter.
 export function whereIs({ address, area }) {
   const around = area?.name ?? address.state ?? address.region ?? address.county;
@@ -48,6 +50,11 @@ export function chooseName(place, { kind, room, roomTown, edit, keepsName, areaC
   const whole = names.find(n => label(n) === short) ?? { town: hasTown ? inTown.town : first, detail: suffix };
   // The station has often only the name of the town.
   const detail = whole.detail && whole.detail === whole.town ? `${kindOf(whole.from?.type)} ${whole.detail}`.trim() : whole.detail;
+  // The town without a place is always there for those who do not want to say more.
+  const plain = names.find(({ suffix, from }) => !suffix && !from.name && PLAIN.includes(from.type));
+  const offered = names.slice(0, shown);
+  if (plain && !offered.includes(plain)) offered.push(plain);
+
   const hill = landmarks.find(l => l.below > BELOW_SUMMIT && !names.some(({ from }) => from === l));
 
   return {
@@ -65,8 +72,8 @@ export function chooseName(place, { kind, room, roomTown, edit, keepsName, areaC
     length: isNamed ? name.length : (slug(first) ? join(first, 'X') : join('X')).length - 1,
     parts: isNamed ? partsOf(name, { country: address.country, code: address.country_code, area, town: whole.town, detail, isTown: !isRoom && !whole.from?.name }) : [],
     isCut: isNamed && !name.endsWith(short),
-    choices: names.slice(0, shown).map(n => ({ ...describe(n, kindOf, t), isTaken: isTaken(join(n.place, n.suffix)), label: label(n), isChosen: isNamed && label(n) === short, place: n.place, suffix: n.suffix })),
-    more: Math.max(names.length - shown, 0),
+    choices: offered.map(n => ({ ...describe(n, n === plain ? () => t('choices.plain') : kindOf, t), isTaken: isTaken(join(n.place, n.suffix)), label: label(n), isChosen: isNamed && label(n) === short, place: n.place, suffix: n.suffix })),
+    more: names.length - offered.length,
     notes: isRoom ? [] : [
       hill && t('choices.higher', { name: hill.name, height: hill.below }),
       missing ? t(`choices.${missing}`) : names[0]?.cost > UNSURE && t('choices.unsure'),

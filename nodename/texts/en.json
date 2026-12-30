@@ -108,7 +108,8 @@
     "unsure": "The suggestions here are less certain. If people there use another name, enter it in the manual edit.",
     "noNearby": "Nearby places could not be loaded.",
     "noUnique": "Could not verify that the name is unique in the area.",
-    "taken": "In use"
+    "taken": "In use",
+    "plain": "without a place"
   },
   "origin": {
     "peak": "hill",
@@ -280,7 +281,7 @@
       "title": "How a name is made",
       "text": [
         "A name consists of the country, the area, the town and a place. The beginning is the same for all nodes in a town, so `CZ-JMK-Brno-` finds those in Brno. Where the local community has its own codes of areas, they are used.",
-        "The places come from OpenStreetMap. The hill on which the node stands goes first, then well known places within 600 m, the part of the town and streets at the end. Outside towns a hill, a lake or a castle is enough, for example `CZ-LBK-Trosky`. Long names of towns are shortened, `HavlBrod` for Havlíčkův Brod. The places are chosen in [landmarks.js]({repository}/blob/master/nodename/landmarks.js), the name is put together in [name.js]({repository}/blob/master/nodename/name.js).",
+        "The places come from OpenStreetMap. The hill on which the node stands goes first, then well known places within 600 m, the part of the town and streets at the end. The place can be left out, `CZ-JMK-Unanov`. Outside towns a hill, a lake or a castle is enough, for example `CZ-LBK-Trosky`. Long names of towns are shortened, `HavlBrod` for Havlíčkův Brod. The places are chosen in [landmarks.js]({repository}/blob/master/nodename/landmarks.js), the name is put together in [name.js]({repository}/blob/master/nodename/name.js).",
         "The rules are a recommendation and the name does not affect routing. [Full rules]({repository}/blob/master/naming.md)"
       ]
     },
