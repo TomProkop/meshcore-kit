@@ -2,7 +2,7 @@
 
 [MeshCore](https://github.com/meshcore-dev/MeshCore) is firmware and a protocol for LoRa mesh networks. This repository contains a naming convention for its repeaters and a map that generates names from a position. The rules are voluntary.
 
-**[Name generator](https://mesh.prokopus.com/nodename/)**. The result is a name such as `CZ-PHA-Chodov-Tvrz` and the configuration commands. The rules are the same everywhere, a country can override parts of them.
+**[Name generator](https://mesh.prokopus.com/nodename/)**. The result is a name such as `CZ-P4-Chodov-Tvrz` and the configuration commands. The rules are the same everywhere, a country can override parts of them.
 
 The rules are in [naming.md](naming.md), a proposal for the contact of the operator in [owner-info.md](owner-info.md), country data and how to correct them in [countries](countries). There is also a [list of local groups](countries/communities.json) and their links.
 
@@ -39,7 +39,7 @@ const rules = applyRules(applyRules(defaults, words), country, address);
 const area = getArea(address, rules); // null if nobody has listed the code
 const landmarks = await findLandmarks({ lat, lon }, Object.keys(defaults.words)); // null if Overpass is unavailable
 const names = suggestNames(address, area, landmarks ?? [], rules)
-  .map(name => nodeName({ country: address.country_code, area: area?.code, ...name })); // the best one is first, CZ-JMK-Unanov-Vodojem
+  .map(name => nodeName({ country: address.country_code, area: area?.code, ...name })); // the best one is first, CZ-ZN-Unanov-Vodojem
 ```
 
 The rules are in [countries](countries). The page does a little more in [search.js](nodename/src/search.js), it asks in English where the country does not use Latin letters and finds municipalities and hills of the same name.

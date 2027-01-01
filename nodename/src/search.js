@@ -80,8 +80,9 @@ export async function explore(point, { signal, onStep, onCountry }) {
 }
 
 // Nominatim does not say which municipality a village in Belgium or Croatia belongs to.
+// Where it knows the district, the one from the map can be another level of offices.
 function areaOf(address, rules, landmarks) {
   const [municipality, district] = ['municipality', 'district'].map(type => landmarks.find(l => l.type === type)?.name);
-  if (rules.area !== 'municipality' && district) return getArea({ ...address, district }, rules);
+  if (rules.area !== 'municipality' && district && !address.district) return getArea({ ...address, district }, rules);
   return getArea(address, rules) ?? (municipality ? getArea({ ...address, municipality }, rules) : null);
 }

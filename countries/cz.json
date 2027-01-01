@@ -1,7 +1,7 @@
 {
   "status": "proposed",
-  "checked": "2026-12-25",
-  "source": "https://meshcore.cz/reference:regiony",
+  "checked": "2027-01-01",
+  "source": "https://csu.gov.cz/docs/107508/342e3580-4b21-bd1b-5df1-f8e04fd6abc4/33012620z.pdf",
   "lang": "cs",
   "center": [49.8, 15.5],
   "analyzer": "https://analyzer.meshcore.cz",
@@ -10,11 +10,7 @@
     "flasher": "https://tools.meshcore.cz/flasher",
     "glossary": "https://meshcore.cz/zacinam:pojmy"
   },
-  "regions": [
-    "cz",
-    "cz-{area} cz",
-    "cs"
-  ],
+  "regions": ["cz", "cs"],
   "towns": { "Valašské Meziříčí": "Valmez", "Velké Meziříčí": "Velmez" },
   "replace": {
     "náměstí": "Nám",
@@ -45,20 +41,36 @@
   },
   "replaceIfLong": { "východ": "Vých", "nádraží": "Nádr", "vysílač": "Věž", "hasičárna": "Hasiči", "svatý": "Sv", "svatá": "Sv", "svaté": "Sv", "svatého": "Sv" },
   "areas": {
-    "CZ-10": "PHA",
-    "CZ-20": "STC",
-    "CZ-31": "JHC",
-    "CZ-32": "PLZ",
-    "CZ-41": "KVK",
-    "CZ-42": "ULK",
-    "CZ-51": "LBK",
-    "CZ-52": "HKK",
-    "CZ-53": "PAK",
-    "CZ-63": "VYS",
-    "CZ-64": "JMK",
-    "CZ-71": "OLK",
-    "CZ-72": "ZLK",
-    "CZ-80": "MSK"
+    "CZ-201": "BN", "CZ-202": "BE", "CZ-203": "KD", "CZ-204": "KO", "CZ-205": "KH", "CZ-206": "ME", "CZ-207": "MB", "CZ-208": "NB", "CZ-209": "PY", "CZ-20A": "PZ", "CZ-20B": "PB", "CZ-20C": "RA",
+    "CZ-311": "CB", "CZ-312": "CK", "CZ-313": "JH", "CZ-314": "PI", "CZ-315": "PT", "CZ-316": "ST", "CZ-317": "TA",
+    "CZ-321": "DO", "CZ-322": "KT", "CZ-323": "PM", "CZ-324": "PJ", "CZ-325": "PS", "CZ-326": "RO", "CZ-327": "TC",
+    "CZ-411": "CH", "CZ-412": "KV", "CZ-413": "SO",
+    "CZ-421": "DC", "CZ-422": "CV", "CZ-423": "LT", "CZ-424": "LN", "CZ-425": "MO", "CZ-426": "TP", "CZ-427": "UL",
+    "CZ-511": "CL", "CZ-512": "JN", "CZ-513": "LI", "CZ-514": "SM",
+    "CZ-521": "HK", "CZ-522": "JC", "CZ-523": "NA", "CZ-524": "RK", "CZ-525": "TU",
+    "CZ-531": "CR", "CZ-532": "PU", "CZ-533": "SY", "CZ-534": "UO",
+    "CZ-631": "HB", "CZ-632": "JI", "CZ-633": "PE", "CZ-634": "TR", "CZ-635": "ZR",
+    "CZ-641": "BK", "CZ-642": "BM", "CZ-643": "BO", "CZ-644": "BV", "CZ-645": "HO", "CZ-646": "VY", "CZ-647": "ZN",
+    "CZ-711": "JE", "CZ-712": "OC", "CZ-713": "PV", "CZ-714": "PR", "CZ-715": "SU",
+    "CZ-721": "KM", "CZ-722": "UH", "CZ-723": "VS", "CZ-724": "ZL",
+    "CZ-801": "BR", "CZ-802": "FM", "CZ-803": "KI", "CZ-804": "NJ", "CZ-805": "OP", "CZ-806": "OV",
+    "obvod Praha 1": "P1", "obvod Praha 2": "P2", "obvod Praha 3": "P3", "obvod Praha 4": "P4", "obvod Praha 5": "P5", "obvod Praha 6": "P6", "obvod Praha 7": "P7", "obvod Praha 8": "P8", "obvod Praha 9": "P9", "obvod Praha 10": "P10"
+  },
+  "overrides": {
+    "CZ-10": { "regions": ["cz", "cz-pha cz", "cs"] },
+    "CZ-20": { "regions": ["cz", "cz-stc cz", "cs"] },
+    "CZ-31": { "regions": ["cz", "cz-jhc cz", "cs"] },
+    "CZ-32": { "regions": ["cz", "cz-plz cz", "cs"] },
+    "CZ-41": { "regions": ["cz", "cz-kvk cz", "cs"] },
+    "CZ-42": { "regions": ["cz", "cz-ulk cz", "cs"] },
+    "CZ-51": { "regions": ["cz", "cz-lbk cz", "cs"] },
+    "CZ-52": { "regions": ["cz", "cz-hkk cz", "cs"] },
+    "CZ-53": { "regions": ["cz", "cz-pak cz", "cs"] },
+    "CZ-63": { "regions": ["cz", "cz-vys cz", "cs"] },
+    "CZ-64": { "regions": ["cz", "cz-jmk cz", "cs"] },
+    "CZ-71": { "regions": ["cz", "cz-olk cz", "cs"] },
+    "CZ-72": { "regions": ["cz", "cz-zlk cz", "cs"] },
+    "CZ-80": { "regions": ["cz", "cz-msk cz", "cs"] }
   },
   "profile": {
     "site": "meshcore.cz",

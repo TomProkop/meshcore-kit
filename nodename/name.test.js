@@ -310,6 +310,14 @@ test('city', () => {
   assert.deepEqual(names({ road: '2031', locality: 'Plzeň 5-Křimice', city: 'Plzeň' }, { code: 'PLZ' }), ['Plzen-Krimice', 'Plzen']);
 });
 
+test('Czechia has districts in names and regions in commands', () => {
+  const found = address => { const rules = rulesOf('cz', address); return [getArea(address, rules)?.code, rules.regions.join(', ')]; };
+  assert.deepEqual(found(zdar), ['ZR', 'cz, cz-vys cz, cs']);
+  const satalice = { suburb: 'Praha-Satalice', city_district: 'obvod Praha 9', city: 'Praha', 'ISO3166-2-lvl4': 'CZ-10' };
+  assert.deepEqual(found(satalice), ['P9', 'cz, cz-pha cz, cs']);
+  assert.deepEqual(names(satalice, getArea(satalice, cz)), ['Satalice']);
+});
+
 test('city that is its own area', () => {
   const satalice = { road: 'Za Kapličkou', suburb: 'Praha-Satalice', city_district: 'obvod Praha 9', city: 'Praha' };
   assert.deepEqual(names(satalice, prague), ['Satalice-ZaKapl', 'Satalice']);
@@ -436,6 +444,7 @@ test('villages with the same name', () => {
   const novaVes = { village: 'Nová Ves', district: 'okres Kolín' };
   assert.deepEqual(names(novaVes, { code: 'STC' }), ['NovaVes']);
   assert.deepEqual(names(novaVes, { code: 'STC' }, [], { namesakes: { 'Nová Ves': 6 } }), ['NovaVes-Kolin', 'NovaVes']);
+  assert.deepEqual(names(novaVes, { code: 'KO', name: 'okres Kolín' }, [], { namesakes: { 'Nová Ves': 1 } }), ['NovaVes']);
 });
 
 test('stations', () => {

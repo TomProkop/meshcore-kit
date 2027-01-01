@@ -4,7 +4,7 @@ import { Modal } from './Modal.jsx';
 import { Text } from './Text.jsx';
 
 // A real path of a message with the names from the generator.
-const PATH = ['CZ-MSK-Krasna-Kycera', 'CZ-ZLK-Radegast', 'CZ-ZLK-NovyHroz-Portas', 'CZ-OLK-Mohelnice-Loucka', 'CZ-OLK-Sumperk-Nadrazi'];
+const PATH = ['CZ-FM-Krasna-Kycera', 'CZ-VS-Radegast', 'CZ-VS-NovyHroz-Portas', 'CZ-SU-Mohelnice-Loucka', 'CZ-SU-Sumperk-Nadrazi'];
 
 export function About({ isAdding, onClose }) {
   const t = useTexts();

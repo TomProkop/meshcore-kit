@@ -159,13 +159,14 @@ function sortNames(address, area, landmarks, rules) {
   const [whole, cutOnes] = [false, true].map(isCut => summits.filter(n => Boolean(n.isCut && !n.from.knownAs) === isCut));
   const spots = vary(here, whole, [...all.filter(n => !n.from.far), ...quarters, ...cutOnes, ...sideNames(here)]);
 
+  const district = address.district ?? address.county ?? '';
   const asLast = name => ({ ...name, cost: Infinity });
   // Of two villages with the same name "NovaVes-Melnik" is the one in the district
   // of Mělník. Streets are among the last ones, only locals know them.
   return unique([
     ...whole,
     ...spots.filter(n => isInside(n.from)),
-    ...isInVillage && plain.namesakes ? namesOf('district', mainPart(withoutKind(address.district ?? address.county ?? '', rules))) : [],
+    ...isInVillage && plain.namesakes && district !== area?.name ? namesOf('district', mainPart(withoutKind(district, rules))) : [],
     isInVillage && !isHome && !village.isCut && village,
     ...spots,
     village,
@@ -204,7 +205,7 @@ function findTown(address, area, landmarks, rules) {
 
   // Where the area is a city or a part of it, the quarter takes the place of the town.
   // The district of Görlitz has the name of a town, but more towns are in it.
-  const isArea = whole === area?.name ? whole !== address.county : new RegExp(`^\\p{Ll}+ ${literal(home)} [IVX]+$`, 'u').test(area?.name);
+  const isArea = whole === area?.name ? whole !== address.county : new RegExp(`^\\p{Ll}+ ${literal(home)} [IVX\\d]+$`, 'u').test(area?.name);
   const [part] = isArea ? [...official, ...clean(here, [suburb, quarter, locality, borough])] : []; // Mitte, not Spandauer Vorstadt
   here.place = part ?? home;
   here.isCity = isArea || Boolean(!here.isVillage && address.city);
